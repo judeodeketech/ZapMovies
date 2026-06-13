@@ -1,29 +1,277 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, Star, Calendar, Flame, Mountain, Sparkles, Laugh, Fingerprint, Drama as DramaIcon, Users, Wand2, Ghost, Search, Heart, Rocket, Zap, Swords, Clapperboard, Mail } from "lucide-react";
+import { SiteLayout } from "@/components/SiteLayout";
+import { MovieCard } from "@/components/MovieCard";
+import { TrailerButton } from "@/components/TrailerButton";
+import { Countdown } from "@/components/Countdown";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { movies, categories, newsArticles } from "@/lib/movies-data";
+import heroBanner from "@/assets/hero-banner.jpg";
+
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  Flame, Mountain, Sparkles, Laugh, Fingerprint, Drama: DramaIcon, Users, Wand2, Ghost, Search, Heart, Rocket, Zap, Swords, Clapperboard, Star,
+};
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Your App" },
-      { name: "description", content: "Replace this with a one-sentence description of your app." },
-      { property: "og:title", content: "Your App" },
-      { property: "og:description", content: "Replace this with a one-sentence description of your app." },
+      { title: "ZapMovies — Watch the Latest Movie Trailers, News & Reviews" },
+      { name: "description", content: "Stream the newest movie trailers, browse trending films, upcoming releases and entertainment news. Your premium hub for cinema." },
+      { property: "og:title", content: "ZapMovies — Watch the Latest Movie Trailers" },
+      { property: "og:description", content: "Trending trailers, upcoming releases, reviews and entertainment news in one premium destination." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "/" },
     ],
+    links: [{ rel: "canonical", href: "/" }],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: "ZapMovies",
+        url: "/",
+        potentialAction: { "@type": "SearchAction", target: "/?q={search_term_string}", "query-input": "required name=search_term_string" },
+      }),
+    }],
   }),
-  component: Index,
+  component: Home,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Section({ title, subtitle, action, children }: { title: string; subtitle?: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <section className="container-page mt-16 md:mt-24">
+      <div className="flex items-end justify-between gap-4 mb-6">
+        <div className="min-w-0">
+          <h2 className="text-2xl md:text-3xl font-black tracking-tight">{title}</h2>
+          {subtitle && <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>}
+        </div>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Home() {
+  const featured = movies[0];
+  const trending = movies.filter((m) => m.trending);
+  const comingSoon = movies.filter((m) => m.comingSoon);
+  const thisWeek = movies.filter((m) => m.thisWeek);
+  const popular = movies.filter((m) => m.popular);
+
+  return (
+    <SiteLayout>
+      {/* HERO */}
+      <section className="relative -mt-16 h-[88vh] min-h-[600px] w-full overflow-hidden">
+        <img src={heroBanner} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" width={1920} height={1080} />
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(180deg, oklch(0.13 0.012 250 / 0.4) 0%, oklch(0.13 0.012 250 / 0.7) 60%, oklch(0.13 0.012 250) 100%)" }}
+        />
+        <iframe
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-30 scale-150"
+          src={`https://www.youtube.com/embed/${featured.youtubeId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${featured.youtubeId}&showinfo=0&modestbranding=1`}
+          title="Featured trailer preview"
+          allow="autoplay; encrypted-media"
+        />
+        <div className="relative z-10 h-full container-page flex items-end pb-16 md:pb-24 pt-24">
+          <div className="max-w-2xl animate-fade-in">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 backdrop-blur px-3 py-1 text-xs font-semibold text-primary uppercase tracking-wider mb-5">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+              Featured Trailer
+            </div>
+            <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05]">
+              {featured.title}
+            </h1>
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
+              <span className="flex items-center gap-1.5 font-semibold">
+                <Star className="h-4 w-4 fill-[var(--gold)] text-[var(--gold)]" />
+                {featured.rating}
+              </span>
+              <span className="text-muted-foreground">{featured.year}</span>
+              <span className="text-muted-foreground">{featured.runtime}</span>
+              <div className="flex gap-1.5">
+                {featured.genre.map((g) => (
+                  <span key={g} className="rounded-full border border-border bg-background/60 backdrop-blur px-2.5 py-0.5 text-xs">{g}</span>
+                ))}
+              </div>
+            </div>
+            <p className="mt-5 text-base md:text-lg text-foreground/80 max-w-xl leading-relaxed">
+              {featured.synopsis}
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <TrailerButton youtubeId={featured.youtubeId} title={featured.title} size="lg" className="h-12 px-6 text-base font-semibold">
+                Watch Trailer
+              </TrailerButton>
+              <Button asChild size="lg" variant="secondary" className="h-12 px-6 text-base font-semibold bg-secondary/80 backdrop-blur hover:bg-secondary">
+                <Link to="/movies/$slug" params={{ slug: featured.slug }}>
+                  Read More <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* TRENDING */}
+      <Section
+        title="Trending Now"
+        subtitle="The hottest trailers everyone is watching"
+        action={<Link to="/category/$slug" params={{ slug: "action" }} className="text-sm text-primary hover:underline hidden sm:flex items-center gap-1">View all <ArrowRight className="h-3 w-3" /></Link>}
+      >
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          {trending.map((m) => <MovieCard key={m.slug} movie={m} />)}
+        </div>
+      </Section>
+
+      {/* COMING SOON */}
+      <Section title="Coming Soon" subtitle="Upcoming releases with countdowns">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {comingSoon.map((m) => (
+            <article key={m.slug} className="group relative overflow-hidden rounded-2xl bg-card border border-border card-hover">
+              <div className="relative aspect-video overflow-hidden">
+                <img src={m.backdrop} alt={m.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
+                <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-primary/90 backdrop-blur px-3 py-1 text-xs font-semibold text-primary-foreground">
+                  <Calendar className="h-3 w-3" /> {new Date(m.releaseDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                </div>
+              </div>
+              <div className="p-5">
+                <h3 className="font-bold text-lg">{m.title}</h3>
+                <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{m.synopsis}</p>
+                <div className="mt-4">
+                  <Countdown target={m.releaseDate} />
+                </div>
+                <div className="mt-5 flex gap-2">
+                  <TrailerButton youtubeId={m.youtubeId} title={m.title} size="sm" />
+                  <Button asChild variant="ghost" size="sm">
+                    <Link to="/movies/$slug" params={{ slug: m.slug }}>Details</Link>
+                  </Button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </Section>
+
+      {/* THIS WEEK */}
+      <Section title="This Week's Releases" subtitle="Fresh out this week — don't miss them">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          {thisWeek.map((m) => <MovieCard key={m.slug} movie={m} />)}
+        </div>
+      </Section>
+
+      {/* CATEGORIES */}
+      <Section title="Browse by Category" subtitle="Find your next favorite by genre">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-3">
+          {categories.map((c) => {
+            const Icon = iconMap[c.icon] ?? Star;
+            return (
+              <Link
+                key={c.slug}
+                to="/category/$slug"
+                params={{ slug: c.slug }}
+                className="group relative overflow-hidden rounded-xl border border-border bg-card aspect-square flex flex-col items-center justify-center gap-2 hover:border-primary hover:bg-primary/5 transition-all"
+              >
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/0 group-hover:from-primary/10 group-hover:to-transparent transition-all" />
+                <Icon className="h-6 w-6 text-primary relative" />
+                <span className="text-sm font-semibold relative">{c.name}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </Section>
+
+      {/* AD PLACEMENT */}
+      <div className="container-page mt-16">
+        <div className="rounded-xl border border-dashed border-border bg-card/50 h-24 grid place-items-center text-xs text-muted-foreground uppercase tracking-widest">
+          Advertisement
+        </div>
+      </div>
+
+      {/* NEWS */}
+      <Section
+        title="Latest Entertainment News"
+        subtitle="Celebrity updates, announcements & industry buzz"
+        action={<Link to="/blog" className="text-sm text-primary hover:underline hidden sm:flex items-center gap-1">All news <ArrowRight className="h-3 w-3" /></Link>}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {newsArticles.map((n) => (
+            <Link to="/blog/$slug" params={{ slug: n.slug }} key={n.slug} className="group block rounded-xl overflow-hidden bg-card border border-border card-hover">
+              <div className="aspect-[16/10] overflow-hidden">
+                <img src={n.image} alt={n.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+              </div>
+              <div className="p-4">
+                <div className="text-xs font-semibold text-primary uppercase tracking-wider">{n.category}</div>
+                <h3 className="font-bold mt-2 line-clamp-2 group-hover:text-primary transition-colors">{n.title}</h3>
+                <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{n.excerpt}</p>
+                <div className="text-xs text-muted-foreground mt-3">{new Date(n.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
+      {/* POPULAR TRAILERS GALLERY */}
+      <Section title="Popular Trailers" subtitle="Most viewed trailers right now">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {popular.slice(0, 6).map((m) => (
+            <div key={m.slug} className="group relative overflow-hidden rounded-xl border border-border bg-card">
+              <div className="relative aspect-video overflow-hidden">
+                <img src={m.backdrop} alt={m.title} loading="lazy" className="h-full w-full object-cover" />
+                <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors" />
+                <div className="absolute inset-0 grid place-items-center">
+                  <TrailerButton youtubeId={m.youtubeId} title={m.title} size="lg" className="h-14 w-14 rounded-full p-0">
+                    <span className="sr-only">Play</span>
+                  </TrailerButton>
+                </div>
+              </div>
+              <div className="p-4 flex items-center justify-between">
+                <div className="min-w-0">
+                  <h3 className="font-bold truncate">{m.title}</h3>
+                  <div className="text-xs text-muted-foreground">{m.year} · {m.genre.join(", ")}</div>
+                </div>
+                <div className="flex items-center gap-1 text-sm font-semibold shrink-0">
+                  <Star className="h-4 w-4 fill-[var(--gold)] text-[var(--gold)]" />
+                  {m.rating}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* NEWSLETTER */}
+      <section className="container-page mt-24">
+        <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/20 via-card to-card p-8 md:p-14">
+          <div
+            aria-hidden
+            className="absolute -right-20 -top-20 h-80 w-80 rounded-full blur-3xl"
+            style={{ background: "var(--gradient-red)", opacity: 0.25 }}
+          />
+          <div className="relative grid md:grid-cols-2 gap-8 items-center">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary uppercase tracking-wider mb-4">
+                <Mail className="h-3 w-3" /> Newsletter
+              </div>
+              <h2 className="text-3xl md:text-4xl font-black tracking-tight">
+                Never miss a <span className="text-primary">trailer</span> drop
+              </h2>
+              <p className="mt-3 text-muted-foreground max-w-md">
+                Get the freshest movie trailers, exclusive previews and weekly box-office insights delivered to your inbox.
+              </p>
+            </div>
+            <form className="flex flex-col sm:flex-row gap-3" onSubmit={(e) => e.preventDefault()}>
+              <Input type="email" required placeholder="you@email.com" className="h-12 bg-background/60 backdrop-blur" />
+              <Button type="submit" size="lg" className="h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-[var(--shadow-glow)]">
+                Subscribe
+              </Button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </SiteLayout>
   );
 }
