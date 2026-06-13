@@ -96,7 +96,7 @@ function MoviePage() {
 
           <div className="min-w-0">
             <div className="flex flex-wrap gap-2 mb-3">
-              {movie.genre.map((g) => (
+              {movie.genre.map((g: string) => (
                 <Link key={g} to="/category/$slug" params={{ slug: g.toLowerCase() }} className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary hover:bg-primary/20">
                   {g}
                 </Link>

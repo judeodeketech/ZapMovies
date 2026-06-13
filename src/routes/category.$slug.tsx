@@ -74,7 +74,7 @@ function CategoryPage() {
           <div className="py-20 text-center text-muted-foreground">No trailers in this category yet — check back soon.</div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {movies.map((m) => <MovieCard key={m.slug} movie={m} />)}
+            {movies.map((m: import("@/lib/movies-data").Movie) => <MovieCard key={m.slug} movie={m} />)}
           </div>
         )}
       </div>
