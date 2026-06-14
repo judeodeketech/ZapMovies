@@ -96,7 +96,7 @@ function CategoryPage() {
           <section className="mb-12">
             <h2 className="text-xl font-bold mb-4">Featured {cat.name}</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-              {staticMovies.map((m) => <MovieCard key={m.slug} movie={m} />)}
+              {staticMovies.map((m: import("@/lib/movies-data").Movie) => <MovieCard key={m.slug} movie={m} />)}
             </div>
           </section>
         )}
