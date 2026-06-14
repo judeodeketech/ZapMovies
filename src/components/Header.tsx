@@ -27,10 +27,11 @@ export function Header() {
 
   const navLinks = [
     { to: "/", label: "Home" },
-    { to: "/category/action", label: "Movies" },
+    { to: "/movies", label: "Movies" },
+    { to: "/upcoming", label: "Upcoming" },
+    { to: "/top-rated", label: "Top Rated" },
     { to: "/blog", label: "Blog" },
     { to: "/about", label: "About" },
-    { to: "/contact", label: "Contact" },
   ];
 
   return (
