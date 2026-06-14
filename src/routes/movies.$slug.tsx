@@ -3,6 +3,8 @@ import { ChevronRight, Star, Calendar, Clock, Share2, Twitter, Facebook, Link as
 import { SiteLayout } from "@/components/SiteLayout";
 import { MovieCard } from "@/components/MovieCard";
 import { TrailerButton } from "@/components/TrailerButton";
+import { WatchOnlineButton } from "@/components/WatchOnlineButton";
+import { AdBanner } from "@/components/AdBanner";
 import { Button } from "@/components/ui/button";
 import { getMovieBySlug, getRelatedMovies } from "@/lib/movies-data";
 import { toast } from "sonner";
