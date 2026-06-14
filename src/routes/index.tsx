@@ -3,6 +3,8 @@ import { ArrowRight, Star, Calendar, Flame, Mountain, Sparkles, Laugh, Fingerpri
 import { SiteLayout } from "@/components/SiteLayout";
 import { MovieCard } from "@/components/MovieCard";
 import { TrailerButton } from "@/components/TrailerButton";
+import { WatchOnlineButton } from "@/components/WatchOnlineButton";
+import { AdBanner } from "@/components/AdBanner";
 import { Countdown } from "@/components/Countdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -105,6 +107,7 @@ function Home() {
               <TrailerButton youtubeId={featured.youtubeId} title={featured.title} size="lg" className="h-12 px-6 text-base font-semibold">
                 Watch Trailer
               </TrailerButton>
+              <WatchOnlineButton size="lg" className="h-12 px-6 text-base font-semibold" />
               <Button asChild size="lg" variant="secondary" className="h-12 px-6 text-base font-semibold bg-secondary/80 backdrop-blur hover:bg-secondary">
                 <Link to="/movies/$slug" params={{ slug: featured.slug }}>
                   Read More <ArrowRight className="h-4 w-4" />
