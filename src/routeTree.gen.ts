@@ -9,20 +9,40 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UpcomingRouteImport } from './routes/upcoming'
+import { Route as TopRatedRouteImport } from './routes/top-rated'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as DmcaRouteImport } from './routes/dmca'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MoviesIndexRouteImport } from './routes/movies.index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as MoviesSlugRouteImport } from './routes/movies.$slug'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as MoviesTmdbIdRouteImport } from './routes/movies.tmdb.$id'
 
+const UpcomingRoute = UpcomingRouteImport.update({
+  id: '/upcoming',
+  path: '/upcoming',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TopRatedRoute = TopRatedRouteImport.update({
+  id: '/top-rated',
+  path: '/top-rated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -50,6 +70,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MoviesIndexRoute = MoviesIndexRouteImport.update({
+  id: '/movies/',
+  path: '/movies/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -70,6 +95,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MoviesTmdbIdRoute = MoviesTmdbIdRouteImport.update({
+  id: '/movies/tmdb/$id',
+  path: '/movies/tmdb/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -77,11 +107,16 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/dmca': typeof DmcaRoute
   '/privacy': typeof PrivacyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/top-rated': typeof TopRatedRoute
+  '/upcoming': typeof UpcomingRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
   '/movies/$slug': typeof MoviesSlugRoute
   '/blog/': typeof BlogIndexRoute
+  '/movies/': typeof MoviesIndexRoute
+  '/movies/tmdb/$id': typeof MoviesTmdbIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -89,11 +124,16 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/dmca': typeof DmcaRoute
   '/privacy': typeof PrivacyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/top-rated': typeof TopRatedRoute
+  '/upcoming': typeof UpcomingRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
   '/movies/$slug': typeof MoviesSlugRoute
   '/blog': typeof BlogIndexRoute
+  '/movies': typeof MoviesIndexRoute
+  '/movies/tmdb/$id': typeof MoviesTmdbIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -102,11 +142,16 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/dmca': typeof DmcaRoute
   '/privacy': typeof PrivacyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/top-rated': typeof TopRatedRoute
+  '/upcoming': typeof UpcomingRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
   '/movies/$slug': typeof MoviesSlugRoute
   '/blog/': typeof BlogIndexRoute
+  '/movies/': typeof MoviesIndexRoute
+  '/movies/tmdb/$id': typeof MoviesTmdbIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -116,11 +161,16 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dmca'
     | '/privacy'
+    | '/sitemap.xml'
     | '/terms'
+    | '/top-rated'
+    | '/upcoming'
     | '/blog/$slug'
     | '/category/$slug'
     | '/movies/$slug'
     | '/blog/'
+    | '/movies/'
+    | '/movies/tmdb/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -128,11 +178,16 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dmca'
     | '/privacy'
+    | '/sitemap.xml'
     | '/terms'
+    | '/top-rated'
+    | '/upcoming'
     | '/blog/$slug'
     | '/category/$slug'
     | '/movies/$slug'
     | '/blog'
+    | '/movies'
+    | '/movies/tmdb/$id'
   id:
     | '__root__'
     | '/'
@@ -140,11 +195,16 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dmca'
     | '/privacy'
+    | '/sitemap.xml'
     | '/terms'
+    | '/top-rated'
+    | '/upcoming'
     | '/blog/$slug'
     | '/category/$slug'
     | '/movies/$slug'
     | '/blog/'
+    | '/movies/'
+    | '/movies/tmdb/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -153,20 +213,46 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DmcaRoute: typeof DmcaRoute
   PrivacyRoute: typeof PrivacyRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  TopRatedRoute: typeof TopRatedRoute
+  UpcomingRoute: typeof UpcomingRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CategorySlugRoute: typeof CategorySlugRoute
   MoviesSlugRoute: typeof MoviesSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  MoviesIndexRoute: typeof MoviesIndexRoute
+  MoviesTmdbIdRoute: typeof MoviesTmdbIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/upcoming': {
+      id: '/upcoming'
+      path: '/upcoming'
+      fullPath: '/upcoming'
+      preLoaderRoute: typeof UpcomingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/top-rated': {
+      id: '/top-rated'
+      path: '/top-rated'
+      fullPath: '/top-rated'
+      preLoaderRoute: typeof TopRatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -204,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/movies/': {
+      id: '/movies/'
+      path: '/movies'
+      fullPath: '/movies/'
+      preLoaderRoute: typeof MoviesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -232,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/movies/tmdb/$id': {
+      id: '/movies/tmdb/$id'
+      path: '/movies/tmdb/$id'
+      fullPath: '/movies/tmdb/$id'
+      preLoaderRoute: typeof MoviesTmdbIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -241,11 +341,16 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DmcaRoute: DmcaRoute,
   PrivacyRoute: PrivacyRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  TopRatedRoute: TopRatedRoute,
+  UpcomingRoute: UpcomingRoute,
   BlogSlugRoute: BlogSlugRoute,
   CategorySlugRoute: CategorySlugRoute,
   MoviesSlugRoute: MoviesSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
+  MoviesIndexRoute: MoviesIndexRoute,
+  MoviesTmdbIdRoute: MoviesTmdbIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

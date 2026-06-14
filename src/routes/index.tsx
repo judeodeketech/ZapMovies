@@ -3,6 +3,8 @@ import { ArrowRight, Star, Calendar, Flame, Mountain, Sparkles, Laugh, Fingerpri
 import { SiteLayout } from "@/components/SiteLayout";
 import { MovieCard } from "@/components/MovieCard";
 import { TrailerButton } from "@/components/TrailerButton";
+import { WatchOnlineButton } from "@/components/WatchOnlineButton";
+import { AdBanner } from "@/components/AdBanner";
 import { Countdown } from "@/components/Countdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -105,6 +107,7 @@ function Home() {
               <TrailerButton youtubeId={featured.youtubeId} title={featured.title} size="lg" className="h-12 px-6 text-base font-semibold">
                 Watch Trailer
               </TrailerButton>
+              <WatchOnlineButton size="lg" className="h-12 px-6 text-base font-semibold" />
               <Button asChild size="lg" variant="secondary" className="h-12 px-6 text-base font-semibold bg-secondary/80 backdrop-blur hover:bg-secondary">
                 <Link to="/movies/$slug" params={{ slug: featured.slug }}>
                   Read More <ArrowRight className="h-4 w-4" />
@@ -126,8 +129,11 @@ function Home() {
         </div>
       </Section>
 
+      {/* AD: between Trending and Popular sections */}
+      <div className="container-page"><AdBanner /></div>
+
       {/* COMING SOON */}
-      <Section title="Coming Soon" subtitle="Upcoming releases with countdowns">
+      <Section title="Coming Soon" subtitle="Upcoming releases with countdowns" action={<Link to="/upcoming" className="text-sm text-primary hover:underline hidden sm:flex items-center gap-1">All upcoming <ArrowRight className="h-3 w-3" /></Link>}>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {comingSoon.map((m) => (
             <article key={m.slug} className="group relative overflow-hidden rounded-2xl bg-card border border-border card-hover">
@@ -184,12 +190,8 @@ function Home() {
         </div>
       </Section>
 
-      {/* AD PLACEMENT */}
-      <div className="container-page mt-16">
-        <div className="rounded-xl border border-dashed border-border bg-card/50 h-24 grid place-items-center text-xs text-muted-foreground uppercase tracking-widest">
-          Advertisement
-        </div>
-      </div>
+      {/* AD */}
+      <div className="container-page"><AdBanner /></div>
 
       {/* NEWS */}
       <Section
