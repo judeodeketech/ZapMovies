@@ -124,6 +124,7 @@ function MoviePage() {
               <TrailerButton youtubeId={movie.youtubeId} title={movie.title} size="lg" className="h-12 px-6 font-semibold">
                 Watch Trailer
               </TrailerButton>
+              <WatchOnlineButton size="lg" className="h-12 px-6 font-semibold" />
               <div className="flex items-center gap-1 rounded-full bg-card border border-border p-1">
                 <button onClick={() => share("twitter")} aria-label="Share on Twitter" className="h-10 w-10 grid place-items-center rounded-full hover:bg-primary hover:text-primary-foreground transition-colors"><Twitter className="h-4 w-4" /></button>
                 <button onClick={() => share("facebook")} aria-label="Share on Facebook" className="h-10 w-10 grid place-items-center rounded-full hover:bg-primary hover:text-primary-foreground transition-colors"><Facebook className="h-4 w-4" /></button>
@@ -159,8 +160,11 @@ function MoviePage() {
           </div>
         </section>
 
+        {/* Ad between details and related */}
+        <AdBanner />
+
         {related.length > 0 && (
-          <section className="mt-16">
+          <section className="mt-4 mb-16">
             <h2 className="text-2xl font-black mb-5">Related Movies</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
               {related.map((m) => <MovieCard key={m.slug} movie={m} />)}
