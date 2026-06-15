@@ -109,21 +109,33 @@ export function Header() {
                 className="w-64 h-10 rounded-full bg-muted border border-border pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              {results.length > 0 && (
-                <div className="absolute top-full mt-2 w-full rounded-lg border border-border bg-popover shadow-2xl overflow-hidden">
+              {isFetching && enabled && (
+                <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground animate-spin" />
+              )}
+              {enabled && results.length > 0 && (
+                <div className="absolute top-full mt-2 w-full rounded-lg border border-border bg-popover shadow-2xl overflow-hidden max-h-[70vh] overflow-y-auto">
                   {results.map((m) => (
                     <button
-                      key={m.slug}
-                      onMouseDown={() => navigate({ to: "/movies/$slug", params: { slug: m.slug } })}
+                      key={m.id}
+                      onMouseDown={() => navigate({ to: "/movie/$slug", params: { slug: m.slug } })}
                       className="w-full flex items-center gap-3 p-2 text-left hover:bg-accent"
                     >
-                      <img src={m.poster} alt={m.title} className="h-12 w-8 rounded object-cover" />
+                      {m.poster ? (
+                        <img src={m.poster} alt={`${m.title} poster`} className="h-12 w-8 rounded object-cover" loading="lazy" />
+                      ) : (
+                        <div className="h-12 w-8 rounded bg-muted" />
+                      )}
                       <div className="min-w-0">
                         <div className="text-sm font-medium truncate">{m.title}</div>
-                        <div className="text-xs text-muted-foreground">{m.year} · {m.genre[0]}</div>
+                        <div className="text-xs text-muted-foreground truncate">{m.year || "—"} · {m.genres[0] ?? "Movie"}</div>
                       </div>
                     </button>
                   ))}
+                </div>
+              )}
+              {enabled && !isFetching && results.length === 0 && (
+                <div className="absolute top-full mt-2 w-full rounded-lg border border-border bg-popover shadow-2xl p-4 text-sm text-muted-foreground">
+                  No matches for "{debounced}"
                 </div>
               )}
             </div>
