@@ -74,10 +74,27 @@ async function tmdbFetch<T>(path: string, params: Record<string, string | number
   return res.json();
 }
 
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+}
+
+export function movieSlug(title: string, releaseDate: string | undefined | null): string {
+  const year = releaseDate ? new Date(releaseDate).getFullYear() : "";
+  const base = slugify(title);
+  return year ? `${base}-${year}` : base;
+}
+
 function adapt(m: TMDBMovie): LiveMovie {
   return {
     id: m.id,
-    slug: String(m.id),
+    slug: movieSlug(m.title, m.release_date),
     title: m.title,
     year: m.release_date ? new Date(m.release_date).getFullYear() : 0,
     rating: Math.round(m.vote_average * 10) / 10,
