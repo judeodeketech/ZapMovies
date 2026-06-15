@@ -167,11 +167,28 @@ export function Header() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search trailers..."
+                placeholder="Search movies & trailers..."
                 className="w-full h-10 rounded-full bg-muted border border-border pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             </div>
+            {enabled && results.length > 0 && (
+              <div className="mb-3 rounded-lg border border-border bg-popover overflow-hidden">
+                {results.map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => navigate({ to: "/movie/$slug", params: { slug: m.slug } })}
+                    className="w-full flex items-center gap-3 p-2 text-left hover:bg-accent"
+                  >
+                    {m.poster ? <img src={m.poster} alt={`${m.title} poster`} className="h-12 w-8 rounded object-cover" loading="lazy" /> : <div className="h-12 w-8 rounded bg-muted" />}
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium truncate">{m.title}</div>
+                      <div className="text-xs text-muted-foreground truncate">{m.year || "—"} · {m.genres[0] ?? "Movie"}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
             {navLinks.map((l) => (
               <Link
                 key={l.to}
