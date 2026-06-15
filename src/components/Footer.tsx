@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Film, Facebook, Twitter, Instagram, Youtube } from "lucide-react";
 import { categories } from "@/lib/movies-data";
+import { FooterAd } from "./FooterAd";
 
 export function Footer() {
   return (
