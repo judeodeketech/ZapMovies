@@ -1,4 +1,4 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Suspense } from "react";
 import { ChevronRight, Star, Calendar, Clock, Award, DollarSign, Twitter, Facebook, Link as LinkIcon } from "lucide-react";
