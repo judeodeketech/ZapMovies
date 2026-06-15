@@ -18,22 +18,25 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ZapMovies — Watch the Latest Movie Trailers, News & Reviews" },
-      { name: "description", content: "Stream the newest movie trailers, browse trending films, upcoming releases and entertainment news. Your premium hub for cinema." },
-      { property: "og:title", content: "ZapMovies — Watch the Latest Movie Trailers" },
-      { property: "og:description", content: "Trending trailers, upcoming releases, reviews and entertainment news in one premium destination." },
+      { title: "ZapMovies - Watch Latest Movie Trailers 2026 | Official Trailers Free" },
+      { name: "description", content: "Watch the latest official movie trailers 2026 free in HD on ZapMovies. Stream trending Hollywood, upcoming, top rated and new movie trailers with cast, IMDb ratings and reviews." },
+      { name: "keywords", content: "watch movie trailers, latest official trailers 2026, upcoming movies 2026, new movie trailers, Hollywood trailers, top rated movies, free movie trailers online" },
+      { property: "og:title", content: "ZapMovies - Watch Latest Movie Trailers 2026 | Official Trailers Free" },
+      { property: "og:description", content: "Stream the newest official movie trailers free in HD. Trending, upcoming and top rated film trailers in one place." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: "https://zapmovies.lovable.app/" },
+      { property: "og:image", content: "https://zapmovies.lovable.app/og-default.jpg" },
+      { name: "twitter:image", content: "https://zapmovies.lovable.app/og-default.jpg" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: "https://zapmovies.lovable.app/" }],
     scripts: [{
       type: "application/ld+json",
       children: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "WebSite",
         name: "ZapMovies",
-        url: "/",
-        potentialAction: { "@type": "SearchAction", target: "/?q={search_term_string}", "query-input": "required name=search_term_string" },
+        url: "https://zapmovies.lovable.app/",
+        potentialAction: { "@type": "SearchAction", target: "https://zapmovies.lovable.app/?q={search_term_string}", "query-input": "required name=search_term_string" },
       }),
     }],
   }),
@@ -85,7 +88,7 @@ function Home() {
               Featured Trailer
             </div>
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05]">
-              {featured.title}
+              Watch {featured.title} Official Trailer
             </h1>
             <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
               <span className="flex items-center gap-1.5 font-semibold">

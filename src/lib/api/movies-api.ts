@@ -74,10 +74,27 @@ async function tmdbFetch<T>(path: string, params: Record<string, string | number
   return res.json();
 }
 
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+}
+
+export function movieSlug(title: string, releaseDate: string | undefined | null): string {
+  const year = releaseDate ? new Date(releaseDate).getFullYear() : "";
+  const base = slugify(title);
+  return year ? `${base}-${year}` : base;
+}
+
 function adapt(m: TMDBMovie): LiveMovie {
   return {
     id: m.id,
-    slug: String(m.id),
+    slug: movieSlug(m.title, m.release_date),
     title: m.title,
     year: m.release_date ? new Date(m.release_date).getFullYear() : 0,
     rating: Math.round(m.vote_average * 10) / 10,
@@ -180,57 +197,97 @@ async function fetchOmdb(imdbId: string) {
   }
 }
 
+async function fetchMovieDetail(id: string | number): Promise<MovieDetail> {
+  const [detail, credits, videos] = await Promise.all([
+    tmdbFetch<TMDBMovie & { tagline?: string }>(`/movie/${id}`),
+    tmdbFetch<{ cast: { name: string; order: number }[]; crew: { name: string; job: string }[] }>(`/movie/${id}/credits`),
+    tmdbFetch<{ results: { key: string; site: string; type: string; official?: boolean }[] }>(`/movie/${id}/videos`),
+  ]);
+
+  const trailer =
+    videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer" && v.official) ||
+    videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer") ||
+    videos.results.find((v) => v.site === "YouTube");
+
+  const director = credits.crew.find((c) => c.job === "Director")?.name ?? "—";
+  const cast = credits.cast.slice(0, 8).map((c) => c.name);
+
+  const omdb = detail.imdb_id ? await fetchOmdb(detail.imdb_id) : null;
+
+  const runtimeMins = detail.runtime ?? 0;
+  const runtime = runtimeMins
+    ? `${Math.floor(runtimeMins / 60)}h ${runtimeMins % 60}m`
+    : omdb?.Runtime ?? "—";
+
+  return {
+    id: detail.id,
+    slug: movieSlug(detail.title, detail.release_date),
+    title: detail.title,
+    year: detail.release_date ? new Date(detail.release_date).getFullYear() : 0,
+    rating: omdb?.imdbRating ? parseFloat(omdb.imdbRating) : Math.round(detail.vote_average * 10) / 10,
+    poster: tmdbImg(detail.poster_path, "w500"),
+    backdrop: tmdbImg(detail.backdrop_path, "w1280"),
+    releaseDate: detail.release_date,
+    overview: omdb?.Plot || detail.overview,
+    genres: detail.genres?.map((g) => g.name) ?? [],
+    genreList: detail.genres?.map((g) => g.name) ?? [],
+    tagline: detail.tagline,
+    runtime,
+    director,
+    cast,
+    youtubeId: trailer?.key ?? "",
+    imdbId: detail.imdb_id ?? null,
+    imdbRating: omdb?.imdbRating,
+    metascore: omdb?.Metascore,
+    awards: omdb?.Awards,
+    boxOffice: omdb?.BoxOffice,
+    rated: omdb?.Rated,
+  };
+}
+
 export const movieDetailQuery = (id: string | number) =>
   queryOptions({
     queryKey: ["tmdb", "detail", String(id)],
-    queryFn: async (): Promise<MovieDetail> => {
-      const [detail, credits, videos] = await Promise.all([
-        tmdbFetch<TMDBMovie & { tagline?: string }>(`/movie/${id}`),
-        tmdbFetch<{ cast: { name: string; order: number }[]; crew: { name: string; job: string }[] }>(`/movie/${id}/credits`),
-        tmdbFetch<{ results: { key: string; site: string; type: string; official?: boolean }[] }>(`/movie/${id}/videos`),
-      ]);
-
-      const trailer =
-        videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer" && v.official) ||
-        videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer") ||
-        videos.results.find((v) => v.site === "YouTube");
-
-      const director = credits.crew.find((c) => c.job === "Director")?.name ?? "—";
-      const cast = credits.cast.slice(0, 8).map((c) => c.name);
-
-      const omdb = detail.imdb_id ? await fetchOmdb(detail.imdb_id) : null;
-
-      const runtimeMins = detail.runtime ?? 0;
-      const runtime = runtimeMins
-        ? `${Math.floor(runtimeMins / 60)}h ${runtimeMins % 60}m`
-        : omdb?.Runtime ?? "—";
-
-      return {
-        id: detail.id,
-        slug: String(detail.id),
-        title: detail.title,
-        year: detail.release_date ? new Date(detail.release_date).getFullYear() : 0,
-        rating: omdb?.imdbRating ? parseFloat(omdb.imdbRating) : Math.round(detail.vote_average * 10) / 10,
-        poster: tmdbImg(detail.poster_path, "w500"),
-        backdrop: tmdbImg(detail.backdrop_path, "w1280"),
-        releaseDate: detail.release_date,
-        overview: omdb?.Plot || detail.overview,
-        genres: detail.genres?.map((g) => g.name) ?? [],
-        genreList: detail.genres?.map((g) => g.name) ?? [],
-        tagline: detail.tagline,
-        runtime,
-        director,
-        cast,
-        youtubeId: trailer?.key ?? "",
-        imdbId: detail.imdb_id ?? null,
-        imdbRating: omdb?.imdbRating,
-        metascore: omdb?.Metascore,
-        awards: omdb?.Awards,
-        boxOffice: omdb?.BoxOffice,
-        rated: omdb?.Rated,
-      };
-    },
+    queryFn: () => fetchMovieDetail(id),
     staleTime: 6 * 60 * 60 * 1000,
   });
 
 export const WATCH_ONLINE_URL = "https://omg10.com/4/9121137";
+
+// ============= Search =============
+export const searchMoviesQuery = (query: string) =>
+  queryOptions({
+    queryKey: ["tmdb", "search", query],
+    queryFn: async () => {
+      if (!query || query.trim().length < 2) return [] as LiveMovie[];
+      const data = await tmdbFetch<{ results: TMDBMovie[] }>("/search/movie", {
+        query: query.trim(),
+        include_adult: "false",
+      });
+      return data.results.slice(0, 8).map(adapt);
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+// ============= Slug → Detail =============
+// Resolves /movie/:slug (e.g. "dune-part-two-2024") to a TMDB id, then fetches full detail.
+export const movieBySlugQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["tmdb", "by-slug", slug],
+    queryFn: async (): Promise<MovieDetail> => {
+      const m = slug.match(/^(.+)-(\d{4})$/);
+      const year = m ? m[2] : undefined;
+      const titleQuery = (m ? m[1] : slug).replace(/-/g, " ");
+      const search = await tmdbFetch<{ results: TMDBMovie[] }>("/search/movie", {
+        query: titleQuery,
+        include_adult: "false",
+        ...(year ? { year } : {}),
+      });
+      const exact = search.results.find((r) => movieSlug(r.title, r.release_date) === slug);
+      const hit = exact ?? search.results[0];
+      if (!hit) throw new Error("Movie not found");
+      return fetchMovieDetail(hit.id);
+    },
+    staleTime: 6 * 60 * 60 * 1000,
+  });
+

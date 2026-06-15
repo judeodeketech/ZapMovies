@@ -2,6 +2,23 @@ import { createFileRoute } from "@tanstack/react-router";
 
 const BASE_URL = "https://zapmovies.lovable.app";
 
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+}
+
+function movieSlug(title: string, releaseDate: string | undefined | null) {
+  const year = releaseDate ? new Date(releaseDate).getFullYear() : "";
+  const base = slugify(title);
+  return year ? `${base}-${year}` : base;
+}
+
 const staticPaths = [
   { path: "/", priority: "1.0", changefreq: "daily" },
   { path: "/movies", priority: "0.9", changefreq: "daily" },
@@ -25,30 +42,40 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        // Fetch top TMDB movies for movie sitemap entries
-        let movieEntries: { id: number; lastmod?: string }[] = [];
+        const TMDB_KEY = "87f56df86185e5f758dbbceba2c174e5";
+        const lists = ["popular", "top_rated", "upcoming", "now_playing"];
+        const pages = [1, 2, 3, 4, 5];
+        const movieEntries: { slug: string; lastmod?: string }[] = [];
         try {
-          const TMDB_KEY = "87f56df86185e5f758dbbceba2c174e5";
-          const lists = await Promise.all(
-            ["popular", "top_rated", "upcoming", "now_playing"].map((l) =>
-              fetch(`https://api.themoviedb.org/3/movie/${l}?api_key=${TMDB_KEY}&page=1`).then((r) => r.json()).catch(() => ({ results: [] }))
-            )
+          const reqs: Promise<{ results: { id: number; title: string; release_date?: string }[] }>[] = [];
+          for (const l of lists) for (const p of pages) {
+            reqs.push(
+              fetch(`https://api.themoviedb.org/3/movie/${l}?api_key=${TMDB_KEY}&page=${p}`)
+                .then((r) => r.json())
+                .catch(() => ({ results: [] }))
+            );
+          }
+          // Also include weekly trending
+          reqs.push(
+            fetch(`https://api.themoviedb.org/3/trending/movie/week?api_key=${TMDB_KEY}&page=1`)
+              .then((r) => r.json()).catch(() => ({ results: [] }))
           );
-          const seen = new Set<number>();
-          for (const data of lists) {
-            for (const m of data.results ?? []) {
-              if (!seen.has(m.id)) {
-                seen.add(m.id);
-                movieEntries.push({ id: m.id, lastmod: m.release_date || undefined });
-              }
+          const data = await Promise.all(reqs);
+          const seen = new Set<string>();
+          for (const d of data) {
+            for (const m of d.results ?? []) {
+              if (!m.title) continue;
+              const slug = movieSlug(m.title, m.release_date);
+              if (!slug || seen.has(slug)) continue;
+              seen.add(slug);
+              movieEntries.push({ slug, lastmod: m.release_date || undefined });
             }
           }
         } catch {
-          movieEntries = [];
+          /* fall through with empty */
         }
 
         const today = new Date().toISOString().split("T")[0];
-
         const urls: string[] = [];
         for (const p of staticPaths) {
           urls.push(`  <url>
@@ -68,9 +95,9 @@ export const Route = createFileRoute("/sitemap.xml")({
         }
         for (const m of movieEntries) {
           urls.push(`  <url>
-    <loc>${BASE_URL}/movies/tmdb/${m.id}</loc>
-    ${m.lastmod ? `<lastmod>${m.lastmod}</lastmod>` : ""}
-    <changefreq>monthly</changefreq>
+    <loc>${BASE_URL}/movie/${m.slug}</loc>
+    ${m.lastmod ? `<lastmod>${m.lastmod}</lastmod>` : `<lastmod>${today}</lastmod>`}
+    <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>`);
         }
@@ -83,7 +110,7 @@ ${urls.join("\n")}
         return new Response(xml, {
           headers: {
             "Content-Type": "application/xml; charset=utf-8",
-            "Cache-Control": "public, max-age=3600",
+            "Cache-Control": "public, max-age=3600, s-maxage=21600",
           },
         });
       },

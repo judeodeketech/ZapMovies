@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Film, Facebook, Twitter, Instagram, Youtube } from "lucide-react";
 import { categories } from "@/lib/movies-data";
+import { FooterAd } from "./FooterAd";
 
 export function Footer() {
   return (
@@ -58,9 +59,19 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} ZapMovies. All rights reserved.</p>
-          <p>Made with passion for cinema lovers.</p>
+        <FooterAd />
+
+        <div className="mt-8 pt-6 border-t border-border space-y-3 text-xs text-muted-foreground">
+          <p className="text-center">
+            This product uses the TMDB API but is not endorsed or certified by TMDB. Movie data and trailers provided by{" "}
+            <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">TMDB</a>
+            {" "}and{" "}
+            <a href="https://www.omdbapi.com/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">OMDb</a>.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p>© {new Date().getFullYear()} ZapMovies. All rights reserved.</p>
+            <p>Made with passion for cinema lovers.</p>
+          </div>
         </div>
       </div>
     </footer>
