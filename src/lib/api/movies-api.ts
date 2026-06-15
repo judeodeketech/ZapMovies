@@ -197,56 +197,58 @@ async function fetchOmdb(imdbId: string) {
   }
 }
 
+async function fetchMovieDetail(id: string | number): Promise<MovieDetail> {
+  const [detail, credits, videos] = await Promise.all([
+    tmdbFetch<TMDBMovie & { tagline?: string }>(`/movie/${id}`),
+    tmdbFetch<{ cast: { name: string; order: number }[]; crew: { name: string; job: string }[] }>(`/movie/${id}/credits`),
+    tmdbFetch<{ results: { key: string; site: string; type: string; official?: boolean }[] }>(`/movie/${id}/videos`),
+  ]);
+
+  const trailer =
+    videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer" && v.official) ||
+    videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer") ||
+    videos.results.find((v) => v.site === "YouTube");
+
+  const director = credits.crew.find((c) => c.job === "Director")?.name ?? "—";
+  const cast = credits.cast.slice(0, 8).map((c) => c.name);
+
+  const omdb = detail.imdb_id ? await fetchOmdb(detail.imdb_id) : null;
+
+  const runtimeMins = detail.runtime ?? 0;
+  const runtime = runtimeMins
+    ? `${Math.floor(runtimeMins / 60)}h ${runtimeMins % 60}m`
+    : omdb?.Runtime ?? "—";
+
+  return {
+    id: detail.id,
+    slug: movieSlug(detail.title, detail.release_date),
+    title: detail.title,
+    year: detail.release_date ? new Date(detail.release_date).getFullYear() : 0,
+    rating: omdb?.imdbRating ? parseFloat(omdb.imdbRating) : Math.round(detail.vote_average * 10) / 10,
+    poster: tmdbImg(detail.poster_path, "w500"),
+    backdrop: tmdbImg(detail.backdrop_path, "w1280"),
+    releaseDate: detail.release_date,
+    overview: omdb?.Plot || detail.overview,
+    genres: detail.genres?.map((g) => g.name) ?? [],
+    genreList: detail.genres?.map((g) => g.name) ?? [],
+    tagline: detail.tagline,
+    runtime,
+    director,
+    cast,
+    youtubeId: trailer?.key ?? "",
+    imdbId: detail.imdb_id ?? null,
+    imdbRating: omdb?.imdbRating,
+    metascore: omdb?.Metascore,
+    awards: omdb?.Awards,
+    boxOffice: omdb?.BoxOffice,
+    rated: omdb?.Rated,
+  };
+}
+
 export const movieDetailQuery = (id: string | number) =>
   queryOptions({
     queryKey: ["tmdb", "detail", String(id)],
-    queryFn: async (): Promise<MovieDetail> => {
-      const [detail, credits, videos] = await Promise.all([
-        tmdbFetch<TMDBMovie & { tagline?: string }>(`/movie/${id}`),
-        tmdbFetch<{ cast: { name: string; order: number }[]; crew: { name: string; job: string }[] }>(`/movie/${id}/credits`),
-        tmdbFetch<{ results: { key: string; site: string; type: string; official?: boolean }[] }>(`/movie/${id}/videos`),
-      ]);
-
-      const trailer =
-        videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer" && v.official) ||
-        videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer") ||
-        videos.results.find((v) => v.site === "YouTube");
-
-      const director = credits.crew.find((c) => c.job === "Director")?.name ?? "—";
-      const cast = credits.cast.slice(0, 8).map((c) => c.name);
-
-      const omdb = detail.imdb_id ? await fetchOmdb(detail.imdb_id) : null;
-
-      const runtimeMins = detail.runtime ?? 0;
-      const runtime = runtimeMins
-        ? `${Math.floor(runtimeMins / 60)}h ${runtimeMins % 60}m`
-        : omdb?.Runtime ?? "—";
-
-      return {
-        id: detail.id,
-        slug: String(detail.id),
-        title: detail.title,
-        year: detail.release_date ? new Date(detail.release_date).getFullYear() : 0,
-        rating: omdb?.imdbRating ? parseFloat(omdb.imdbRating) : Math.round(detail.vote_average * 10) / 10,
-        poster: tmdbImg(detail.poster_path, "w500"),
-        backdrop: tmdbImg(detail.backdrop_path, "w1280"),
-        releaseDate: detail.release_date,
-        overview: omdb?.Plot || detail.overview,
-        genres: detail.genres?.map((g) => g.name) ?? [],
-        genreList: detail.genres?.map((g) => g.name) ?? [],
-        tagline: detail.tagline,
-        runtime,
-        director,
-        cast,
-        youtubeId: trailer?.key ?? "",
-        imdbId: detail.imdb_id ?? null,
-        imdbRating: omdb?.imdbRating,
-        metascore: omdb?.Metascore,
-        awards: omdb?.Awards,
-        boxOffice: omdb?.BoxOffice,
-        rated: omdb?.Rated,
-      };
-    },
+    queryFn: () => fetchMovieDetail(id),
     staleTime: 6 * 60 * 60 * 1000,
   });
 
@@ -281,12 +283,11 @@ export const movieBySlugQuery = (slug: string) =>
         include_adult: "false",
         ...(year ? { year } : {}),
       });
-      // Prefer exact slug match
       const exact = search.results.find((r) => movieSlug(r.title, r.release_date) === slug);
       const hit = exact ?? search.results[0];
       if (!hit) throw new Error("Movie not found");
-      const detailFn = movieDetailQuery(hit.id).queryFn!;
-      return await (detailFn as () => Promise<MovieDetail>)();
+      return fetchMovieDetail(hit.id);
     },
     staleTime: 6 * 60 * 60 * 1000,
   });
+
