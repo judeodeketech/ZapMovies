@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Lazy-loaded 468x60 ad slot. Reserves space to avoid CLS, then injects
- * the ad provider script only when the slot enters the viewport.
+ * Lazy-loaded 320x50 main banner ad. Reserves space to avoid CLS,
+ * injects the ad provider script only when in viewport.
  */
 export function AdBanner({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -31,12 +31,12 @@ export function AdBanner({ className = "" }: { className?: string }) {
 
     const opts = document.createElement("script");
     opts.type = "text/javascript";
-    opts.text = `atOptions = { 'key':'7782b7c2d4d797c591fd799e79527453','format':'iframe','height':60,'width':468,'params':{} };`;
+    opts.text = `atOptions = { 'key':'8f4dee7bc4efb0efd049aead82f14890','format':'iframe','height':50,'width':320,'params':{} };`;
 
     const inv = document.createElement("script");
     inv.type = "text/javascript";
     inv.async = true;
-    inv.src = "//www.highperformanceformat.com/7782b7c2d4d797c591fd799e79527453/invoke.js";
+    inv.src = "//avouchlawsrethink.com/8f4dee7bc4efb0efd049aead82f14890/invoke.js";
 
     container.appendChild(opts);
     container.appendChild(inv);
@@ -44,14 +44,14 @@ export function AdBanner({ className = "" }: { className?: string }) {
 
   return (
     <div className={`my-10 flex justify-center ${className}`}>
-      <div className="w-full max-w-[468px]">
+      <div className="w-full max-w-[320px]">
         <div className="text-[10px] uppercase tracking-widest text-muted-foreground text-center mb-2">
           Advertisement
         </div>
         <div
           ref={ref}
           className="mx-auto overflow-hidden rounded-md border border-border bg-card/40"
-          style={{ width: "100%", maxWidth: 468, height: 60 }}
+          style={{ width: 320, height: 50 }}
           aria-label="Advertisement"
         />
       </div>
