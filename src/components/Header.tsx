@@ -1,8 +1,19 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Search, Menu, X, Sun, Moon, Film } from "lucide-react";
-import { categories, movies } from "@/lib/movies-data";
+import { useQuery } from "@tanstack/react-query";
+import { Search, Menu, X, Sun, Moon, Film, Loader2 } from "lucide-react";
+import { categories } from "@/lib/movies-data";
 import { Button } from "@/components/ui/button";
+import { searchMoviesQuery } from "@/lib/api/movies-api";
+
+function useDebounced<T>(value: T, delay = 300) {
+  const [v, setV] = useState(value);
+  useEffect(() => {
+    const id = setTimeout(() => setV(value), delay);
+    return () => clearTimeout(id);
+  }, [value, delay]);
+  return v;
+}
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -11,6 +22,7 @@ export function Header() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const debounced = useDebounced(query, 250);
 
   useEffect(() => {
     document.documentElement.classList.toggle("light", theme === "light");
@@ -19,11 +31,15 @@ export function Header() {
   useEffect(() => {
     setOpen(false);
     setSearchOpen(false);
+    setQuery("");
   }, [pathname]);
 
-  const results = query.length > 1
-    ? movies.filter((m) => m.title.toLowerCase().includes(query.toLowerCase())).slice(0, 6)
-    : [];
+  const enabled = debounced.trim().length > 1;
+  const { data: results = [], isFetching } = useQuery({
+    ...searchMoviesQuery(debounced),
+    enabled,
+  });
+
 
   const navLinks = [
     { to: "/", label: "Home" },
