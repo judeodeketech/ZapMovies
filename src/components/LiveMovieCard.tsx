@@ -3,18 +3,21 @@ import { Play, Star } from "lucide-react";
 import type { LiveMovie } from "@/lib/api/movies-api";
 
 export function LiveMovieCard({ movie }: { movie: LiveMovie }) {
+  const altText = `Watch ${movie.title}${movie.year ? ` ${movie.year}` : ""} Official Trailer`;
   return (
     <Link
-      to="/movies/tmdb/$id"
-      params={{ id: String(movie.id) }}
+      to="/movie/$slug"
+      params={{ slug: movie.slug }}
       className="group relative block overflow-hidden rounded-xl bg-card card-hover"
+      aria-label={altText}
     >
       <div className="relative aspect-[2/3] overflow-hidden bg-muted">
         {movie.poster ? (
           <img
             src={movie.poster}
-            alt={movie.title}
+            alt={altText}
             loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
           />
         ) : (
