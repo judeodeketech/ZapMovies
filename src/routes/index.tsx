@@ -88,7 +88,7 @@ function Home() {
               Featured Trailer
             </div>
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05]">
-              {featured.title}
+              Watch {featured.title} Official Trailer
             </h1>
             <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
               <span className="flex items-center gap-1.5 font-semibold">
