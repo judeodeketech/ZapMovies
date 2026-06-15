@@ -251,3 +251,42 @@ export const movieDetailQuery = (id: string | number) =>
   });
 
 export const WATCH_ONLINE_URL = "https://omg10.com/4/9121137";
+
+// ============= Search =============
+export const searchMoviesQuery = (query: string) =>
+  queryOptions({
+    queryKey: ["tmdb", "search", query],
+    queryFn: async () => {
+      if (!query || query.trim().length < 2) return [] as LiveMovie[];
+      const data = await tmdbFetch<{ results: TMDBMovie[] }>("/search/movie", {
+        query: query.trim(),
+        include_adult: "false",
+      });
+      return data.results.slice(0, 8).map(adapt);
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+// ============= Slug → Detail =============
+// Resolves /movie/:slug (e.g. "dune-part-two-2024") to a TMDB id, then fetches full detail.
+export const movieBySlugQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["tmdb", "by-slug", slug],
+    queryFn: async (): Promise<MovieDetail> => {
+      const m = slug.match(/^(.+)-(\d{4})$/);
+      const year = m ? m[2] : undefined;
+      const titleQuery = (m ? m[1] : slug).replace(/-/g, " ");
+      const search = await tmdbFetch<{ results: TMDBMovie[] }>("/search/movie", {
+        query: titleQuery,
+        include_adult: "false",
+        ...(year ? { year } : {}),
+      });
+      // Prefer exact slug match
+      const exact = search.results.find((r) => movieSlug(r.title, r.release_date) === slug);
+      const hit = exact ?? search.results[0];
+      if (!hit) throw new Error("Movie not found");
+      const detailFn = movieDetailQuery(hit.id).queryFn!;
+      return await (detailFn as () => Promise<MovieDetail>)();
+    },
+    staleTime: 6 * 60 * 60 * 1000,
+  });
