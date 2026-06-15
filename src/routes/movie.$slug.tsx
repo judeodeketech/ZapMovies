@@ -266,6 +266,3 @@ function Detail({ label, value, icon }: { label: string; value: string; icon?: R
     </div>
   );
 }
-
-// satisfy linter (redirect is reserved for future)
-export { redirect };
