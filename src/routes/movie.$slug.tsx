@@ -8,7 +8,7 @@ import { TrailerButton } from "@/components/TrailerButton";
 import { WatchOnlineButton } from "@/components/WatchOnlineButton";
 import { AdBanner } from "@/components/AdBanner";
 import { Button } from "@/components/ui/button";
-import { movieBySlugQuery, byGenreQuery, GENRE_NAME_TO_ID } from "@/lib/api/movies-api";
+import { movieBySlugQuery, byGenreQuery, GENRE_NAME_TO_ID, personSlug } from "@/lib/api/movies-api";
 import { toast } from "sonner";
 
 const SITE = "https://zapmovies.lovable.app";
@@ -80,6 +80,40 @@ export const Route = createFileRoute("/movie/$slug")({
               { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
               { "@type": "ListItem", position: 2, name: "Movies", item: `${SITE}/movies` },
               { "@type": "ListItem", position: 3, name: m.title, item: canonical },
+            ],
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: [
+              {
+                "@type": "Question",
+                name: `When is ${m.title} released?`,
+                acceptedAnswer: { "@type": "Answer", text: m.releaseDate ? `${m.title} was released on ${new Date(m.releaseDate).toLocaleDateString("en-US", { dateStyle: "long" })}.` : `Release date for ${m.title} is to be announced.` },
+              },
+              {
+                "@type": "Question",
+                name: `Who directed ${m.title}?`,
+                acceptedAnswer: { "@type": "Answer", text: `${m.title} was directed by ${m.director}.` },
+              },
+              {
+                "@type": "Question",
+                name: `Who stars in ${m.title}?`,
+                acceptedAnswer: { "@type": "Answer", text: m.cast.length ? `${m.title} stars ${m.cast.slice(0, 5).join(", ")}.` : `Cast information for ${m.title} is being updated.` },
+              },
+              {
+                "@type": "Question",
+                name: `Where can I watch the ${m.title} trailer?`,
+                acceptedAnswer: { "@type": "Answer", text: `You can watch the official ${m.title} trailer in HD on ZapMovies.` },
+              },
+              {
+                "@type": "Question",
+                name: `What is the IMDb rating of ${m.title}?`,
+                acceptedAnswer: { "@type": "Answer", text: m.imdbRating ? `${m.title} has an IMDb rating of ${m.imdbRating}/10.` : `IMDb ratings for ${m.title} are still being collected.` },
+              },
             ],
           }),
         },
