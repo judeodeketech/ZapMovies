@@ -234,7 +234,14 @@ function MoviePage() {
             </div>
 
             <div className="mt-10 grid sm:grid-cols-2 gap-x-8 gap-y-4 max-w-2xl">
-              <Detail label="Director" value={m.director} />
+              <div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">Director</div>
+                <div className="text-sm font-medium mt-1">
+                  {m.director && m.director !== "—" ? (
+                    <Link to="/director/$slug" params={{ slug: personSlug(m.director) }} className="text-primary hover:underline">{m.director}</Link>
+                  ) : "—"}
+                </div>
+              </div>
               <Detail label="Runtime" value={m.runtime} />
               {m.releaseDate && <Detail label="Release Date" value={new Date(m.releaseDate).toLocaleDateString("en-US", { dateStyle: "long" })} />}
               <Detail label="Genre" value={m.genreList.join(", ") || "—"} />
@@ -245,7 +252,17 @@ function MoviePage() {
               {m.awards && m.awards !== "N/A" && (
                 <div className="sm:col-span-2"><Detail label="Awards" value={m.awards} /></div>
               )}
-              <div className="sm:col-span-2"><Detail label="Cast" value={m.cast.join(", ") || "—"} /></div>
+              <div className="sm:col-span-2">
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">Cast</div>
+                <div className="text-sm font-medium mt-1 flex flex-wrap gap-x-1.5 gap-y-1">
+                  {m.cast.length === 0 ? "—" : m.cast.map((name, i) => (
+                    <span key={name}>
+                      <Link to="/actor/$slug" params={{ slug: personSlug(name) }} className="text-primary hover:underline">{name}</Link>
+                      {i < m.cast.length - 1 ? "," : ""}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
