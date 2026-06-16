@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BASE_URL, isoDate, xmlResponse } from "@/lib/sitemap-utils";
-import { blogPosts } from "@/lib/movies-data";
+import { newsArticles } from "@/lib/movies-data";
 
 export const Route = createFileRoute("/sitemap-blog.xml")({
   server: {
@@ -10,12 +10,8 @@ export const Route = createFileRoute("/sitemap-blog.xml")({
         const entries: { path: string; lastmod: string }[] = [
           { path: "/blog", lastmod: today },
         ];
-        try {
-          for (const p of (blogPosts ?? []) as Array<{ slug: string; date?: string }>) {
-            entries.push({ path: `/blog/${p.slug}`, lastmod: isoDate(p.date) });
-          }
-        } catch {
-          /* no posts */
+        for (const p of (newsArticles ?? []) as Array<{ slug: string; date?: string }>) {
+          entries.push({ path: `/blog/${p.slug}`, lastmod: isoDate(p.date) });
         }
         const urls = entries
           .map(
