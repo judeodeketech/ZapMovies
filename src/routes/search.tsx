@@ -15,8 +15,9 @@ const RECENT_KEY = "zm:recent-searches";
 export const Route = createFileRoute("/search")({
   validateSearch: zodValidator(searchSchema),
   loaderDeps: ({ search }) => ({ q: search.q }),
-  head: ({ deps }) => {
-    const q = deps.q?.trim() ?? "";
+  loader: ({ deps }) => ({ q: deps.q ?? "" }),
+  head: ({ loaderData }) => {
+    const q = (loaderData?.q ?? "").trim();
     const title = q
       ? `Search results for "${q}" | ZapMovies`
       : "Search Movies, Actors & Directors | ZapMovies";
@@ -28,7 +29,6 @@ export const Route = createFileRoute("/search")({
       meta: [
         { title },
         { name: "description", content: desc },
-        // Search results should not be indexed (crawl-budget rule)
         { name: "robots", content: "noindex, follow" },
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
