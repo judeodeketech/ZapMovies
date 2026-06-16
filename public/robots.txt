@@ -1,11 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /search?q=
-Disallow: /search$
 
 Sitemap: https://zapmovies.lovable.app/sitemap.xml
-Sitemap: https://zapmovies.lovable.app/sitemap-static.xml
-Sitemap: https://zapmovies.lovable.app/sitemap-movies.xml
-Sitemap: https://zapmovies.lovable.app/sitemap-categories.xml
-Sitemap: https://zapmovies.lovable.app/sitemap-blog.xml
-Sitemap: https://zapmovies.lovable.app/sitemap-images.xml

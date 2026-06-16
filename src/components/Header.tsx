@@ -104,14 +104,9 @@ export function Header() {
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && query.trim()) {
-                    navigate({ to: "/search", search: { q: query.trim() } });
-                  }
-                }}
                 onBlur={() => setTimeout(() => setSearchOpen(false), 200)}
-                placeholder="Search movies, actors, directors..."
-                className="w-72 h-10 rounded-full bg-muted border border-border pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                placeholder="Search trailers..."
+                className="w-64 h-10 rounded-full bg-muted border border-border pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               {isFetching && enabled && (
@@ -130,24 +125,17 @@ export function Header() {
                       ) : (
                         <div className="h-12 w-8 rounded bg-muted" />
                       )}
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0">
                         <div className="text-sm font-medium truncate">{m.title}</div>
-                        <div className="text-xs text-muted-foreground truncate">{m.year || "—"} · {m.genres[0] ?? "Movie"}{m.rating > 0 ? ` · ★ ${m.rating}` : ""}</div>
+                        <div className="text-xs text-muted-foreground truncate">{m.year || "—"} · {m.genres[0] ?? "Movie"}</div>
                       </div>
                     </button>
                   ))}
-                  <button
-                    onMouseDown={() => navigate({ to: "/search", search: { q: debounced } })}
-                    className="w-full p-3 text-center text-sm font-semibold text-primary border-t border-border hover:bg-accent"
-                  >
-                    See all results for "{debounced}" →
-                  </button>
                 </div>
               )}
               {enabled && !isFetching && results.length === 0 && (
                 <div className="absolute top-full mt-2 w-full rounded-lg border border-border bg-popover shadow-2xl p-4 text-sm text-muted-foreground">
-                  No matches for "{debounced}".{" "}
-                  <button onMouseDown={() => navigate({ to: "/search", search: { q: debounced } })} className="text-primary hover:underline">Full search</button>
+                  No matches for "{debounced}"
                 </div>
               )}
             </div>
