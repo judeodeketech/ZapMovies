@@ -291,3 +291,136 @@ export const movieBySlugQuery = (slug: string) =>
     staleTime: 6 * 60 * 60 * 1000,
   });
 
+
+// ============= Person (Actor / Director) =============
+export type PersonDetail = {
+  id: number;
+  name: string;
+  slug: string;
+  biography: string;
+  birthday: string | null;
+  deathday: string | null;
+  placeOfBirth: string | null;
+  knownFor: string;
+  profile: string;
+  imdbId: string | null;
+  filmography: { id: number; title: string; year: number; poster: string; slug: string; job?: string; character?: string; voteAverage: number }[];
+};
+
+export function personSlug(name: string) {
+  return slugify(name);
+}
+
+async function fetchPersonByName(slug: string, role: "actor" | "director"): Promise<PersonDetail> {
+  const search = await tmdbFetch<{ results: { id: number; name: string; known_for_department?: string; popularity: number }[] }>(
+    "/search/person",
+    { query: slug.replace(/-/g, " "), include_adult: "false" },
+  );
+  const wanted = role === "director" ? "Directing" : "Acting";
+  const sorted = [...search.results].sort((a, b) => {
+    const am = a.known_for_department === wanted ? 1 : 0;
+    const bm = b.known_for_department === wanted ? 1 : 0;
+    if (am !== bm) return bm - am;
+    return (b.popularity ?? 0) - (a.popularity ?? 0);
+  });
+  const exact = sorted.find((p) => personSlug(p.name) === slug);
+  const hit = exact ?? sorted[0];
+  if (!hit) throw new Error("Person not found");
+  const [detail, credits] = await Promise.all([
+    tmdbFetch<{
+      id: number; name: string; biography: string; birthday: string | null; deathday: string | null;
+      place_of_birth: string | null; known_for_department: string; profile_path: string | null; imdb_id: string | null;
+    }>(`/person/${hit.id}`),
+    tmdbFetch<{
+      cast: { id: number; title?: string; release_date?: string; poster_path: string | null; character?: string; vote_average: number }[];
+      crew: { id: number; title?: string; release_date?: string; poster_path: string | null; job: string; vote_average: number }[];
+    }>(`/person/${hit.id}/movie_credits`),
+  ]);
+  const list = role === "director"
+    ? credits.crew.filter((c) => c.job === "Director")
+    : credits.cast;
+  const seen = new Set<number>();
+  const filmography = list
+    .filter((m) => m.title && !seen.has(m.id) && (seen.add(m.id), true))
+    .sort((a, b) => (new Date(b.release_date || 0).getTime()) - (new Date(a.release_date || 0).getTime()))
+    .slice(0, 24)
+    .map((m) => ({
+      id: m.id,
+      title: m.title!,
+      year: m.release_date ? new Date(m.release_date).getFullYear() : 0,
+      poster: tmdbImg(m.poster_path, "w300"),
+      slug: movieSlug(m.title!, m.release_date),
+      job: (m as { job?: string }).job,
+      character: (m as { character?: string }).character,
+      voteAverage: m.vote_average ?? 0,
+    }));
+  return {
+    id: detail.id,
+    name: detail.name,
+    slug: personSlug(detail.name),
+    biography: detail.biography || "",
+    birthday: detail.birthday,
+    deathday: detail.deathday,
+    placeOfBirth: detail.place_of_birth,
+    knownFor: detail.known_for_department || (role === "director" ? "Directing" : "Acting"),
+    profile: tmdbImg(detail.profile_path, "w500"),
+    imdbId: detail.imdb_id,
+    filmography,
+  };
+}
+
+export const personBySlugQuery = (slug: string, role: "actor" | "director") =>
+  queryOptions({
+    queryKey: ["tmdb", "person", role, slug],
+    queryFn: () => fetchPersonByName(slug, role),
+    staleTime: 24 * 60 * 60 * 1000,
+  });
+
+// ============= Multi-search (movies + people) =============
+export type MultiSearchResult =
+  | { kind: "movie"; id: number; title: string; year: number; poster: string; slug: string; rating: number; genres: string[] }
+  | { kind: "person"; id: number; name: string; slug: string; profile: string; role: "actor" | "director"; knownFor: string };
+
+export const multiSearchQuery = (query: string) =>
+  queryOptions({
+    queryKey: ["tmdb", "multi-search", query],
+    queryFn: async (): Promise<MultiSearchResult[]> => {
+      if (!query || query.trim().length < 2) return [];
+      const data = await tmdbFetch<{
+        results: Array<{
+          media_type: "movie" | "person" | "tv";
+          id: number;
+          title?: string; release_date?: string; poster_path?: string | null; vote_average?: number; genre_ids?: number[];
+          name?: string; profile_path?: string | null; known_for_department?: string;
+        }>;
+      }>("/search/multi", { query: query.trim(), include_adult: "false" });
+      const out: MultiSearchResult[] = [];
+      for (const r of data.results.slice(0, 16)) {
+        if (r.media_type === "movie" && r.title) {
+          out.push({
+            kind: "movie",
+            id: r.id,
+            title: r.title,
+            year: r.release_date ? new Date(r.release_date).getFullYear() : 0,
+            poster: tmdbImg(r.poster_path, "w200"),
+            slug: movieSlug(r.title, r.release_date),
+            rating: Math.round((r.vote_average ?? 0) * 10) / 10,
+            genres: (r.genre_ids ?? []).map((id) => GENRE_ID_TO_NAME[id]).filter(Boolean),
+          });
+        } else if (r.media_type === "person" && r.name) {
+          const role: "actor" | "director" = r.known_for_department === "Directing" ? "director" : "actor";
+          out.push({
+            kind: "person",
+            id: r.id,
+            name: r.name,
+            slug: personSlug(r.name),
+            profile: tmdbImg(r.profile_path, "w200"),
+            role,
+            knownFor: r.known_for_department || "Acting",
+          });
+        }
+      }
+      return out;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
