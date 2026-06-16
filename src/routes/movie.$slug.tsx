@@ -8,7 +8,7 @@ import { TrailerButton } from "@/components/TrailerButton";
 import { WatchOnlineButton } from "@/components/WatchOnlineButton";
 import { AdBanner } from "@/components/AdBanner";
 import { Button } from "@/components/ui/button";
-import { movieBySlugQuery, byGenreQuery, GENRE_NAME_TO_ID } from "@/lib/api/movies-api";
+import { movieBySlugQuery, byGenreQuery, GENRE_NAME_TO_ID, personSlug } from "@/lib/api/movies-api";
 import { toast } from "sonner";
 
 const SITE = "https://zapmovies.lovable.app";
@@ -80,6 +80,40 @@ export const Route = createFileRoute("/movie/$slug")({
               { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
               { "@type": "ListItem", position: 2, name: "Movies", item: `${SITE}/movies` },
               { "@type": "ListItem", position: 3, name: m.title, item: canonical },
+            ],
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: [
+              {
+                "@type": "Question",
+                name: `When is ${m.title} released?`,
+                acceptedAnswer: { "@type": "Answer", text: m.releaseDate ? `${m.title} was released on ${new Date(m.releaseDate).toLocaleDateString("en-US", { dateStyle: "long" })}.` : `Release date for ${m.title} is to be announced.` },
+              },
+              {
+                "@type": "Question",
+                name: `Who directed ${m.title}?`,
+                acceptedAnswer: { "@type": "Answer", text: `${m.title} was directed by ${m.director}.` },
+              },
+              {
+                "@type": "Question",
+                name: `Who stars in ${m.title}?`,
+                acceptedAnswer: { "@type": "Answer", text: m.cast.length ? `${m.title} stars ${m.cast.slice(0, 5).join(", ")}.` : `Cast information for ${m.title} is being updated.` },
+              },
+              {
+                "@type": "Question",
+                name: `Where can I watch the ${m.title} trailer?`,
+                acceptedAnswer: { "@type": "Answer", text: `You can watch the official ${m.title} trailer in HD on ZapMovies.` },
+              },
+              {
+                "@type": "Question",
+                name: `What is the IMDb rating of ${m.title}?`,
+                acceptedAnswer: { "@type": "Answer", text: m.imdbRating ? `${m.title} has an IMDb rating of ${m.imdbRating}/10.` : `IMDb ratings for ${m.title} are still being collected.` },
+              },
             ],
           }),
         },
@@ -200,7 +234,14 @@ function MoviePage() {
             </div>
 
             <div className="mt-10 grid sm:grid-cols-2 gap-x-8 gap-y-4 max-w-2xl">
-              <Detail label="Director" value={m.director} />
+              <div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">Director</div>
+                <div className="text-sm font-medium mt-1">
+                  {m.director && m.director !== "—" ? (
+                    <Link to="/director/$slug" params={{ slug: personSlug(m.director) }} className="text-primary hover:underline">{m.director}</Link>
+                  ) : "—"}
+                </div>
+              </div>
               <Detail label="Runtime" value={m.runtime} />
               {m.releaseDate && <Detail label="Release Date" value={new Date(m.releaseDate).toLocaleDateString("en-US", { dateStyle: "long" })} />}
               <Detail label="Genre" value={m.genreList.join(", ") || "—"} />
@@ -211,7 +252,17 @@ function MoviePage() {
               {m.awards && m.awards !== "N/A" && (
                 <div className="sm:col-span-2"><Detail label="Awards" value={m.awards} /></div>
               )}
-              <div className="sm:col-span-2"><Detail label="Cast" value={m.cast.join(", ") || "—"} /></div>
+              <div className="sm:col-span-2">
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">Cast</div>
+                <div className="text-sm font-medium mt-1 flex flex-wrap gap-x-1.5 gap-y-1">
+                  {m.cast.length === 0 ? "—" : m.cast.map((name, i) => (
+                    <span key={name}>
+                      <Link to="/actor/$slug" params={{ slug: personSlug(name) }} className="text-primary hover:underline">{name}</Link>
+                      {i < m.cast.length - 1 ? "," : ""}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -233,6 +284,18 @@ function MoviePage() {
         )}
 
         <AdBanner />
+
+        <section className="mt-12 max-w-3xl" aria-label="Frequently asked questions">
+          <h2 className="text-2xl font-black mb-5">Frequently Asked Questions about {m.title}</h2>
+          <dl className="divide-y divide-border rounded-2xl border border-border bg-card">
+            <FAQ q={`When is ${m.title} released?`} a={m.releaseDate ? `${m.title} was released on ${new Date(m.releaseDate).toLocaleDateString("en-US", { dateStyle: "long" })}.` : `Release date for ${m.title} is to be announced.`} />
+            <FAQ q={`Who directed ${m.title}?`} a={`${m.title} was directed by ${m.director}.`} />
+            <FAQ q={`Who stars in ${m.title}?`} a={m.cast.length ? `${m.title} stars ${m.cast.slice(0, 5).join(", ")}.` : `Cast information for ${m.title} is being updated.`} />
+            <FAQ q={`Where can I watch the ${m.title} trailer?`} a={`You can watch the official ${m.title} trailer in HD on ZapMovies, free.`} />
+            <FAQ q={`What is the IMDb rating of ${m.title}?`} a={m.imdbRating ? `${m.title} has an IMDb rating of ${m.imdbRating}/10.` : `IMDb ratings for ${m.title} are still being collected.`} />
+          </dl>
+        </section>
+
 
         {relatedGenre && (
           <Suspense fallback={null}>
