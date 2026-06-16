@@ -18,6 +18,7 @@ import { Route as SitemapMoviesDotxmlRouteImport } from './routes/sitemap-movies
 import { Route as SitemapImagesDotxmlRouteImport } from './routes/sitemap-images[.]xml'
 import { Route as SitemapCategoriesDotxmlRouteImport } from './routes/sitemap-categories[.]xml'
 import { Route as SitemapBlogDotxmlRouteImport } from './routes/sitemap-blog[.]xml'
+import { Route as SearchRouteImport } from './routes/search'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as DmcaRouteImport } from './routes/dmca'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -27,8 +28,10 @@ import { Route as MoviesIndexRouteImport } from './routes/movies.index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as MoviesSlugRouteImport } from './routes/movies.$slug'
 import { Route as MovieSlugRouteImport } from './routes/movie.$slug'
+import { Route as DirectorSlugRouteImport } from './routes/director.$slug'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as ActorSlugRouteImport } from './routes/actor.$slug'
 import { Route as MoviesTmdbIdRouteImport } from './routes/movies.tmdb.$id'
 
 const UpcomingRoute = UpcomingRouteImport.update({
@@ -76,6 +79,11 @@ const SitemapBlogDotxmlRoute = SitemapBlogDotxmlRouteImport.update({
   path: '/sitemap-blog.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -121,6 +129,11 @@ const MovieSlugRoute = MovieSlugRouteImport.update({
   path: '/movie/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DirectorSlugRoute = DirectorSlugRouteImport.update({
+  id: '/director/$slug',
+  path: '/director/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CategorySlugRoute = CategorySlugRouteImport.update({
   id: '/category/$slug',
   path: '/category/$slug',
@@ -129,6 +142,11 @@ const CategorySlugRoute = CategorySlugRouteImport.update({
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog/$slug',
   path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActorSlugRoute = ActorSlugRouteImport.update({
+  id: '/actor/$slug',
+  path: '/actor/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MoviesTmdbIdRoute = MoviesTmdbIdRouteImport.update({
@@ -143,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/dmca': typeof DmcaRoute
   '/privacy': typeof PrivacyRoute
+  '/search': typeof SearchRoute
   '/sitemap-blog.xml': typeof SitemapBlogDotxmlRoute
   '/sitemap-categories.xml': typeof SitemapCategoriesDotxmlRoute
   '/sitemap-images.xml': typeof SitemapImagesDotxmlRoute
@@ -152,8 +171,10 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/top-rated': typeof TopRatedRoute
   '/upcoming': typeof UpcomingRoute
+  '/actor/$slug': typeof ActorSlugRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/director/$slug': typeof DirectorSlugRoute
   '/movie/$slug': typeof MovieSlugRoute
   '/movies/$slug': typeof MoviesSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -166,6 +187,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/dmca': typeof DmcaRoute
   '/privacy': typeof PrivacyRoute
+  '/search': typeof SearchRoute
   '/sitemap-blog.xml': typeof SitemapBlogDotxmlRoute
   '/sitemap-categories.xml': typeof SitemapCategoriesDotxmlRoute
   '/sitemap-images.xml': typeof SitemapImagesDotxmlRoute
@@ -175,8 +197,10 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/top-rated': typeof TopRatedRoute
   '/upcoming': typeof UpcomingRoute
+  '/actor/$slug': typeof ActorSlugRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/director/$slug': typeof DirectorSlugRoute
   '/movie/$slug': typeof MovieSlugRoute
   '/movies/$slug': typeof MoviesSlugRoute
   '/blog': typeof BlogIndexRoute
@@ -190,6 +214,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/dmca': typeof DmcaRoute
   '/privacy': typeof PrivacyRoute
+  '/search': typeof SearchRoute
   '/sitemap-blog.xml': typeof SitemapBlogDotxmlRoute
   '/sitemap-categories.xml': typeof SitemapCategoriesDotxmlRoute
   '/sitemap-images.xml': typeof SitemapImagesDotxmlRoute
@@ -199,8 +224,10 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/top-rated': typeof TopRatedRoute
   '/upcoming': typeof UpcomingRoute
+  '/actor/$slug': typeof ActorSlugRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/director/$slug': typeof DirectorSlugRoute
   '/movie/$slug': typeof MovieSlugRoute
   '/movies/$slug': typeof MoviesSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -215,6 +242,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dmca'
     | '/privacy'
+    | '/search'
     | '/sitemap-blog.xml'
     | '/sitemap-categories.xml'
     | '/sitemap-images.xml'
@@ -224,8 +252,10 @@ export interface FileRouteTypes {
     | '/terms'
     | '/top-rated'
     | '/upcoming'
+    | '/actor/$slug'
     | '/blog/$slug'
     | '/category/$slug'
+    | '/director/$slug'
     | '/movie/$slug'
     | '/movies/$slug'
     | '/blog/'
@@ -238,6 +268,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dmca'
     | '/privacy'
+    | '/search'
     | '/sitemap-blog.xml'
     | '/sitemap-categories.xml'
     | '/sitemap-images.xml'
@@ -247,8 +278,10 @@ export interface FileRouteTypes {
     | '/terms'
     | '/top-rated'
     | '/upcoming'
+    | '/actor/$slug'
     | '/blog/$slug'
     | '/category/$slug'
+    | '/director/$slug'
     | '/movie/$slug'
     | '/movies/$slug'
     | '/blog'
@@ -261,6 +294,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dmca'
     | '/privacy'
+    | '/search'
     | '/sitemap-blog.xml'
     | '/sitemap-categories.xml'
     | '/sitemap-images.xml'
@@ -270,8 +304,10 @@ export interface FileRouteTypes {
     | '/terms'
     | '/top-rated'
     | '/upcoming'
+    | '/actor/$slug'
     | '/blog/$slug'
     | '/category/$slug'
+    | '/director/$slug'
     | '/movie/$slug'
     | '/movies/$slug'
     | '/blog/'
@@ -285,6 +321,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DmcaRoute: typeof DmcaRoute
   PrivacyRoute: typeof PrivacyRoute
+  SearchRoute: typeof SearchRoute
   SitemapBlogDotxmlRoute: typeof SitemapBlogDotxmlRoute
   SitemapCategoriesDotxmlRoute: typeof SitemapCategoriesDotxmlRoute
   SitemapImagesDotxmlRoute: typeof SitemapImagesDotxmlRoute
@@ -294,8 +331,10 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TopRatedRoute: typeof TopRatedRoute
   UpcomingRoute: typeof UpcomingRoute
+  ActorSlugRoute: typeof ActorSlugRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CategorySlugRoute: typeof CategorySlugRoute
+  DirectorSlugRoute: typeof DirectorSlugRoute
   MovieSlugRoute: typeof MovieSlugRoute
   MoviesSlugRoute: typeof MoviesSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
@@ -368,6 +407,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapBlogDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -431,6 +477,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MovieSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/director/$slug': {
+      id: '/director/$slug'
+      path: '/director/$slug'
+      fullPath: '/director/$slug'
+      preLoaderRoute: typeof DirectorSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/category/$slug': {
       id: '/category/$slug'
       path: '/category/$slug'
@@ -443,6 +496,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/actor/$slug': {
+      id: '/actor/$slug'
+      path: '/actor/$slug'
+      fullPath: '/actor/$slug'
+      preLoaderRoute: typeof ActorSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/movies/tmdb/$id': {
@@ -461,6 +521,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DmcaRoute: DmcaRoute,
   PrivacyRoute: PrivacyRoute,
+  SearchRoute: SearchRoute,
   SitemapBlogDotxmlRoute: SitemapBlogDotxmlRoute,
   SitemapCategoriesDotxmlRoute: SitemapCategoriesDotxmlRoute,
   SitemapImagesDotxmlRoute: SitemapImagesDotxmlRoute,
@@ -470,8 +531,10 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TopRatedRoute: TopRatedRoute,
   UpcomingRoute: UpcomingRoute,
+  ActorSlugRoute: ActorSlugRoute,
   BlogSlugRoute: BlogSlugRoute,
   CategorySlugRoute: CategorySlugRoute,
+  DirectorSlugRoute: DirectorSlugRoute,
   MovieSlugRoute: MovieSlugRoute,
   MoviesSlugRoute: MoviesSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
