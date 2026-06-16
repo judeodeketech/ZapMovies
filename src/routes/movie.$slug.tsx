@@ -285,6 +285,18 @@ function MoviePage() {
 
         <AdBanner />
 
+        <section className="mt-12 max-w-3xl" aria-label="Frequently asked questions">
+          <h2 className="text-2xl font-black mb-5">Frequently Asked Questions about {m.title}</h2>
+          <dl className="divide-y divide-border rounded-2xl border border-border bg-card">
+            <FAQ q={`When is ${m.title} released?`} a={m.releaseDate ? `${m.title} was released on ${new Date(m.releaseDate).toLocaleDateString("en-US", { dateStyle: "long" })}.` : `Release date for ${m.title} is to be announced.`} />
+            <FAQ q={`Who directed ${m.title}?`} a={`${m.title} was directed by ${m.director}.`} />
+            <FAQ q={`Who stars in ${m.title}?`} a={m.cast.length ? `${m.title} stars ${m.cast.slice(0, 5).join(", ")}.` : `Cast information for ${m.title} is being updated.`} />
+            <FAQ q={`Where can I watch the ${m.title} trailer?`} a={`You can watch the official ${m.title} trailer in HD on ZapMovies, free.`} />
+            <FAQ q={`What is the IMDb rating of ${m.title}?`} a={m.imdbRating ? `${m.title} has an IMDb rating of ${m.imdbRating}/10.` : `IMDb ratings for ${m.title} are still being collected.`} />
+          </dl>
+        </section>
+
+
         {relatedGenre && (
           <Suspense fallback={null}>
             <Related slug={relatedGenre} excludeId={m.id} />
