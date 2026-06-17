@@ -24,6 +24,7 @@ import { Route as MoviesSlugRouteImport } from './routes/movies.$slug'
 import { Route as MovieSlugRouteImport } from './routes/movie.$slug'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as AdminCacheRouteImport } from './routes/admin.cache'
 import { Route as MoviesTmdbIdRouteImport } from './routes/movies.tmdb.$id'
 
 const UpcomingRoute = UpcomingRouteImport.update({
@@ -101,6 +102,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminCacheRoute = AdminCacheRouteImport.update({
+  id: '/admin/cache',
+  path: '/admin/cache',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MoviesTmdbIdRoute = MoviesTmdbIdRouteImport.update({
   id: '/movies/tmdb/$id',
   path: '/movies/tmdb/$id',
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/top-rated': typeof TopRatedRoute
   '/upcoming': typeof UpcomingRoute
+  '/admin/cache': typeof AdminCacheRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
   '/movie/$slug': typeof MovieSlugRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/top-rated': typeof TopRatedRoute
   '/upcoming': typeof UpcomingRoute
+  '/admin/cache': typeof AdminCacheRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
   '/movie/$slug': typeof MovieSlugRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/top-rated': typeof TopRatedRoute
   '/upcoming': typeof UpcomingRoute
+  '/admin/cache': typeof AdminCacheRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/category/$slug': typeof CategorySlugRoute
   '/movie/$slug': typeof MovieSlugRoute
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/top-rated'
     | '/upcoming'
+    | '/admin/cache'
     | '/blog/$slug'
     | '/category/$slug'
     | '/movie/$slug'
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/top-rated'
     | '/upcoming'
+    | '/admin/cache'
     | '/blog/$slug'
     | '/category/$slug'
     | '/movie/$slug'
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/top-rated'
     | '/upcoming'
+    | '/admin/cache'
     | '/blog/$slug'
     | '/category/$slug'
     | '/movie/$slug'
@@ -229,6 +241,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TopRatedRoute: typeof TopRatedRoute
   UpcomingRoute: typeof UpcomingRoute
+  AdminCacheRoute: typeof AdminCacheRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CategorySlugRoute: typeof CategorySlugRoute
   MovieSlugRoute: typeof MovieSlugRoute
@@ -345,6 +358,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/cache': {
+      id: '/admin/cache'
+      path: '/admin/cache'
+      fullPath: '/admin/cache'
+      preLoaderRoute: typeof AdminCacheRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/movies/tmdb/$id': {
       id: '/movies/tmdb/$id'
       path: '/movies/tmdb/$id'
@@ -365,6 +385,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TopRatedRoute: TopRatedRoute,
   UpcomingRoute: UpcomingRoute,
+  AdminCacheRoute: AdminCacheRoute,
   BlogSlugRoute: BlogSlugRoute,
   CategorySlugRoute: CategorySlugRoute,
   MovieSlugRoute: MovieSlugRoute,
