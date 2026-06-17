@@ -99,17 +99,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
     ],
-    scripts: [{
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        name: "Zap Movies",
-        url: "https://zapmovies.lovable.app",
-        logo: "https://zapmovies.lovable.app/favicon.ico",
-        sameAs: [],
-      }),
-    }],
+    scripts: [
+      {
+        src: "https://analytics.ahrefs.com/analytics.js",
+        "data-key": "esKrjiEfp4NZSTMk4DL2qw",
+        async: true,
+      } as unknown as { src: string },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Zap Movies",
+          url: "https://zapmovies.lovable.app",
+          logo: "https://zapmovies.lovable.app/favicon.ico",
+          sameAs: [],
+        }),
+      },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,

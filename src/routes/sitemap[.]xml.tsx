@@ -19,6 +19,22 @@ function movieSlug(title: string, releaseDate: string | undefined | null) {
   return year ? `${base}-${year}` : base;
 }
 
+/**
+ * Returns a valid ISO-8601 date (YYYY-MM-DD) or undefined.
+ * Guards against TMDB returning empty strings, partial dates,
+ * or otherwise unparseable values that Google rejects as "Invalid date".
+ */
+function toIsoDate(value: string | undefined | null): string | undefined {
+  if (!value || typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return undefined;
+  const d = new Date(`${trimmed}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return undefined;
+  const year = d.getUTCFullYear();
+  if (year < 1900 || year > 2100) return undefined;
+  return trimmed;
+}
+
 const staticPaths = [
   { path: "/", priority: "1.0", changefreq: "daily" },
   { path: "/movies", priority: "0.9", changefreq: "daily" },
@@ -68,7 +84,7 @@ export const Route = createFileRoute("/sitemap.xml")({
               const slug = movieSlug(m.title, m.release_date);
               if (!slug || seen.has(slug)) continue;
               seen.add(slug);
-              movieEntries.push({ slug, lastmod: m.release_date || undefined });
+              movieEntries.push({ slug, lastmod: toIsoDate(m.release_date) });
             }
           }
         } catch {
@@ -94,9 +110,10 @@ export const Route = createFileRoute("/sitemap.xml")({
   </url>`);
         }
         for (const m of movieEntries) {
+          const lastmod = m.lastmod ?? today;
           urls.push(`  <url>
     <loc>${BASE_URL}/movie/${m.slug}</loc>
-    ${m.lastmod ? `<lastmod>${m.lastmod}</lastmod>` : `<lastmod>${today}</lastmod>`}
+    <lastmod>${lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>`);
