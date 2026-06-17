@@ -254,7 +254,7 @@ async function buildDetail(id: number): Promise<MovieDetail> {
     imdbRating: omdb?.imdbRating,
     metascore: omdb?.Metascore,
     awards: omdb?.Awards,
-    boxOffice: omdb?.Brockize ? undefined : omdb?.BoxOffice,
+    boxOffice: omdb?.BoxOffice,
     rated: omdb?.Rated,
   };
 }
@@ -265,7 +265,7 @@ async function saveDetail(detail: MovieDetail) {
     tmdb_id: detail.id,
     slug: detail.slug,
     title: detail.title,
-    payload: detail as unknown as Record<string, unknown>,
+    payload: detail as unknown as never,
     last_fetched: new Date().toISOString(),
   });
 }
