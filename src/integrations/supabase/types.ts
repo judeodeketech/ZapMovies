@@ -14,7 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      movies_cache: {
+        Row: {
+          last_fetched: string
+          payload: Json
+          slug: string
+          title: string
+          tmdb_id: number
+        }
+        Insert: {
+          last_fetched?: string
+          payload: Json
+          slug: string
+          title: string
+          tmdb_id: number
+        }
+        Update: {
+          last_fetched?: string
+          payload?: Json
+          slug?: string
+          title?: string
+          tmdb_id?: number
+        }
+        Relationships: []
+      }
+      tmdb_cache: {
+        Row: {
+          cache_key: string
+          kind: string
+          last_fetched: string
+          payload: Json
+        }
+        Insert: {
+          cache_key: string
+          kind: string
+          last_fetched?: string
+          payload: Json
+        }
+        Update: {
+          cache_key?: string
+          kind?: string
+          last_fetched?: string
+          payload?: Json
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
