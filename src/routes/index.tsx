@@ -5,6 +5,7 @@ import { MovieCard } from "@/components/MovieCard";
 import { TrailerButton } from "@/components/TrailerButton";
 import { WatchOnlineButton } from "@/components/WatchOnlineButton";
 import { AdBanner } from "@/components/AdBanner";
+import { TopAd } from "@/components/TopAd";
 import { Countdown } from "@/components/Countdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -120,6 +121,9 @@ function Home() {
           </div>
         </div>
       </section>
+
+      {/* TOP AD: appears right before trailer sections */}
+      <TopAd />
 
       {/* TRENDING */}
       <Section
