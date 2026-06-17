@@ -1,9 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
 
-// Public keys — TMDB & OMDb. Safe for browser usage with their CORS policies.
-const TMDB_KEY = "87f56df86185e5f758dbbceba2c174e5";
-const OMDB_KEY = "c73d768a";
-const TMDB = "https://api.themoviedb.org/3";
 const IMG = "https://image.tmdb.org/t/p";
 
 export const tmdbImg = (path: string | null | undefined, size: "w200" | "w300" | "w500" | "w780" | "w1280" | "original" = "w500") =>
@@ -64,16 +60,6 @@ export const GENRE_ID_TO_NAME: Record<number, string> = Object.fromEntries(
   Object.entries(GENRE_NAME_TO_ID).map(([k, v]) => [v, k.replace(/\b\w/g, (c) => c.toUpperCase())])
 );
 
-async function tmdbFetch<T>(path: string, params: Record<string, string | number> = {}): Promise<T> {
-  const url = new URL(`${TMDB}${path}`);
-  url.searchParams.set("api_key", TMDB_KEY);
-  url.searchParams.set("language", "en-US");
-  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
-  const res = await fetch(url.toString());
-  if (!res.ok) throw new Error(`TMDB ${res.status}`);
-  return res.json();
-}
-
 export function slugify(text: string): string {
   return text
     .toLowerCase()
@@ -89,21 +75,6 @@ export function movieSlug(title: string, releaseDate: string | undefined | null)
   const year = releaseDate ? new Date(releaseDate).getFullYear() : "";
   const base = slugify(title);
   return year ? `${base}-${year}` : base;
-}
-
-function adapt(m: TMDBMovie): LiveMovie {
-  return {
-    id: m.id,
-    slug: movieSlug(m.title, m.release_date),
-    title: m.title,
-    year: m.release_date ? new Date(m.release_date).getFullYear() : 0,
-    rating: Math.round(m.vote_average * 10) / 10,
-    poster: tmdbImg(m.poster_path, "w500"),
-    backdrop: tmdbImg(m.backdrop_path, "w1280"),
-    releaseDate: m.release_date,
-    overview: m.overview,
-    genres: (m.genre_ids ?? []).map((id) => GENRE_ID_TO_NAME[id]).filter(Boolean),
-  };
 }
 
 // All upstream TMDB / OMDb traffic now flows through Supabase-backed
