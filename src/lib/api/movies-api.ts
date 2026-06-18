@@ -85,7 +85,15 @@ import {
   getCachedSearch,
   getCachedMovieById,
   getCachedMovieBySlug,
+  getCachedDiscoverByGenre,
 } from "./tmdb-cache.functions";
+
+export const discoverByGenrePageQuery = (genreSlug: string, page: number) =>
+  queryOptions({
+    queryKey: ["tmdb", "discover", genreSlug, page],
+    queryFn: () => getCachedDiscoverByGenre({ data: { genre: genreSlug, page } }),
+    staleTime: 60 * 60 * 1000,
+  });
 
 export const trendingQuery = () =>
   queryOptions({
