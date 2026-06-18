@@ -5,6 +5,7 @@ import { Search, Menu, X, Sun, Moon, Film, Loader2 } from "lucide-react";
 import { categories } from "@/lib/movies-data";
 import { Button } from "@/components/ui/button";
 import { searchMoviesQuery } from "@/lib/api/movies-api";
+import { AuthMenu } from "@/components/AuthMenu";
 
 function useDebounced<T>(value: T, delay = 300) {
   const [v, setV] = useState(value);
@@ -154,6 +155,8 @@ export function Header() {
         >
           {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
         </Button>
+
+        <AuthMenu />
 
         <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

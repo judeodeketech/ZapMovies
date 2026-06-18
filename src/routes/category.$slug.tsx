@@ -1,12 +1,13 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { Suspense } from "react";
-import { ChevronRight } from "lucide-react";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
+import { ChevronRight, Loader2 } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { MovieCard } from "@/components/MovieCard";
 import { LiveMovieCard } from "@/components/LiveMovieCard";
 import { categories, getMoviesByCategory } from "@/lib/movies-data";
-import { byGenreQuery, GENRE_NAME_TO_ID } from "@/lib/api/movies-api";
+import { GENRE_NAME_TO_ID } from "@/lib/api/movies-api";
+import { getCachedDiscoverByGenre } from "@/lib/api/tmdb-cache.functions";
 
 export const Route = createFileRoute("/category/$slug")({
   loader: ({ params }) => {
@@ -102,9 +103,7 @@ function CategoryPage() {
         )}
 
         {hasLive ? (
-          <Suspense fallback={<GridSkeleton />}>
-            <LiveSection slug={cat.slug} name={cat.name} />
-          </Suspense>
+          <LiveSection slug={cat.slug} name={cat.name} />
         ) : staticMovies.length === 0 ? (
           <div className="py-20 text-center text-muted-foreground">No trailers in this category yet — check back soon.</div>
         ) : null}
@@ -114,24 +113,50 @@ function CategoryPage() {
 }
 
 function LiveSection({ slug, name }: { slug: string; name: string }) {
-  const { data } = useSuspenseQuery(byGenreQuery(slug));
-  if (!data.length) return null;
+  const q = useInfiniteQuery({
+    queryKey: ["tmdb", "discover", slug],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => getCachedDiscoverByGenre({ data: { genre: slug, page: pageParam as number } }),
+    getNextPageParam: (last) => (last.page < last.totalPages ? last.page + 1 : undefined),
+    staleTime: 60 * 60 * 1000,
+  });
+
+  const sentinel = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!sentinel.current) return;
+    const obs = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && q.hasNextPage && !q.isFetchingNextPage) {
+        q.fetchNextPage();
+      }
+    }, { rootMargin: "400px" });
+    obs.observe(sentinel.current);
+    return () => obs.disconnect();
+  }, [q]);
+
+  const all = q.data?.pages.flatMap((p) => p.items) ?? [];
+
   return (
     <section className="mb-12">
       <h2 className="text-xl font-bold mb-4">Popular {name} Movies</h2>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-        {data.map((m) => <LiveMovieCard key={m.id} movie={m} />)}
-      </div>
+      {q.isLoading ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <div key={i} className="aspect-[2/3] rounded-xl bg-muted animate-pulse" />
+          ))}
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            {all.map((m) => <LiveMovieCard key={`${m.id}`} movie={m} />)}
+          </div>
+          <div ref={sentinel} className="h-12 mt-8 grid place-items-center">
+            {q.isFetchingNextPage && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
+            {!q.hasNextPage && all.length > 0 && (
+              <p className="text-xs text-muted-foreground">You've reached the end.</p>
+            )}
+          </div>
+        </>
+      )}
     </section>
-  );
-}
-
-function GridSkeleton() {
-  return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-      {Array.from({ length: 12 }).map((_, i) => (
-        <div key={i} className="aspect-[2/3] rounded-xl bg-muted animate-pulse" />
-      ))}
-    </div>
   );
 }

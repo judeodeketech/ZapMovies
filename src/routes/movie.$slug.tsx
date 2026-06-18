@@ -1,14 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { ChevronRight, Star, Calendar, Clock, Award, DollarSign, Twitter, Facebook, Link as LinkIcon } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { LiveMovieCard } from "@/components/LiveMovieCard";
 import { TrailerButton } from "@/components/TrailerButton";
 import { WatchOnlineButton } from "@/components/WatchOnlineButton";
+import { WatchlistButton } from "@/components/WatchlistButton";
+import { ReviewsSection } from "@/components/ReviewsSection";
 import { AdBanner } from "@/components/AdBanner";
 import { Button } from "@/components/ui/button";
 import { movieBySlugQuery, byGenreQuery, GENRE_NAME_TO_ID } from "@/lib/api/movies-api";
+import { recordRecentlyViewed } from "@/lib/api/user.functions";
+import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 
 const SITE = "https://zapmovies.lovable.app";
@@ -109,6 +113,20 @@ export const Route = createFileRoute("/movie/$slug")({
 function MoviePage() {
   const { slug } = Route.useParams();
   const { data: m } = useSuspenseQuery(movieBySlugQuery(slug));
+  const { user } = useAuth();
+
+  // Record recently viewed for signed-in users (fire-and-forget)
+  useEffect(() => {
+    if (!user || !m) return;
+    recordRecentlyViewed({
+      data: {
+        tmdb_id: m.id, movie_slug: m.slug, title: m.title,
+        poster_path: m.poster || null,
+        release_date: m.releaseDate || null,
+        rating: m.rating || null,
+      },
+    }).catch(() => {});
+  }, [user, m]);
 
   const share = (type: string) => {
     const url = typeof window !== "undefined" ? window.location.href : "";
@@ -192,6 +210,11 @@ function MoviePage() {
                 </TrailerButton>
               )}
               <WatchOnlineButton size="lg" className="h-12 px-6 font-semibold" />
+              <WatchlistButton
+                size="lg"
+                className="h-12 px-6 font-semibold"
+                movie={{ tmdb_id: m.id, movie_slug: m.slug, title: m.title, poster_path: m.poster || null, release_date: m.releaseDate || null, rating: m.rating || null }}
+              />
               <div className="flex items-center gap-1 rounded-full bg-card border border-border p-1">
                 <button onClick={() => share("twitter")} aria-label="Share on Twitter" className="h-10 w-10 grid place-items-center rounded-full hover:bg-primary hover:text-primary-foreground transition-colors"><Twitter className="h-4 w-4" /></button>
                 <button onClick={() => share("facebook")} aria-label="Share on Facebook" className="h-10 w-10 grid place-items-center rounded-full hover:bg-primary hover:text-primary-foreground transition-colors"><Facebook className="h-4 w-4" /></button>
@@ -233,6 +256,13 @@ function MoviePage() {
         )}
 
         <AdBanner />
+
+        <ReviewsSection
+          tmdb_id={m.id}
+          movie_slug={m.slug}
+          title={m.title}
+          poster_path={m.poster || null}
+        />
 
         {relatedGenre && (
           <Suspense fallback={null}>
