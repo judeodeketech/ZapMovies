@@ -65,6 +65,50 @@ export const getCachedList = createServerFn({ method: "GET" })
     return items;
   });
 
+// Paginated discover-by-genre for infinite scroll on category pages
+export const getCachedDiscoverByGenre = createServerFn({ method: "GET" })
+  .inputValidator((d: unknown) =>
+    z.object({
+      genre: z.string().min(1).max(50),
+      page: z.number().int().min(1).max(50).default(1),
+    }).parse(d)
+  )
+  .handler(async ({ data }): Promise<{ items: LiveMovie[]; page: number; totalPages: number }> => {
+    const id = GENRE_NAME_TO_ID[data.genre.toLowerCase()];
+    if (!id) return { items: [], page: data.page, totalPages: 1 };
+    const cacheKey = `discover:${data.genre.toLowerCase()}:p${data.page}`;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: cached } = await supabaseAdmin
+      .from("tmdb_cache").select("payload, last_fetched")
+      .eq("cache_key", cacheKey).maybeSingle();
+    if (cached) {
+      const age = Date.now() - new Date(cached.last_fetched).getTime();
+      if (age < LIST_TTL_MS) return cached.payload as unknown as { items: LiveMovie[]; page: number; totalPages: number };
+    }
+
+    try {
+      const r = await tmdbFetch<{ results: TMDBMovie[]; page: number; total_pages: number }>("/discover/movie", {
+        with_genres: id, sort_by: "popularity.desc", page: data.page, include_adult: "false",
+      });
+      const payload = {
+        items: r.results.map(adapt),
+        page: r.page,
+        totalPages: Math.min(r.total_pages, 50),
+      };
+      await supabaseAdmin.from("tmdb_cache").upsert({
+        cache_key: cacheKey, kind: "discover",
+        payload: payload as unknown as never,
+        last_fetched: new Date().toISOString(),
+      });
+      return payload;
+    } catch (err) {
+      console.error("[tmdb-cache] discover failed", data, err);
+      if (cached) return cached.payload as unknown as { items: LiveMovie[]; page: number; totalPages: number };
+      return { items: [], page: data.page, totalPages: 1 };
+    }
+  });
+
 export const getCachedSearch = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ query: z.string().min(1).max(120) }).parse(d))
   .handler(async ({ data }): Promise<LiveMovie[]> => {
