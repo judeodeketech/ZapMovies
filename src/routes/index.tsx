@@ -179,6 +179,27 @@ function Home() {
         </div>
       </Section>
 
+      {/* LIVE: TRENDING */}
+      <LiveRow title="Trending This Week" subtitle="What everyone is watching right now" icon={<TrendingUp className="h-5 w-5 text-primary" />} queryOpts={trendingQuery()} viewAllSlug="action" />
+
+      {/* LIVE: POPULAR */}
+      <LiveRow title="Popular Movies" subtitle="Most-watched titles on TMDB" icon={<Flame className="h-5 w-5 text-primary" />} queryOpts={popularQuery()} />
+
+      <div className="container-page"><AdBanner /></div>
+
+      {/* LIVE: TOP RATED */}
+      <LiveRow title="Top Rated" subtitle="Highest scoring films of all time" icon={<Award className="h-5 w-5 text-primary" />} queryOpts={topRatedQuery()} viewAllHref="/top-rated" />
+
+      {/* LIVE: UPCOMING */}
+      <LiveRow title="Upcoming Movies" subtitle="Releasing soon — be the first to watch" icon={<Calendar className="h-5 w-5 text-primary" />} queryOpts={upcomingQuery()} viewAllHref="/upcoming" />
+
+      {/* LIVE: NOW PLAYING */}
+      <LiveRow title="Now Playing" subtitle="In theaters this week" icon={<FilmIcon className="h-5 w-5 text-primary" />} queryOpts={nowPlayingQuery()} />
+
+      {/* LIVE: EDITOR'S PICKS — top-rated curated slice */}
+      <LiveRow title="Editor's Picks" subtitle="Hand-picked must-watch trailers" icon={<Sparkles className="h-5 w-5 text-primary" />} queryOpts={topRatedQuery()} skip={3} limit={12} />
+
+
       {/* CATEGORIES */}
       <Section title="Browse by Category" subtitle="Find your next favorite by genre">
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-3">
