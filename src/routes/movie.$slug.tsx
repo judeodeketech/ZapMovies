@@ -210,6 +210,11 @@ function MoviePage() {
                 </TrailerButton>
               )}
               <WatchOnlineButton size="lg" className="h-12 px-6 font-semibold" />
+              <WatchlistButton
+                size="lg"
+                className="h-12 px-6 font-semibold"
+                movie={{ tmdb_id: m.id, movie_slug: m.slug, title: m.title, poster_path: m.poster || null, release_date: m.releaseDate || null, rating: m.rating || null }}
+              />
               <div className="flex items-center gap-1 rounded-full bg-card border border-border p-1">
                 <button onClick={() => share("twitter")} aria-label="Share on Twitter" className="h-10 w-10 grid place-items-center rounded-full hover:bg-primary hover:text-primary-foreground transition-colors"><Twitter className="h-4 w-4" /></button>
                 <button onClick={() => share("facebook")} aria-label="Share on Facebook" className="h-10 w-10 grid place-items-center rounded-full hover:bg-primary hover:text-primary-foreground transition-colors"><Facebook className="h-4 w-4" /></button>
