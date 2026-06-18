@@ -113,6 +113,20 @@ export const Route = createFileRoute("/movie/$slug")({
 function MoviePage() {
   const { slug } = Route.useParams();
   const { data: m } = useSuspenseQuery(movieBySlugQuery(slug));
+  const { user } = useAuth();
+
+  // Record recently viewed for signed-in users (fire-and-forget)
+  useEffect(() => {
+    if (!user || !m) return;
+    recordRecentlyViewed({
+      data: {
+        tmdb_id: m.id, movie_slug: m.slug, title: m.title,
+        poster_path: m.poster || null,
+        release_date: m.releaseDate || null,
+        rating: m.rating || null,
+      },
+    }).catch(() => {});
+  }, [user, m]);
 
   const share = (type: string) => {
     const url = typeof window !== "undefined" ? window.location.href : "";
