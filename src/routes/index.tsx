@@ -308,3 +308,51 @@ function Home() {
     </SiteLayout>
   );
 }
+
+function LiveRow({
+  title, subtitle, icon, queryOpts, viewAllSlug, viewAllHref, skip = 0, limit = 12,
+}: {
+  title: string; subtitle?: string; icon?: React.ReactNode;
+  queryOpts: ReturnType<typeof trendingQuery>;
+  viewAllSlug?: string; viewAllHref?: string;
+  skip?: number; limit?: number;
+}) {
+  const { data, isLoading } = useQuery(queryOpts);
+  const items: LiveMovie[] = (data ?? []).slice(skip, skip + limit);
+
+  const action = viewAllHref ? (
+    <Link to={viewAllHref} className="text-sm text-primary hover:underline hidden sm:flex items-center gap-1">
+      View all <ArrowRight className="h-3 w-3" />
+    </Link>
+  ) : viewAllSlug ? (
+    <Link to="/category/$slug" params={{ slug: viewAllSlug }} className="text-sm text-primary hover:underline hidden sm:flex items-center gap-1">
+      View all <ArrowRight className="h-3 w-3" />
+    </Link>
+  ) : null;
+
+  if (!isLoading && items.length === 0) return null;
+
+  return (
+    <section className="container-page mt-16 md:mt-24">
+      <div className="flex items-end justify-between gap-4 mb-6">
+        <div className="min-w-0">
+          <h2 className="text-2xl md:text-3xl font-black tracking-tight flex items-center gap-2">{icon}{title}</h2>
+          {subtitle && <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>}
+        </div>
+        {action}
+      </div>
+      {isLoading ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="aspect-[2/3] rounded-xl bg-muted animate-pulse" />
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          {items.map((m) => <LiveMovieCard key={m.id} movie={m} />)}
+        </div>
+      )}
+    </section>
+  );
+}
+
