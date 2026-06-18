@@ -1,14 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { ChevronRight, Star, Calendar, Clock, Award, DollarSign, Twitter, Facebook, Link as LinkIcon } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { LiveMovieCard } from "@/components/LiveMovieCard";
 import { TrailerButton } from "@/components/TrailerButton";
 import { WatchOnlineButton } from "@/components/WatchOnlineButton";
+import { WatchlistButton } from "@/components/WatchlistButton";
+import { ReviewsSection } from "@/components/ReviewsSection";
 import { AdBanner } from "@/components/AdBanner";
 import { Button } from "@/components/ui/button";
 import { movieBySlugQuery, byGenreQuery, GENRE_NAME_TO_ID } from "@/lib/api/movies-api";
+import { recordRecentlyViewed } from "@/lib/api/user.functions";
+import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 
 const SITE = "https://zapmovies.lovable.app";
