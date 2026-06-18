@@ -257,6 +257,13 @@ function MoviePage() {
 
         <AdBanner />
 
+        <ReviewsSection
+          tmdb_id={m.id}
+          movie_slug={m.slug}
+          title={m.title}
+          poster_path={m.poster || null}
+        />
+
         {relatedGenre && (
           <Suspense fallback={null}>
             <Related slug={relatedGenre} excludeId={m.id} />
