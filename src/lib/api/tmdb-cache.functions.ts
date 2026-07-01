@@ -291,3 +291,33 @@ export const cacheStats = createServerFn({ method: "GET" }).handler(async () => 
   ]);
   return { movies: movies ?? 0, lists: lists ?? 0 };
 });
+
+// PERSON (actor / director) — cached in tmdb_cache under key `person:<id>`
+export const getCachedPerson = createServerFn({ method: "GET" })
+  .inputValidator((d: unknown) => z.object({ slug: z.string().min(1).max(200) }).parse(d))
+  .handler(async ({ data }): Promise<PersonDetail> => {
+    const id = personIdFromSlug(data.slug);
+    if (!id) throw new Error("Invalid person slug");
+    const cacheKey = `person:${id}`;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: cached } = await supabaseAdmin
+      .from("tmdb_cache").select("payload, last_fetched")
+      .eq("cache_key", cacheKey).maybeSingle();
+    if (cached) {
+      const age = Date.now() - new Date(cached.last_fetched).getTime();
+      if (age < DETAIL_TTL_MS) return cached.payload as unknown as PersonDetail;
+    }
+    try {
+      const person = await buildPerson(id);
+      await supabaseAdmin.from("tmdb_cache").upsert({
+        cache_key: cacheKey, kind: "person",
+        payload: person as unknown as never,
+        last_fetched: new Date().toISOString(),
+      });
+      return person;
+    } catch (err) {
+      if (cached) return cached.payload as unknown as PersonDetail;
+      throw err;
+    }
+  });
