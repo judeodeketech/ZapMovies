@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Suspense, useEffect } from "react";
-import { ChevronRight, Star, Calendar, Clock, Award, DollarSign, Twitter, Facebook, Link as LinkIcon } from "lucide-react";
+import { ChevronRight, Star, Calendar, Clock, Award, DollarSign, TrendingUp, Globe, Building2, Languages, Twitter, Facebook, Link as LinkIcon, ExternalLink } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { LiveMovieCard } from "@/components/LiveMovieCard";
 import { TrailerButton } from "@/components/TrailerButton";
@@ -223,21 +223,112 @@ function MoviePage() {
             </div>
 
             <div className="mt-10 grid sm:grid-cols-2 gap-x-8 gap-y-4 max-w-2xl">
-              <Detail label="Director" value={m.director} />
+              <div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">Director</div>
+                <div className="text-sm font-medium mt-1">
+                  {m.directorSlug ? (
+                    <Link to="/director/$slug" params={{ slug: m.directorSlug }} className="hover:text-primary">{m.director}</Link>
+                  ) : m.director}
+                </div>
+              </div>
               <Detail label="Runtime" value={m.runtime} />
               {m.releaseDate && <Detail label="Release Date" value={new Date(m.releaseDate).toLocaleDateString("en-US", { dateStyle: "long" })} />}
               <Detail label="Genre" value={m.genreList.join(", ") || "—"} />
+              {m.status && <Detail label="Status" value={m.status} />}
               {m.rated && m.rated !== "N/A" && <Detail label="Rated" value={m.rated} />}
-              {m.boxOffice && m.boxOffice !== "N/A" && (
+              {m.budget && m.budget > 0 && (
+                <Detail label="Budget" value={`$${m.budget.toLocaleString()}`} icon={<DollarSign className="h-3.5 w-3.5" />} />
+              )}
+              {m.revenue && m.revenue > 0 && (
+                <Detail label="Revenue" value={`$${m.revenue.toLocaleString()}`} icon={<TrendingUp className="h-3.5 w-3.5" />} />
+              )}
+              {(!m.revenue || m.revenue === 0) && m.boxOffice && m.boxOffice !== "N/A" && (
                 <Detail label="Box Office" value={m.boxOffice} icon={<DollarSign className="h-3.5 w-3.5" />} />
               )}
-              {m.awards && m.awards !== "N/A" && (
-                <div className="sm:col-span-2"><Detail label="Awards" value={m.awards} /></div>
+              {m.spokenLanguages.length > 0 && (
+                <Detail label="Languages" value={m.spokenLanguages.map((l) => l.english_name || l.name).join(", ")} icon={<Languages className="h-3.5 w-3.5" />} />
               )}
-              <div className="sm:col-span-2"><Detail label="Cast" value={m.cast.join(", ") || "—"} /></div>
+              {m.productionCountries.length > 0 && (
+                <Detail label="Country" value={m.productionCountries.map((c) => c.name).join(", ")} icon={<Globe className="h-3.5 w-3.5" />} />
+              )}
+              {m.writers.length > 0 && (
+                <div className="sm:col-span-2">
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground">Writers</div>
+                  <div className="text-sm font-medium mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                    {m.writers.map((w) => (
+                      <Link key={`${w.id}-${w.job}`} to="/director/$slug" params={{ slug: w.slug }} className="hover:text-primary">
+                        {w.name} <span className="text-muted-foreground font-normal">({w.job})</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {m.producers.length > 0 && (
+                <div className="sm:col-span-2">
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground">Producers</div>
+                  <div className="text-sm font-medium mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                    {m.producers.map((p) => (
+                      <Link key={p.id} to="/director/$slug" params={{ slug: p.slug }} className="hover:text-primary">{p.name}</Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {m.awards && m.awards !== "N/A" && (
+                <div className="sm:col-span-2"><Detail label="Awards" value={m.awards} icon={<Award className="h-3.5 w-3.5" />} /></div>
+              )}
             </div>
           </div>
         </div>
+
+        {/* CAST — clickable grid with photos */}
+        {m.castDetailed.length > 0 && (
+          <section className="mt-14">
+            <h2 className="text-2xl font-black mb-5">Cast</h2>
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+              {m.castDetailed.map((c) => (
+                <Link key={c.id} to="/actor/$slug" params={{ slug: c.slug }} className="group text-center">
+                  <div className="aspect-[2/3] rounded-xl overflow-hidden bg-muted mb-2">
+                    {c.profile ? (
+                      <img src={c.profile} alt={c.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                    ) : (
+                      <div className="h-full w-full grid place-items-center text-muted-foreground text-xs">No photo</div>
+                    )}
+                  </div>
+                  <div className="text-sm font-semibold truncate group-hover:text-primary">{c.name}</div>
+                  {c.character && <div className="text-xs text-muted-foreground truncate">as {c.character}</div>}
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* PRODUCTION COMPANIES */}
+        {m.productionCompanies.length > 0 && (
+          <section className="mt-14">
+            <h2 className="text-2xl font-black mb-5 flex items-center gap-2"><Building2 className="h-5 w-5 text-primary" /> Production Companies</h2>
+            <div className="flex flex-wrap items-center gap-6">
+              {m.productionCompanies.map((p) => (
+                <div key={p.id} className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
+                  {p.logo ? (
+                    <img src={p.logo} alt={p.name} loading="lazy" className="h-8 max-w-[120px] object-contain" />
+                  ) : (
+                    <Building2 className="h-6 w-6 text-muted-foreground" />
+                  )}
+                  <span className="text-sm font-medium">{p.name}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {m.homepage && (
+          <div className="mt-8">
+            <a href={m.homepage} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline">
+              Official website <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        )}
+
 
         {m.youtubeId && (
           <section className="mt-16">

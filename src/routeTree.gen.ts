@@ -25,10 +25,12 @@ import { Route as MoviesIndexRouteImport } from './routes/movies.index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as MoviesSlugRouteImport } from './routes/movies.$slug'
 import { Route as MovieSlugRouteImport } from './routes/movie.$slug'
+import { Route as DirectorSlugRouteImport } from './routes/director.$slug'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AdminCacheRouteImport } from './routes/admin.cache'
+import { Route as ActorSlugRouteImport } from './routes/actor.$slug'
 import { Route as AuthenticatedWatchlistRouteImport } from './routes/_authenticated/watchlist'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as MoviesTmdbIdRouteImport } from './routes/movies.tmdb.$id'
@@ -112,6 +114,11 @@ const MovieSlugRoute = MovieSlugRouteImport.update({
   path: '/movie/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DirectorSlugRoute = DirectorSlugRouteImport.update({
+  id: '/director/$slug',
+  path: '/director/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CategorySlugRoute = CategorySlugRouteImport.update({
   id: '/category/$slug',
   path: '/category/$slug',
@@ -130,6 +137,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
 const AdminCacheRoute = AdminCacheRouteImport.update({
   id: '/admin/cache',
   path: '/admin/cache',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActorSlugRoute = ActorSlugRouteImport.update({
+  id: '/actor/$slug',
+  path: '/actor/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedWatchlistRoute = AuthenticatedWatchlistRouteImport.update({
@@ -162,10 +174,12 @@ export interface FileRoutesByFullPath {
   '/upcoming': typeof UpcomingRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
+  '/actor/$slug': typeof ActorSlugRoute
   '/admin/cache': typeof AdminCacheRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/director/$slug': typeof DirectorSlugRoute
   '/movie/$slug': typeof MovieSlugRoute
   '/movies/$slug': typeof MoviesSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -186,10 +200,12 @@ export interface FileRoutesByTo {
   '/upcoming': typeof UpcomingRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
+  '/actor/$slug': typeof ActorSlugRoute
   '/admin/cache': typeof AdminCacheRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/director/$slug': typeof DirectorSlugRoute
   '/movie/$slug': typeof MovieSlugRoute
   '/movies/$slug': typeof MoviesSlugRoute
   '/blog': typeof BlogIndexRoute
@@ -212,10 +228,12 @@ export interface FileRoutesById {
   '/upcoming': typeof UpcomingRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/watchlist': typeof AuthenticatedWatchlistRoute
+  '/actor/$slug': typeof ActorSlugRoute
   '/admin/cache': typeof AdminCacheRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/director/$slug': typeof DirectorSlugRoute
   '/movie/$slug': typeof MovieSlugRoute
   '/movies/$slug': typeof MoviesSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -238,10 +256,12 @@ export interface FileRouteTypes {
     | '/upcoming'
     | '/profile'
     | '/watchlist'
+    | '/actor/$slug'
     | '/admin/cache'
     | '/blog/$slug'
     | '/categories/$slug'
     | '/category/$slug'
+    | '/director/$slug'
     | '/movie/$slug'
     | '/movies/$slug'
     | '/blog/'
@@ -262,10 +282,12 @@ export interface FileRouteTypes {
     | '/upcoming'
     | '/profile'
     | '/watchlist'
+    | '/actor/$slug'
     | '/admin/cache'
     | '/blog/$slug'
     | '/categories/$slug'
     | '/category/$slug'
+    | '/director/$slug'
     | '/movie/$slug'
     | '/movies/$slug'
     | '/blog'
@@ -287,10 +309,12 @@ export interface FileRouteTypes {
     | '/upcoming'
     | '/_authenticated/profile'
     | '/_authenticated/watchlist'
+    | '/actor/$slug'
     | '/admin/cache'
     | '/blog/$slug'
     | '/categories/$slug'
     | '/category/$slug'
+    | '/director/$slug'
     | '/movie/$slug'
     | '/movies/$slug'
     | '/blog/'
@@ -311,10 +335,12 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TopRatedRoute: typeof TopRatedRoute
   UpcomingRoute: typeof UpcomingRoute
+  ActorSlugRoute: typeof ActorSlugRoute
   AdminCacheRoute: typeof AdminCacheRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
   CategorySlugRoute: typeof CategorySlugRoute
+  DirectorSlugRoute: typeof DirectorSlugRoute
   MovieSlugRoute: typeof MovieSlugRoute
   MoviesSlugRoute: typeof MoviesSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
@@ -436,6 +462,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MovieSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/director/$slug': {
+      id: '/director/$slug'
+      path: '/director/$slug'
+      fullPath: '/director/$slug'
+      preLoaderRoute: typeof DirectorSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/category/$slug': {
       id: '/category/$slug'
       path: '/category/$slug'
@@ -462,6 +495,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/cache'
       fullPath: '/admin/cache'
       preLoaderRoute: typeof AdminCacheRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/actor/$slug': {
+      id: '/actor/$slug'
+      path: '/actor/$slug'
+      fullPath: '/actor/$slug'
+      preLoaderRoute: typeof ActorSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/watchlist': {
@@ -514,10 +554,12 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TopRatedRoute: TopRatedRoute,
   UpcomingRoute: UpcomingRoute,
+  ActorSlugRoute: ActorSlugRoute,
   AdminCacheRoute: AdminCacheRoute,
   BlogSlugRoute: BlogSlugRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,
   CategorySlugRoute: CategorySlugRoute,
+  DirectorSlugRoute: DirectorSlugRoute,
   MovieSlugRoute: MovieSlugRoute,
   MoviesSlugRoute: MoviesSlugRoute,
   BlogIndexRoute: BlogIndexRoute,

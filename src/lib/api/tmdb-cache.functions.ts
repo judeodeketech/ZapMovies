@@ -4,10 +4,13 @@ import {
   GENRE_NAME_TO_ID,
   adapt,
   buildDetail,
+  buildPerson,
   movieSlug,
+  personIdFromSlug,
   tmdbFetch,
   type LiveMovie,
   type MovieDetail,
+  type PersonDetail,
   type TMDBMovie,
 } from "./tmdb-cache.server";
 
@@ -21,12 +24,26 @@ const DETAIL_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30d
 export const getCachedList = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) =>
     z.object({
-      kind: z.enum(["trending", "popular", "upcoming", "now_playing", "top_rated", "genre"]),
+      kind: z.enum(["trending", "trending_day", "popular", "upcoming", "now_playing", "top_rated", "this_week", "genre"]),
       genre: z.string().optional(),
     }).parse(d)
   )
   .handler(async ({ data }): Promise<LiveMovie[]> => {
-    const cacheKey = data.kind === "genre" ? `genre:${data.genre ?? ""}` : `list:${data.kind}`;
+    // Vary cache key by day for daily-refresh sections, by week for weekly ones
+    const today = new Date();
+    const dayKey = today.toISOString().slice(0, 10);
+    const weekStart = new Date(today);
+    weekStart.setUTCDate(today.getUTCDate() - today.getUTCDay()); // Sunday
+    const weekKey = weekStart.toISOString().slice(0, 10);
+
+    let cacheKey: string;
+    if (data.kind === "genre") cacheKey = `genre:${data.genre ?? ""}`;
+    else if (data.kind === "trending" || data.kind === "trending_day") cacheKey = `list:${data.kind}:${dayKey}`;
+    else if (data.kind === "this_week") cacheKey = `list:this_week:${weekKey}`;
+    else if (data.kind === "now_playing") cacheKey = `list:now_playing:${dayKey}`;
+    else if (data.kind === "upcoming") cacheKey = `list:upcoming:${dayKey}`;
+    else cacheKey = `list:${data.kind}`;
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: cached } = await supabaseAdmin
@@ -47,9 +64,34 @@ export const getCachedList = createServerFn({ method: "GET" })
           });
           items = r.results.map(adapt);
         }
+      } else if (data.kind === "this_week") {
+        // Calculate current calendar week (Sunday–Saturday, UTC)
+        const start = new Date(weekStart);
+        const end = new Date(start);
+        end.setUTCDate(start.getUTCDate() + 6);
+        const gte = start.toISOString().slice(0, 10);
+        const lte = end.toISOString().slice(0, 10);
+        const r = await tmdbFetch<{ results: TMDBMovie[] }>("/discover/movie", {
+          "primary_release_date.gte": gte,
+          "primary_release_date.lte": lte,
+          sort_by: "popularity.desc",
+          include_adult: "false",
+          with_release_type: "2|3",
+        });
+        items = r.results.filter((m) => m.release_date >= gte && m.release_date <= lte).map(adapt);
+      } else if (data.kind === "upcoming") {
+        const r = await tmdbFetch<{ results: TMDBMovie[] }>(`/movie/upcoming`);
+        // Strictly filter: release date must be in the future, sort nearest first
+        items = r.results
+          .filter((m) => m.release_date && m.release_date > dayKey)
+          .sort((a, b) => a.release_date.localeCompare(b.release_date))
+          .map(adapt);
+      } else if (data.kind === "trending" || data.kind === "trending_day") {
+        const window = data.kind === "trending_day" ? "day" : "week";
+        const r = await tmdbFetch<{ results: TMDBMovie[] }>(`/trending/movie/${window}`);
+        items = r.results.map(adapt);
       } else {
-        const path = data.kind === "trending" ? "/trending/movie/week" : `/movie/${data.kind}`;
-        const r = await tmdbFetch<{ results: TMDBMovie[] }>(path);
+        const r = await tmdbFetch<{ results: TMDBMovie[] }>(`/movie/${data.kind}`);
         items = r.results.map(adapt);
       }
       await supabaseAdmin.from("tmdb_cache").upsert({
@@ -249,3 +291,33 @@ export const cacheStats = createServerFn({ method: "GET" }).handler(async () => 
   ]);
   return { movies: movies ?? 0, lists: lists ?? 0 };
 });
+
+// PERSON (actor / director) — cached in tmdb_cache under key `person:<id>`
+export const getCachedPerson = createServerFn({ method: "GET" })
+  .inputValidator((d: unknown) => z.object({ slug: z.string().min(1).max(200) }).parse(d))
+  .handler(async ({ data }): Promise<PersonDetail> => {
+    const id = personIdFromSlug(data.slug);
+    if (!id) throw new Error("Invalid person slug");
+    const cacheKey = `person:${id}`;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: cached } = await supabaseAdmin
+      .from("tmdb_cache").select("payload, last_fetched")
+      .eq("cache_key", cacheKey).maybeSingle();
+    if (cached) {
+      const age = Date.now() - new Date(cached.last_fetched).getTime();
+      if (age < DETAIL_TTL_MS) return cached.payload as unknown as PersonDetail;
+    }
+    try {
+      const person = await buildPerson(id);
+      await supabaseAdmin.from("tmdb_cache").upsert({
+        cache_key: cacheKey, kind: "person",
+        payload: person as unknown as never,
+        last_fetched: new Date().toISOString(),
+      });
+      return person;
+    } catch (err) {
+      if (cached) return cached.payload as unknown as PersonDetail;
+      throw err;
+    }
+  });
