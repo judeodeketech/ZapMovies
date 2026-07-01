@@ -296,34 +296,35 @@ function Home() {
         </div>
       </Section>
 
-      {/* POPULAR TRAILERS GALLERY */}
+      {/* POPULAR TRAILERS GALLERY — live TMDB popular */}
       <Section title="Popular Trailers" subtitle="Most viewed trailers right now">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {popular.slice(0, 6).map((m) => (
-            <div key={m.slug} className="group relative overflow-hidden rounded-xl border border-border bg-card">
+          {popularGalleryItems.map((m) => (
+            <Link to="/movie/$slug" params={{ slug: m.slug }} key={m.id} className="group relative overflow-hidden rounded-xl border border-border bg-card block">
               <div className="relative aspect-video overflow-hidden">
-                <img src={m.backdrop} alt={m.title} loading="lazy" className="h-full w-full object-cover" />
+                <img src={m.backdrop || m.poster} alt={m.title} loading="lazy" className="h-full w-full object-cover" />
                 <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors" />
                 <div className="absolute inset-0 grid place-items-center">
-                  <TrailerButton youtubeId={m.youtubeId} title={m.title} size="lg" className="h-14 w-14 rounded-full p-0">
-                    <span className="sr-only">Play</span>
-                  </TrailerButton>
+                  <div className="h-14 w-14 rounded-full bg-primary text-primary-foreground grid place-items-center shadow-[var(--shadow-glow)]">
+                    <PlayCircle className="h-7 w-7" />
+                  </div>
                 </div>
               </div>
               <div className="p-4 flex items-center justify-between">
                 <div className="min-w-0">
                   <h3 className="font-bold truncate">{m.title}</h3>
-                  <div className="text-xs text-muted-foreground">{m.year} · {m.genre.join(", ")}</div>
+                  <div className="text-xs text-muted-foreground">{m.year || "—"} · {m.genres.slice(0, 2).join(", ")}</div>
                 </div>
                 <div className="flex items-center gap-1 text-sm font-semibold shrink-0">
                   <Star className="h-4 w-4 fill-[var(--gold)] text-[var(--gold)]" />
                   {m.rating}
                 </div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </Section>
+
 
       {/* NEWSLETTER */}
       <section className="container-page mt-24">
