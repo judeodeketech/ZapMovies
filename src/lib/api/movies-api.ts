@@ -86,6 +86,7 @@ import {
   getCachedMovieById,
   getCachedMovieBySlug,
   getCachedDiscoverByGenre,
+  getCachedPerson,
 } from "./tmdb-cache.functions";
 
 export const discoverByGenrePageQuery = (genreSlug: string, page: number) =>
@@ -95,11 +96,28 @@ export const discoverByGenrePageQuery = (genreSlug: string, page: number) =>
     staleTime: 60 * 60 * 1000,
   });
 
+// Trending — refreshed daily
 export const trendingQuery = () =>
   queryOptions({
-    queryKey: ["tmdb", "trending"],
+    queryKey: ["tmdb", "trending", "day"],
+    queryFn: () => getCachedList({ data: { kind: "trending_day" } }) as Promise<LiveMovie[]>,
+    staleTime: 6 * 60 * 60 * 1000,
+  });
+
+// Trending This Week — refreshed weekly
+export const trendingWeekQuery = () =>
+  queryOptions({
+    queryKey: ["tmdb", "trending", "week"],
     queryFn: () => getCachedList({ data: { kind: "trending" } }) as Promise<LiveMovie[]>,
-    staleTime: 60 * 60 * 1000,
+    staleTime: 12 * 60 * 60 * 1000,
+  });
+
+// This week's calendar-week releases
+export const thisWeekQuery = () =>
+  queryOptions({
+    queryKey: ["tmdb", "this_week"],
+    queryFn: () => getCachedList({ data: { kind: "this_week" } }) as Promise<LiveMovie[]>,
+    staleTime: 6 * 60 * 60 * 1000,
   });
 
 export const popularQuery = () =>
@@ -137,21 +155,11 @@ export const byGenreQuery = (genreSlug: string) =>
     staleTime: 60 * 60 * 1000,
   });
 
-// Detail merging TMDB + OMDb
-export type MovieDetail = LiveMovie & {
-  tagline?: string;
-  runtime: string;
-  director: string;
-  cast: string[];
-  genreList: string[];
-  youtubeId: string;
-  imdbId: string | null;
-  imdbRating?: string;
-  metascore?: string;
-  awards?: string;
-  boxOffice?: string;
-  rated?: string;
-};
+// Detail merging TMDB + OMDb (extended type comes straight from the server file)
+export type {
+  MovieDetail, CastMember, CrewMember, ProductionCompany, PersonDetail,
+} from "./tmdb-cache.server";
+import type { MovieDetail, PersonDetail } from "./tmdb-cache.server";
 
 export const movieDetailQuery = (id: string | number) =>
   queryOptions({
@@ -178,4 +186,12 @@ export const movieBySlugQuery = (slug: string) =>
     queryFn: () => getCachedMovieBySlug({ data: { slug } }) as Promise<MovieDetail>,
     staleTime: 6 * 60 * 60 * 1000,
   });
+
+export const personBySlugQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["tmdb", "person", slug],
+    queryFn: () => getCachedPerson({ data: { slug } }) as Promise<PersonDetail>,
+    staleTime: 6 * 60 * 60 * 1000,
+  });
+
 
