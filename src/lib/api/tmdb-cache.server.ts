@@ -20,11 +20,42 @@ export type LiveMovie = {
   genres: string[];
 };
 
+export type CastMember = {
+  id: number;
+  name: string;
+  character: string;
+  order: number;
+  profile: string;
+  slug: string;
+};
+
+export type CrewMember = {
+  id: number;
+  name: string;
+  job: string;
+  profile: string;
+  slug: string;
+};
+
+export type ProductionCompany = {
+  id: number;
+  name: string;
+  logo: string;
+  origin_country: string;
+};
+
 export type MovieDetail = LiveMovie & {
   tagline?: string;
   runtime: string;
+  runtimeMinutes: number;
   director: string;
-  cast: string[];
+  directorId?: number;
+  directorProfile?: string;
+  directorSlug?: string;
+  cast: string[];              // legacy string list for SEO
+  castDetailed: CastMember[];
+  writers: CrewMember[];
+  producers: CrewMember[];
   genreList: string[];
   youtubeId: string;
   imdbId: string | null;
@@ -33,6 +64,29 @@ export type MovieDetail = LiveMovie & {
   awards?: string;
   boxOffice?: string;
   rated?: string;
+  status?: string;
+  budget?: number;
+  revenue?: number;
+  productionCompanies: ProductionCompany[];
+  productionCountries: { iso_3166_1: string; name: string }[];
+  spokenLanguages: { iso_639_1: string; english_name: string; name: string }[];
+  homepage?: string;
+};
+
+export type PersonDetail = {
+  id: number;
+  slug: string;
+  name: string;
+  biography: string;
+  birthday: string | null;
+  deathday: string | null;
+  placeOfBirth: string | null;
+  profile: string;
+  knownFor: string;
+  filmography: LiveMovie[];
+  upcoming: LiveMovie[];
+  directed: LiveMovie[]; // when person is a director
+  homepage?: string;
 };
 
 export type TMDBMovie = {
@@ -73,6 +127,13 @@ export function movieSlug(title: string, releaseDate: string | undefined | null)
   const base = slugify(title);
   return year ? `${base}-${year}` : base;
 }
+export function personSlug(name: string, id: number): string {
+  return `${slugify(name)}-${id}`;
+}
+export function personIdFromSlug(slug: string): number | null {
+  const m = slug.match(/-(\d+)$/);
+  return m ? Number(m[1]) : null;
+}
 
 export function adapt(m: TMDBMovie): LiveMovie {
   return {
@@ -112,38 +173,102 @@ async function fetchOmdb(imdbId: string) {
   } catch { return null; }
 }
 
+// Best-YouTube-trailer selection: prefer official, prioritise "Official Trailer",
+// then "Final Trailer", "Main Trailer", any Trailer, then any Teaser.
+function pickTrailer(results: { key: string; site: string; type: string; name?: string; official?: boolean }[]) {
+  const yt = results.filter((v) => v.site === "YouTube");
+  const rank = (v: { type: string; name?: string; official?: boolean }) => {
+    const n = (v.name ?? "").toLowerCase();
+    let score = 0;
+    if (v.type === "Trailer") score += 100;
+    else if (v.type === "Teaser") score += 40;
+    if (v.official) score += 30;
+    if (n.includes("official trailer")) score += 25;
+    else if (n.includes("final trailer")) score += 20;
+    else if (n.includes("main trailer")) score += 15;
+    else if (n.includes("trailer")) score += 10;
+    return score;
+  };
+  yt.sort((a, b) => rank(b) - rank(a));
+  return yt[0];
+}
+
 export async function buildDetail(id: number): Promise<MovieDetail> {
   const [detail, credits, videos] = await Promise.all([
-    tmdbFetch<TMDBMovie & { tagline?: string }>(`/movie/${id}`),
-    tmdbFetch<{ cast: { name: string; order: number }[]; crew: { name: string; job: string }[] }>(`/movie/${id}/credits`),
-    tmdbFetch<{ results: { key: string; site: string; type: string; official?: boolean }[] }>(`/movie/${id}/videos`),
+    tmdbFetch<TMDBMovie & {
+      tagline?: string; status?: string; budget?: number; revenue?: number; homepage?: string;
+      production_companies?: { id: number; name: string; logo_path: string | null; origin_country: string }[];
+      production_countries?: { iso_3166_1: string; name: string }[];
+      spoken_languages?: { iso_639_1: string; english_name: string; name: string }[];
+    }>(`/movie/${id}`),
+    tmdbFetch<{
+      cast: { id: number; name: string; character: string; order: number; profile_path: string | null }[];
+      crew: { id: number; name: string; job: string; department: string; profile_path: string | null }[];
+    }>(`/movie/${id}/credits`),
+    tmdbFetch<{ results: { key: string; site: string; type: string; name?: string; official?: boolean }[] }>(`/movie/${id}/videos`),
   ]);
-  const trailer =
-    videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer" && v.official) ||
-    videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer") ||
-    videos.results.find((v) => v.site === "YouTube");
-  const director = credits.crew.find((c) => c.job === "Director")?.name ?? "—";
-  const cast = credits.cast.slice(0, 8).map((c) => c.name);
+
+  const trailer = pickTrailer(videos.results);
+
+  const dedupCrew = (jobs: string[]): CrewMember[] => {
+    const seen = new Set<number>();
+    return credits.crew
+      .filter((c) => jobs.includes(c.job))
+      .filter((c) => (seen.has(c.id) ? false : (seen.add(c.id), true)))
+      .slice(0, 6)
+      .map((c) => ({
+        id: c.id, name: c.name, job: c.job,
+        profile: tmdbImg(c.profile_path, "w200"),
+        slug: personSlug(c.name, c.id),
+      }));
+  };
+
+  const directorEntry = credits.crew.find((c) => c.job === "Director");
+  const writers = dedupCrew(["Screenplay", "Writer", "Story", "Novel", "Author"]);
+  const producers = dedupCrew(["Producer", "Executive Producer"]);
+
+  const castDetailed: CastMember[] = credits.cast
+    .slice()
+    .sort((a, b) => a.order - b.order)
+    .slice(0, 20)
+    .map((c) => ({
+      id: c.id, name: c.name, character: c.character || "",
+      order: c.order,
+      profile: tmdbImg(c.profile_path, "w300"),
+      slug: personSlug(c.name, c.id),
+    }));
+
   const omdb = detail.imdb_id ? await fetchOmdb(detail.imdb_id) : null;
   const runtimeMins = detail.runtime ?? 0;
   const runtime = runtimeMins
     ? `${Math.floor(runtimeMins / 60)}h ${runtimeMins % 60}m`
-    : (omdb?.Runtime ?? "—");
+    : (omdb?.Runtime && omdb.Runtime !== "N/A" ? omdb.Runtime : "—");
 
   return {
     id: detail.id,
     slug: movieSlug(detail.title, detail.release_date),
     title: detail.title,
     year: detail.release_date ? new Date(detail.release_date).getFullYear() : 0,
-    rating: omdb?.imdbRating ? parseFloat(omdb.imdbRating) : Math.round(detail.vote_average * 10) / 10,
+    rating: omdb?.imdbRating && omdb.imdbRating !== "N/A"
+      ? parseFloat(omdb.imdbRating)
+      : Math.round(detail.vote_average * 10) / 10,
     poster: tmdbImg(detail.poster_path, "w500"),
     backdrop: tmdbImg(detail.backdrop_path, "w1280"),
     releaseDate: detail.release_date,
-    overview: omdb?.Plot || detail.overview,
+    overview: detail.overview || omdb?.Plot || "",
     genres: detail.genres?.map((g) => g.name) ?? [],
     genreList: detail.genres?.map((g) => g.name) ?? [],
     tagline: detail.tagline,
-    runtime, director, cast,
+    runtime,
+    runtimeMinutes: runtimeMins,
+    director: directorEntry?.name ?? "—",
+    directorId: directorEntry?.id,
+    directorProfile: directorEntry ? tmdbImg(directorEntry.profile_path, "w200") : "",
+    directorSlug: directorEntry ? personSlug(directorEntry.name, directorEntry.id) : undefined,
+    cast: castDetailed.slice(0, 8).map((c) => c.name),
+    castDetailed,
+    writers,
+    producers,
     youtubeId: trailer?.key ?? "",
     imdbId: detail.imdb_id ?? null,
     imdbRating: omdb?.imdbRating,
@@ -151,5 +276,65 @@ export async function buildDetail(id: number): Promise<MovieDetail> {
     awards: omdb?.Awards,
     boxOffice: omdb?.BoxOffice,
     rated: omdb?.Rated,
+    status: detail.status,
+    budget: detail.budget,
+    revenue: detail.revenue,
+    productionCompanies: (detail.production_companies ?? []).map((p) => ({
+      id: p.id, name: p.name,
+      logo: tmdbImg(p.logo_path, "w200"),
+      origin_country: p.origin_country,
+    })),
+    productionCountries: detail.production_countries ?? [],
+    spokenLanguages: detail.spoken_languages ?? [],
+    homepage: detail.homepage,
+  };
+}
+
+export async function buildPerson(id: number): Promise<PersonDetail> {
+  const [person, credits] = await Promise.all([
+    tmdbFetch<{
+      id: number; name: string; biography: string; birthday: string | null;
+      deathday: string | null; place_of_birth: string | null; profile_path: string | null;
+      known_for_department: string | null; homepage: string | null;
+    }>(`/person/${id}`),
+    tmdbFetch<{
+      cast: (TMDBMovie & { character?: string })[];
+      crew: (TMDBMovie & { job?: string; department?: string })[];
+    }>(`/person/${id}/movie_credits`),
+  ]);
+
+  const dedup = (list: TMDBMovie[]) => {
+    const seen = new Set<number>();
+    return list.filter((m) => (seen.has(m.id) ? false : (seen.add(m.id), true)));
+  };
+
+  const today = new Date().toISOString().slice(0, 10);
+  const acted = dedup(credits.cast)
+    .filter((m) => m.poster_path)
+    .sort((a, b) => (b.release_date || "").localeCompare(a.release_date || ""))
+    .map(adapt);
+  const directed = dedup((credits.crew || []).filter((c) => c.job === "Director"))
+    .filter((m) => m.poster_path)
+    .sort((a, b) => (b.release_date || "").localeCompare(a.release_date || ""))
+    .map(adapt);
+  const filmography = acted;
+  const upcoming = [...acted, ...directed]
+    .filter((m) => m.releaseDate && m.releaseDate > today)
+    .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate));
+
+  return {
+    id: person.id,
+    slug: personSlug(person.name, person.id),
+    name: person.name,
+    biography: person.biography || "",
+    birthday: person.birthday,
+    deathday: person.deathday,
+    placeOfBirth: person.place_of_birth,
+    profile: tmdbImg(person.profile_path, "w500"),
+    knownFor: person.known_for_department || "Acting",
+    filmography: filmography.slice(0, 24),
+    upcoming: upcoming.slice(0, 12),
+    directed: directed.slice(0, 24),
+    homepage: person.homepage || undefined,
   };
 }
