@@ -65,12 +65,29 @@ function Section({ title, subtitle, action, children }: { title: string; subtitl
   );
 }
 
+// Dedupe helper — never show the same movie twice within the same section.
+// Cross-section duplicates are allowed (a film can legitimately be Popular + Now Playing).
+function dedupById(items: LiveMovie[] | undefined): LiveMovie[] {
+  const seen = new Set<number>();
+  return (items ?? []).filter((m) => (seen.has(m.id) ? false : (seen.add(m.id), true)));
+}
+
 function Home() {
   const featured = movies[0];
-  const trending = movies.filter((m) => m.trending);
-  const comingSoon = movies.filter((m) => m.comingSoon);
-  const thisWeek = movies.filter((m) => m.thisWeek);
-  const popular = movies.filter((m) => m.popular);
+
+  // Live queries powering every homepage section
+  const trending = useQuery(trendingQuery());          // daily refresh
+  const trendingWeek = useQuery(trendingWeekQuery());  // weekly refresh
+  const upcoming = useQuery(upcomingQuery());          // future releases only
+  const thisWeek = useQuery(thisWeekQuery());          // current calendar week
+  const popular = useQuery(popularQuery());
+  const topRated = useQuery(topRatedQuery());
+  const nowPlaying = useQuery(nowPlayingQuery());
+
+  const trendingItems = dedupById(trending.data).slice(0, 12);
+  const upcomingItems = dedupById(upcoming.data).slice(0, 6);
+  const thisWeekItems = dedupById(thisWeek.data).slice(0, 10);
+  const popularGalleryItems = dedupById(popular.data).slice(0, 6);
 
   return (
     <SiteLayout>
@@ -131,76 +148,105 @@ function Home() {
       {/* TOP AD: appears right before trailer sections */}
       <TopAd />
 
-      {/* TRENDING */}
+      {/* TRENDING NOW — live TMDB daily trending */}
       <Section
         title="Trending Now"
-        subtitle="The hottest trailers everyone is watching"
+        subtitle="The hottest trailers everyone is watching — updated daily"
         action={<Link to="/category/$slug" params={{ slug: "action" }} className="text-sm text-primary hover:underline hidden sm:flex items-center gap-1">View all <ArrowRight className="h-3 w-3" /></Link>}
       >
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-          {trending.map((m) => <MovieCard key={m.slug} movie={m} />)}
-        </div>
+        {trending.isLoading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            {Array.from({ length: 6 }).map((_, i) => <div key={i} className="aspect-[2/3] rounded-xl bg-muted animate-pulse" />)}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            {trendingItems.map((m) => <LiveMovieCard key={m.id} movie={m} />)}
+          </div>
+        )}
       </Section>
 
-      {/* AD: between Trending and Popular sections */}
+      {/* AD */}
       <div className="container-page"><AdBanner /></div>
 
-      {/* COMING SOON */}
+      {/* COMING SOON — live TMDB upcoming (future releases only, sorted by nearest) */}
       <Section title="Coming Soon" subtitle="Upcoming releases with countdowns" action={<Link to="/upcoming" className="text-sm text-primary hover:underline hidden sm:flex items-center gap-1">All upcoming <ArrowRight className="h-3 w-3" /></Link>}>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {comingSoon.map((m) => (
-            <article key={m.slug} className="group relative overflow-hidden rounded-2xl bg-card border border-border card-hover">
-              <div className="relative aspect-video overflow-hidden">
-                <img src={m.backdrop} alt={m.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
-                <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-primary/90 backdrop-blur px-3 py-1 text-xs font-semibold text-primary-foreground">
-                  <Calendar className="h-3 w-3" /> {new Date(m.releaseDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+        {upcoming.isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 3 }).map((_, i) => <div key={i} className="aspect-video rounded-2xl bg-muted animate-pulse" />)}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {upcomingItems.map((m) => (
+              <article key={m.id} className="group relative overflow-hidden rounded-2xl bg-card border border-border card-hover">
+                <Link to="/movie/$slug" params={{ slug: m.slug }} className="block">
+                  <div className="relative aspect-video overflow-hidden">
+                    <img src={m.backdrop || m.poster} alt={m.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
+                    <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-primary/90 backdrop-blur px-3 py-1 text-xs font-semibold text-primary-foreground">
+                      <Calendar className="h-3 w-3" /> {m.releaseDate ? new Date(m.releaseDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "TBA"}
+                    </div>
+                    {m.rating > 0 && (
+                      <div className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-background/80 backdrop-blur px-2.5 py-1 text-xs font-semibold">
+                        <Star className="h-3 w-3 fill-[var(--gold)] text-[var(--gold)]" /> {m.rating}
+                      </div>
+                    )}
+                  </div>
+                </Link>
+                <div className="p-5">
+                  <h3 className="font-bold text-lg">
+                    <Link to="/movie/$slug" params={{ slug: m.slug }} className="hover:text-primary">{m.title}</Link>
+                  </h3>
+                  {m.genres.length > 0 && (
+                    <div className="mt-1 text-xs text-muted-foreground">{m.genres.slice(0, 3).join(" · ")}</div>
+                  )}
+                  <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{m.overview}</p>
+                  {m.releaseDate && (
+                    <div className="mt-4"><Countdown target={m.releaseDate} /></div>
+                  )}
+                  <div className="mt-5 flex gap-2">
+                    <Button asChild size="sm" variant="ghost">
+                      <Link to="/movie/$slug" params={{ slug: m.slug }}><PlayCircle className="h-4 w-4" /> Trailer & Details</Link>
+                    </Button>
+                  </div>
                 </div>
-              </div>
-              <div className="p-5">
-                <h3 className="font-bold text-lg">{m.title}</h3>
-                <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{m.synopsis}</p>
-                <div className="mt-4">
-                  <Countdown target={m.releaseDate} />
-                </div>
-                <div className="mt-5 flex gap-2">
-                  <TrailerButton youtubeId={m.youtubeId} title={m.title} size="sm" />
-                  <Button asChild variant="ghost" size="sm">
-                    <Link to="/movies/$slug" params={{ slug: m.slug }}>Details</Link>
-                  </Button>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+              </article>
+            ))}
+          </div>
+        )}
       </Section>
 
-      {/* THIS WEEK */}
-      <Section title="This Week's Releases" subtitle="Fresh out this week — don't miss them">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          {thisWeek.map((m) => <MovieCard key={m.slug} movie={m} />)}
-        </div>
+      {/* THIS WEEK — strictly current calendar week releases */}
+      <Section title="This Week's Releases" subtitle="Fresh out this week — automatically updates every Monday">
+        {thisWeek.isLoading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {Array.from({ length: 5 }).map((_, i) => <div key={i} className="aspect-[2/3] rounded-xl bg-muted animate-pulse" />)}
+          </div>
+        ) : thisWeekItems.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No wide releases scheduled for this calendar week — check back soon.</p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {thisWeekItems.map((m) => <LiveMovieCard key={m.id} movie={m} />)}
+          </div>
+        )}
       </Section>
 
-      {/* LIVE: TRENDING */}
-      <LiveRow title="Trending This Week" subtitle="What everyone is watching right now" icon={<TrendingUp className="h-5 w-5 text-primary" />} queryOpts={trendingQuery()} viewAllSlug="action" />
+      {/* LIVE: TRENDING THIS WEEK */}
+      <LiveRow title="Trending This Week" subtitle="What everyone is watching right now" icon={<TrendingUp className="h-5 w-5 text-primary" />} data={trendingWeek.data} isLoading={trendingWeek.isLoading} viewAllSlug="action" />
 
       {/* LIVE: POPULAR */}
-      <LiveRow title="Popular Movies" subtitle="Most-watched titles on TMDB" icon={<Flame className="h-5 w-5 text-primary" />} queryOpts={popularQuery()} />
+      <LiveRow title="Popular Movies" subtitle="Most-watched titles on TMDB" icon={<Flame className="h-5 w-5 text-primary" />} data={popular.data} isLoading={popular.isLoading} />
 
       <div className="container-page"><AdBanner /></div>
 
       {/* LIVE: TOP RATED */}
-      <LiveRow title="Top Rated" subtitle="Highest scoring films of all time" icon={<Award className="h-5 w-5 text-primary" />} queryOpts={topRatedQuery()} viewAllHref="/top-rated" />
-
-      {/* LIVE: UPCOMING */}
-      <LiveRow title="Upcoming Movies" subtitle="Releasing soon — be the first to watch" icon={<Calendar className="h-5 w-5 text-primary" />} queryOpts={upcomingQuery()} viewAllHref="/upcoming" />
+      <LiveRow title="Top Rated" subtitle="Highest scoring films of all time" icon={<Award className="h-5 w-5 text-primary" />} data={topRated.data} isLoading={topRated.isLoading} viewAllHref="/top-rated" />
 
       {/* LIVE: NOW PLAYING */}
-      <LiveRow title="Now Playing" subtitle="In theaters this week" icon={<FilmIcon className="h-5 w-5 text-primary" />} queryOpts={nowPlayingQuery()} />
+      <LiveRow title="Now Playing" subtitle="In theaters this week" icon={<FilmIcon className="h-5 w-5 text-primary" />} data={nowPlaying.data} isLoading={nowPlaying.isLoading} />
 
       {/* LIVE: EDITOR'S PICKS — top-rated curated slice */}
-      <LiveRow title="Editor's Picks" subtitle="Hand-picked must-watch trailers" icon={<Sparkles className="h-5 w-5 text-primary" />} queryOpts={topRatedQuery()} skip={3} limit={12} />
+      <LiveRow title="Editor's Picks" subtitle="Hand-picked must-watch trailers" icon={<Sparkles className="h-5 w-5 text-primary" />} data={topRated.data} isLoading={topRated.isLoading} skip={3} limit={12} />
+
 
 
       {/* CATEGORIES */}
