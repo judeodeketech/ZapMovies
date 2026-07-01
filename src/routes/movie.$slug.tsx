@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Suspense, useEffect } from "react";
-import { ChevronRight, Star, Calendar, Clock, Award, DollarSign, Twitter, Facebook, Link as LinkIcon } from "lucide-react";
+import { ChevronRight, Star, Calendar, Clock, Award, DollarSign, TrendingUp, Globe, Building2, Languages, Twitter, Facebook, Link as LinkIcon, ExternalLink } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { LiveMovieCard } from "@/components/LiveMovieCard";
 import { TrailerButton } from "@/components/TrailerButton";
