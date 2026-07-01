@@ -155,11 +155,54 @@ export const byGenreQuery = (genreSlug: string) =>
     staleTime: 60 * 60 * 1000,
   });
 
-// Detail merging TMDB + OMDb (extended type comes straight from the server file)
-export type {
-  MovieDetail, CastMember, CrewMember, ProductionCompany, PersonDetail,
-} from "./tmdb-cache.server";
-import type { MovieDetail, PersonDetail } from "./tmdb-cache.server";
+// Detail types (structural — no runtime imports from server-only file)
+export type CastMember = { id: number; name: string; character: string; order: number; profile: string; slug: string };
+export type CrewMember = { id: number; name: string; job: string; profile: string; slug: string };
+export type ProductionCompany = { id: number; name: string; logo: string; origin_country: string };
+export type MovieDetail = LiveMovie & {
+  tagline?: string;
+  runtime: string;
+  runtimeMinutes: number;
+  director: string;
+  directorId?: number;
+  directorProfile?: string;
+  directorSlug?: string;
+  cast: string[];
+  castDetailed: CastMember[];
+  writers: CrewMember[];
+  producers: CrewMember[];
+  genreList: string[];
+  youtubeId: string;
+  imdbId: string | null;
+  imdbRating?: string;
+  metascore?: string;
+  awards?: string;
+  boxOffice?: string;
+  rated?: string;
+  status?: string;
+  budget?: number;
+  revenue?: number;
+  productionCompanies: ProductionCompany[];
+  productionCountries: { iso_3166_1: string; name: string }[];
+  spokenLanguages: { iso_639_1: string; english_name: string; name: string }[];
+  homepage?: string;
+};
+export type PersonDetail = {
+  id: number;
+  slug: string;
+  name: string;
+  biography: string;
+  birthday: string | null;
+  deathday: string | null;
+  placeOfBirth: string | null;
+  profile: string;
+  knownFor: string;
+  filmography: LiveMovie[];
+  upcoming: LiveMovie[];
+  directed: LiveMovie[];
+  homepage?: string;
+};
+
 
 export const movieDetailQuery = (id: string | number) =>
   queryOptions({
