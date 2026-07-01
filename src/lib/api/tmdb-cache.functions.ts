@@ -24,7 +24,7 @@ const DETAIL_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30d
 export const getCachedList = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) =>
     z.object({
-      kind: z.enum(["trending", "popular", "upcoming", "now_playing", "top_rated", "genre"]),
+      kind: z.enum(["trending", "trending_day", "popular", "upcoming", "now_playing", "top_rated", "this_week", "genre"]),
       genre: z.string().optional(),
     }).parse(d)
   )
