@@ -4,10 +4,13 @@ import {
   GENRE_NAME_TO_ID,
   adapt,
   buildDetail,
+  buildPerson,
   movieSlug,
+  personIdFromSlug,
   tmdbFetch,
   type LiveMovie,
   type MovieDetail,
+  type PersonDetail,
   type TMDBMovie,
 } from "./tmdb-cache.server";
 
