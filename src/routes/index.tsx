@@ -360,15 +360,14 @@ function Home() {
 }
 
 function LiveRow({
-  title, subtitle, icon, queryOpts, viewAllSlug, viewAllHref, skip = 0, limit = 12,
+  title, subtitle, icon, data, isLoading, viewAllSlug, viewAllHref, skip = 0, limit = 12,
 }: {
   title: string; subtitle?: string; icon?: React.ReactNode;
-  queryOpts: ReturnType<typeof trendingQuery>;
+  data: LiveMovie[] | undefined; isLoading: boolean;
   viewAllSlug?: string; viewAllHref?: string;
   skip?: number; limit?: number;
 }) {
-  const { data, isLoading } = useQuery(queryOpts);
-  const items: LiveMovie[] = (data ?? []).slice(skip, skip + limit);
+  const items: LiveMovie[] = dedupById(data).slice(skip, skip + limit);
 
   const action = viewAllHref ? (
     <Link to={viewAllHref} className="text-sm text-primary hover:underline hidden sm:flex items-center gap-1">
