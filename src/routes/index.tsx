@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Star, Calendar, Flame, Mountain, Sparkles, Laugh, Fingerprint, Drama as DramaIcon, Users, Wand2, Ghost, Search, Heart, Rocket, Zap, Swords, Clapperboard, Mail, TrendingUp, Award, Film as FilmIcon } from "lucide-react";
+import { ArrowRight, Star, Calendar, Flame, Mountain, Sparkles, Laugh, Fingerprint, Drama as DramaIcon, Users, Wand2, Ghost, Search, Heart, Rocket, Zap, Swords, Clapperboard, Mail, TrendingUp, Award, Film as FilmIcon, PlayCircle } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
-import { MovieCard } from "@/components/MovieCard";
 import { LiveMovieCard } from "@/components/LiveMovieCard";
 import { TrailerButton } from "@/components/TrailerButton";
 import { WatchOnlineButton } from "@/components/WatchOnlineButton";
@@ -12,7 +11,11 @@ import { Countdown } from "@/components/Countdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { movies, categories, newsArticles } from "@/lib/movies-data";
-import { trendingQuery, popularQuery, topRatedQuery, upcomingQuery, nowPlayingQuery, type LiveMovie } from "@/lib/api/movies-api";
+import {
+  trendingQuery, trendingWeekQuery, popularQuery, topRatedQuery,
+  upcomingQuery, nowPlayingQuery, thisWeekQuery,
+  type LiveMovie,
+} from "@/lib/api/movies-api";
 import heroBanner from "@/assets/hero-banner.jpg";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
