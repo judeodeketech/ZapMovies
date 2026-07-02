@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { canLoadThirdPartyAds } from "@/lib/ads";
 
 /**
  * Lazy-loaded 468x60 banner ad shown above trailer sections.
@@ -30,17 +31,26 @@ export function TopAd({ className = "" }: { className?: string }) {
     const container = ref.current;
     container.innerHTML = "";
 
-    const opts = document.createElement("script");
-    opts.type = "text/javascript";
-    opts.text = `atOptions = { 'key':'7782b7c2d4d797c591fd799e79527453','format':'iframe','height':60,'width':468,'params':{} };`;
+    let cancelled = false;
 
-    const inv = document.createElement("script");
-    inv.type = "text/javascript";
-    inv.async = true;
-    inv.src = "//avouchlawsrethink.com/7782b7c2d4d797c591fd799e79527453/invoke.js";
+    canLoadThirdPartyAds().then((canLoad) => {
+      if (cancelled || !canLoad || !ref.current) return;
 
-    container.appendChild(opts);
-    container.appendChild(inv);
+      const opts = document.createElement("script");
+      opts.type = "text/javascript";
+      opts.text = `atOptions = { 'key':'7782b7c2d4d797c591fd799e79527453','format':'iframe','height':60,'width':468,'params':{} };`;
+
+      const inv = document.createElement("script");
+      inv.type = "text/javascript";
+      inv.async = true;
+      inv.src = "//avouchlawsrethink.com/7782b7c2d4d797c591fd799e79527453/invoke.js";
+      inv.onerror = () => { if (container) container.innerHTML = ""; };
+
+      container.appendChild(opts);
+      container.appendChild(inv);
+    });
+
+    return () => { cancelled = true; };
   }, [loaded]);
 
   return (

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { canLoadThirdPartyAds } from "@/lib/ads";
 
 /**
  * Lazy-loaded 320x50 main banner ad. Reserves space to avoid CLS,
@@ -29,17 +30,26 @@ export function AdBanner({ className = "" }: { className?: string }) {
     const container = ref.current;
     container.innerHTML = "";
 
-    const opts = document.createElement("script");
-    opts.type = "text/javascript";
-    opts.text = `atOptions = { 'key':'8f4dee7bc4efb0efd049aead82f14890','format':'iframe','height':50,'width':320,'params':{} };`;
+    let cancelled = false;
 
-    const inv = document.createElement("script");
-    inv.type = "text/javascript";
-    inv.async = true;
-    inv.src = "//avouchlawsrethink.com/8f4dee7bc4efb0efd049aead82f14890/invoke.js";
+    canLoadThirdPartyAds().then((canLoad) => {
+      if (cancelled || !canLoad || !ref.current) return;
 
-    container.appendChild(opts);
-    container.appendChild(inv);
+      const opts = document.createElement("script");
+      opts.type = "text/javascript";
+      opts.text = `atOptions = { 'key':'8f4dee7bc4efb0efd049aead82f14890','format':'iframe','height':50,'width':320,'params':{} };`;
+
+      const inv = document.createElement("script");
+      inv.type = "text/javascript";
+      inv.async = true;
+      inv.src = "//avouchlawsrethink.com/8f4dee7bc4efb0efd049aead82f14890/invoke.js";
+      inv.onerror = () => { if (container) container.innerHTML = ""; };
+
+      container.appendChild(opts);
+      container.appendChild(inv);
+    });
+
+    return () => { cancelled = true; };
   }, [loaded]);
 
   return (
