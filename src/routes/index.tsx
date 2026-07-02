@@ -72,6 +72,10 @@ function dedupById(items: LiveMovie[] | undefined): LiveMovie[] {
   return (items ?? []).filter((m) => (seen.has(m.id) ? false : (seen.add(m.id), true)));
 }
 
+function movieGenres(movie: LiveMovie): string[] {
+  return Array.isArray(movie.genres) ? movie.genres : [];
+}
+
 function Home() {
   const featured = movies[0];
 
@@ -196,8 +200,8 @@ function Home() {
                   <h3 className="font-bold text-lg">
                     <Link to="/movie/$slug" params={{ slug: m.slug }} className="hover:text-primary">{m.title}</Link>
                   </h3>
-                  {m.genres.length > 0 && (
-                    <div className="mt-1 text-xs text-muted-foreground">{m.genres.slice(0, 3).join(" · ")}</div>
+                  {movieGenres(m).length > 0 && (
+                    <div className="mt-1 text-xs text-muted-foreground">{movieGenres(m).slice(0, 3).join(" · ")}</div>
                   )}
                   <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{m.overview}</p>
                   {m.releaseDate && (
@@ -313,7 +317,7 @@ function Home() {
               <div className="p-4 flex items-center justify-between">
                 <div className="min-w-0">
                   <h3 className="font-bold truncate">{m.title}</h3>
-                  <div className="text-xs text-muted-foreground">{m.year || "—"} · {m.genres.slice(0, 2).join(", ")}</div>
+                  <div className="text-xs text-muted-foreground">{m.year || "—"} · {movieGenres(m).slice(0, 2).join(", ")}</div>
                 </div>
                 <div className="flex items-center gap-1 text-sm font-semibold shrink-0">
                   <Star className="h-4 w-4 fill-[var(--gold)] text-[var(--gold)]" />

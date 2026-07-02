@@ -4,6 +4,7 @@ import type { LiveMovie } from "@/lib/api/movies-api";
 
 export function LiveMovieCard({ movie }: { movie: LiveMovie }) {
   const altText = `Watch ${movie.title}${movie.year ? ` ${movie.year}` : ""} Official Trailer`;
+  const genres = Array.isArray(movie.genres) ? movie.genres : [];
   return (
     <Link
       to="/movie/$slug"
@@ -37,10 +38,10 @@ export function LiveMovieCard({ movie }: { movie: LiveMovie }) {
           <h3 className="font-bold text-sm leading-tight line-clamp-2 text-white">{movie.title}</h3>
           <div className="mt-1 flex items-center gap-2 text-xs text-white/70">
             {movie.year ? <span>{movie.year}</span> : null}
-            {movie.genres[0] && (
+            {genres[0] && (
               <>
                 <span>·</span>
-                <span className="truncate">{movie.genres[0]}</span>
+                <span className="truncate">{genres[0]}</span>
               </>
             )}
           </div>

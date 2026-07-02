@@ -18,21 +18,18 @@ export const getMovieReviews = createServerFn({ method: "GET" })
     z.object({ tmdb_id: z.number().int().positive(), page: z.number().int().min(1).max(50).default(1) }).parse(d)
   )
   .handler(async ({ data }) => {
-    const { createClient } = await import("@supabase/supabase-js");
-    const sb = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
-      auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-    });
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const pageSize = 10;
     const from = (data.page - 1) * pageSize;
     const to = from + pageSize - 1;
 
     const [{ data: rows, count }, summary] = await Promise.all([
-      sb.from("reviews")
+      supabaseAdmin.from("reviews")
         .select("id, user_id, rating, body, created_at, updated_at", { count: "exact" })
         .eq("tmdb_id", data.tmdb_id)
         .order("created_at", { ascending: false })
         .range(from, to),
-      sb.from("reviews").select("rating").eq("tmdb_id", data.tmdb_id),
+      supabaseAdmin.from("reviews").select("rating").eq("tmdb_id", data.tmdb_id),
     ]);
 
     const ratings = summary.data?.map((r) => r.rating) ?? [];
@@ -41,13 +38,17 @@ export const getMovieReviews = createServerFn({ method: "GET" })
     // Fetch profile display names in a second query
     const userIds = Array.from(new Set((rows ?? []).map((r) => r.user_id)));
     const profilesRes = userIds.length
-      ? await sb.from("profiles").select("id, display_name, avatar_url").in("id", userIds)
+      ? await supabaseAdmin.from("profiles").select("id, display_name, avatar_url").in("id", userIds)
       : { data: [] as Array<{ id: string; display_name: string | null; avatar_url: string | null }> };
     const profMap = new Map((profilesRes.data ?? []).map((p) => [p.id, p]));
 
     return {
       reviews: (rows ?? []).map((r) => ({
-        ...r,
+        id: r.id,
+        rating: r.rating,
+        body: r.body,
+        created_at: r.created_at,
+        updated_at: r.updated_at,
         display_name: profMap.get(r.user_id)?.display_name ?? "Anonymous",
         avatar_url: profMap.get(r.user_id)?.avatar_url ?? null,
       })),
