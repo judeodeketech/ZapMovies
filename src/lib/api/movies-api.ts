@@ -223,18 +223,20 @@ export const searchMoviesQuery = (query: string) =>
     staleTime: 5 * 60 * 1000,
   });
 
+const asArray = <T,>(value: T[] | null | undefined): T[] => (Array.isArray(value) ? value : []);
+
 function normalizeDetail(m: MovieDetail): MovieDetail {
   return {
     ...m,
-    genres: m.genres ?? [],
-    genreList: m.genreList ?? m.genres ?? [],
-    cast: m.cast ?? [],
-    castDetailed: m.castDetailed ?? [],
-    writers: m.writers ?? [],
-    producers: m.producers ?? [],
-    productionCompanies: m.productionCompanies ?? [],
-    productionCountries: m.productionCountries ?? [],
-    spokenLanguages: m.spokenLanguages ?? [],
+    genres: asArray(m.genres),
+    genreList: asArray(m.genreList).length ? asArray(m.genreList) : asArray(m.genres),
+    cast: asArray(m.cast),
+    castDetailed: asArray(m.castDetailed),
+    writers: asArray(m.writers),
+    producers: asArray(m.producers),
+    productionCompanies: asArray(m.productionCompanies),
+    productionCountries: asArray(m.productionCountries),
+    spokenLanguages: asArray(m.spokenLanguages),
   };
 }
 

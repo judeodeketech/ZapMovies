@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { canLoadThirdPartyAds } from "@/lib/ads";
 
 /**
  * Native banner ad for site-wide footer placement.
@@ -27,12 +28,21 @@ export function FooterAd() {
   useEffect(() => {
     if (!loaded || typeof document === "undefined") return;
     if (document.querySelector('script[data-zap-native="true"]')) return;
-    const s = document.createElement("script");
-    s.async = true;
-    s.setAttribute("data-cfasync", "false");
-    s.setAttribute("data-zap-native", "true");
-    s.src = "//avouchlawsrethink.com/687d4da58594b5d1c508e7a6f93c4722/invoke.js";
-    document.body.appendChild(s);
+
+    let cancelled = false;
+
+    canLoadThirdPartyAds().then((canLoad) => {
+      if (cancelled || !canLoad || document.querySelector('script[data-zap-native="true"]')) return;
+      const s = document.createElement("script");
+      s.async = true;
+      s.setAttribute("data-cfasync", "false");
+      s.setAttribute("data-zap-native", "true");
+      s.src = "//avouchlawsrethink.com/687d4da58594b5d1c508e7a6f93c4722/invoke.js";
+      s.onerror = () => s.remove();
+      document.body.appendChild(s);
+    });
+
+    return () => { cancelled = true; };
   }, [loaded]);
 
   return (
