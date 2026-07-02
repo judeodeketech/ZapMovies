@@ -207,7 +207,7 @@ export type PersonDetail = {
 export const movieDetailQuery = (id: string | number) =>
   queryOptions({
     queryKey: ["tmdb", "detail", String(id)],
-    queryFn: () => getCachedMovieById({ data: { id } }) as Promise<MovieDetail>,
+    queryFn: async () => normalizeDetail((await getCachedMovieById({ data: { id } })) as MovieDetail),
     staleTime: 6 * 60 * 60 * 1000,
   });
 
