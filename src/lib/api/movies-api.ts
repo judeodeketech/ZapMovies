@@ -207,7 +207,7 @@ export type PersonDetail = {
 export const movieDetailQuery = (id: string | number) =>
   queryOptions({
     queryKey: ["tmdb", "detail", String(id)],
-    queryFn: () => getCachedMovieById({ data: { id } }) as Promise<MovieDetail>,
+    queryFn: async () => normalizeDetail((await getCachedMovieById({ data: { id } })) as MovieDetail),
     staleTime: 6 * 60 * 60 * 1000,
   });
 
@@ -223,10 +223,25 @@ export const searchMoviesQuery = (query: string) =>
     staleTime: 5 * 60 * 1000,
   });
 
+function normalizeDetail(m: MovieDetail): MovieDetail {
+  return {
+    ...m,
+    genres: m.genres ?? [],
+    genreList: m.genreList ?? m.genres ?? [],
+    cast: m.cast ?? [],
+    castDetailed: m.castDetailed ?? [],
+    writers: m.writers ?? [],
+    producers: m.producers ?? [],
+    productionCompanies: m.productionCompanies ?? [],
+    productionCountries: m.productionCountries ?? [],
+    spokenLanguages: m.spokenLanguages ?? [],
+  };
+}
+
 export const movieBySlugQuery = (slug: string) =>
   queryOptions({
     queryKey: ["tmdb", "by-slug", slug],
-    queryFn: () => getCachedMovieBySlug({ data: { slug } }) as Promise<MovieDetail>,
+    queryFn: async () => normalizeDetail((await getCachedMovieBySlug({ data: { slug } })) as MovieDetail),
     staleTime: 6 * 60 * 60 * 1000,
   });
 
