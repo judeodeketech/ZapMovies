@@ -351,7 +351,7 @@ export const upsertBlogPost = createServerFn({ method: "POST" })
       subtitle: data.subtitle ?? null,
       excerpt: data.excerpt ?? text.slice(0, 200),
       content_html: clean,
-      content_json: data.content_json as object,
+      content_json: (data.content_json ?? {}) as never,
       featured_image_url: data.featured_image_url ?? null,
       featured_image_alt: data.featured_image_alt ?? null,
       seo_title: data.seo_title ?? null,
