@@ -379,7 +379,7 @@ export const upsertBlogPost = createServerFn({ method: "POST" })
       // Save revision
       await context.supabase.from("blog_post_revisions").insert({
         post_id: postId,
-        content_json: data.content_json as object,
+        content_json: (data.content_json ?? {}) as never,
         title: data.title,
         created_by: context.userId,
       });
