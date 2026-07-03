@@ -235,7 +235,6 @@ export const trackPostView = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const sb = publicSupabase();
     await sb.from("blog_post_views").insert({ post_id: data.postId });
-    await sb.rpc("increment_post_views", { _post_id: data.postId }).catch(() => {});
     return { ok: true };
   });
 
