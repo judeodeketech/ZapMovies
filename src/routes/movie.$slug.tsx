@@ -26,7 +26,9 @@ export const Route = createFileRoute("/movie/$slug")({
     const title = `Watch ${m.title} (${yearLabel}) Official Trailer Free | ZapMovies`;
     const desc = `Watch the official ${m.title} (${yearLabel}) trailer in HD. Explore cast, synopsis, release date, IMDb rating${m.imdbRating ? ` (${m.imdbRating}/10)` : ""}, reviews and related movies on ZapMovies.`;
     const canonical = `${SITE}/movie/${params.slug}`;
-    const ogImage = m.backdrop || m.poster;
+    const ogImage = m.youtubeId
+      ? `https://img.youtube.com/vi/${m.youtubeId}/maxresdefault.jpg`
+      : (m.backdrop || m.poster);
     return {
       meta: [
         { title },

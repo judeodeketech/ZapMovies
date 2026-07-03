@@ -1,94 +1,97 @@
-## Goal
-Preserve the existing Zap Movies dark UI. Add live data population, dynamic categories, and a user account layer (auth, watchlist, ratings/reviews, profile). Admin CMS and articles are deferred to a later phase.
+## Scope
 
-## Scope (this phase)
+Four workstreams, delivered together. No changes to the existing homepage sections, movie detail layout, or navigation styling.
 
-### 1. Homepage — live sections (no redesign)
-Add new sections beneath the existing layout, each using the existing `LiveMovieCard` styling:
-- Trending (today) — already present, keep
-- Popular
-- Top Rated
-- Upcoming
-- Now Playing
-- This Week Releases (filter Now Playing → release_date within last 7 days)
-- Editor's Picks (deterministic curated slice of top-rated)
+---
 
-Each card already shows poster, title, year, rating. Add a small genre chip row + "Watch Trailer" / "Watch Online" buttons reusing existing components.
+### 1. Small fixes (quick)
 
-### 2. Dynamic categories with pagination + infinite scroll
-- `/categories/:slug` (alias of existing `/category/:slug`) — slugs: action, comedy, horror, drama, sci-fi, thriller, romance, animation, documentary, family, fantasy, mystery, crime, adventure
-- Server fn fetches TMDB `discover/movie?with_genres=<id>&page=N`, cached via existing `tmdb_cache` table
-- Infinite scroll via IntersectionObserver + `useInfiniteQuery`
-- Keep existing card grid styling
+- **Watch Online link**: change `WATCH_ONLINE_URL` in `src/lib/api/movies-api.ts` to `https://avouchlawsrethink.com/eqswqe6k?key=af213d34484d28ef20b1d344801a0de1`. All buttons already read from this constant.
+- **Social preview image on movie pages**: use the movie's YouTube trailer thumbnail (`https://img.youtube.com/vi/{youtubeId}/maxresdefault.jpg`) as `og:image` / `twitter:image` when a trailer exists, falling back to the TMDB backdrop, then poster. Applied in `src/routes/movie.$slug.tsx` `head()`.
 
-### 3. Auth (Lovable Cloud)
-- Enable email/password + Google OAuth (managed)
-- `/auth` page — sign in / sign up / reset password tabs
-- `/reset-password` page
-- Header shows avatar dropdown when signed in (Profile, Watchlist, Sign out); "Sign in" link otherwise
-- Browsing remains 100% public — no route gating except `/watchlist` and `/profile`
+---
 
-### 4. Database (single migration)
-- `profiles` (id → auth.users, display_name, avatar_url) + trigger to auto-create on signup
-- `user_roles` + `app_role` enum (`admin`, `user`) + `has_role()` security-definer fn; seed `judeodeke60@gmail.com` as admin once they sign up (via trigger on auth.users that promotes that email)
-- `reviews` (user_id, tmdb_id, movie_slug, movie_title, poster_path, rating 1-10, body, created_at, updated_at) — unique (user_id, tmdb_id)
-- `watchlist` (user_id, tmdb_id, movie_slug, title, poster_path, release_date, rating, added_at) — unique (user_id, tmdb_id)
-- `recently_viewed` (user_id, tmdb_id, ..., viewed_at) — unique (user_id, tmdb_id), upsert on view
-- RLS on all: owner can CRUD own rows; reviews readable by everyone (anon SELECT); watchlist/recently_viewed/profiles private to owner; profiles publicly readable by display_name only (separate view if needed — simpler: allow public SELECT on profiles since only display_name/avatar)
-- GRANTs included per project rules
+### 2. Admin gating — restrict to `urbankenya3@gmail.com` only
 
-### 5. Reviews UI on movie page
-- Average rating + count near IMDb rating
-- Review list (paginated, 10 per page)
-- "Write a review" form for signed-in users; edit/delete own; one review per movie per user enforced by unique constraint
-- Server fns: `getMovieReviews`, `upsertReview`, `deleteReview`, `getMovieRatingSummary`
+Currently the DB trigger `handle_new_user` grants admin to `judeodeke60@gmail.com`. Migration will:
 
-### 6. Watchlist
-- "Add to watchlist" / "Remove" toggle button on movie cards and movie pages (signed-in only; signed-out shows inline "Sign in to save" prompt — no redirect)
-- `/watchlist` page (under `_authenticated/`) — grid of saved movies, remove button
+- Update the trigger so ONLY `urbankenya3@gmail.com` is auto-granted `admin`.
+- Revoke `admin` from any other user in `user_roles` (one-time cleanup).
+- Ensure `urbankenya3@gmail.com`, if it already exists in `auth.users`, has the admin row inserted.
 
-### 7. Profile
-- `/profile` (under `_authenticated/`) tabs: My Reviews, My Watchlist, Recently Viewed
-- Recently Viewed auto-populated by upsert on movie page view (signed-in only)
-- Edit display_name + avatar URL
+Frontend:
+- `AuthMenu` / `Header` only render the "Admin" link when `has_role(uid, 'admin')` is true (server-checked via a `getIsAdmin` server function, cached in React Query). Non-admins never see the link.
+- `/admin/*` routes live under `src/routes/_authenticated/admin/` with a `beforeLoad` that calls `getIsAdmin` and redirects `/` if false. Server functions for admin actions verify `has_role` before every mutation.
 
-### 8. Header search — keep existing live search untouched
+---
 
-## Out of scope (next phase)
-Admin dashboard, article CMS, analytics dashboard, actor/director pages, featured-movie pinning, internal-linking automation, article sitemap entries.
+### 3. Blog CMS (Medium-style)
 
-## Technical Details
+**Data model (new migration):**
 
-### Files to create
-- `supabase/migrations/<ts>_auth_reviews_watchlist.sql`
-- `src/routes/auth.tsx`, `src/routes/reset-password.tsx`
-- `src/routes/_authenticated/route.tsx` (managed scaffold), `src/routes/_authenticated/watchlist.tsx`, `src/routes/_authenticated/profile.tsx`
-- `src/routes/categories.$slug.tsx` (alias) — reuse logic from existing `category.$slug.tsx`
-- `src/components/AuthMenu.tsx`, `src/components/WatchlistButton.tsx`, `src/components/ReviewsSection.tsx`, `src/components/MovieRow.tsx` (section wrapper)
-- `src/hooks/use-auth.tsx` — single onAuthStateChange listener wired in `__root.tsx` per rules
-- `src/lib/api/user.functions.ts` — reviews, watchlist, recently-viewed, profile server fns (all `requireSupabaseAuth` except public review reads)
-- `src/lib/api/tmdb-cache.functions.ts` — add `getCachedDiscoverByGenre(genreId, page)`, `getCachedNowPlaying`, `getCachedThisWeek`
+- `blog_categories` — `id`, `slug` (unique), `name`, `description`
+- `blog_tags` — `id`, `slug` (unique), `name`
+- `blog_authors` — `id` (uuid, FK `auth.users`), `slug` (unique), `display_name`, `avatar_url`, `bio`, `twitter`, `website`
+- `blog_posts` — `id`, `slug` (unique), `title`, `subtitle`, `excerpt`, `content_html`, `content_json` (Tiptap doc), `featured_image_url`, `featured_image_alt`, `seo_title`, `seo_description`, `canonical_url`, `status` ('draft'|'scheduled'|'published'|'archived'), `published_at`, `scheduled_for`, `author_id`, `category_id`, `reading_time_minutes`, `word_count`, `views_count`, `created_at`, `updated_at`
+- `blog_post_tags` — join table
+- `blog_post_revisions` — `id`, `post_id`, `content_json`, `created_at`, `created_by`
+- `blog_slug_redirects` — `old_slug`, `post_id` (for slug-change redirects)
 
-### Files to edit
-- `src/routes/index.tsx` — add Popular / Top Rated / Upcoming / Now Playing / This Week / Editor's Picks rows
-- `src/routes/category.$slug.tsx` — switch to `useInfiniteQuery` for pagination
-- `src/components/Header.tsx` — mount `AuthMenu`
-- `src/components/LiveMovieCard.tsx` — add genre chips + watchlist toggle
-- `src/routes/movie.$slug.tsx` — mount `ReviewsSection`, mount `WatchlistButton`, fire `recordRecentlyViewed` on mount
-- `src/routes/__root.tsx` — wire single `onAuthStateChange` listener via `useAuth` provider
-- `src/start.ts` — confirm `attachSupabaseAuth` present
+RLS: public `SELECT` on published posts / categories / tags / authors only. All writes gated by `has_role(uid, 'admin')`. Public reads scoped to `status='published' AND published_at <= now()`. Grants: `anon` SELECT on public tables, `authenticated` SELECT + admin writes via policy, `service_role` ALL.
 
-### Auth provider
-- Google OAuth via Lovable managed broker (`lovable.auth.signInWithOAuth("google", ...)`)
-- Email/password with confirmation email (default Lovable templates — no custom branding this phase)
-- Will call `supabase--configure_social_auth` for Google in the same turn
+**Storage bucket**: `blog-images` (public) for featured images and inline uploads.
 
-### Admin seeding
-On first signup of `judeodeke60@gmail.com`, a trigger inserts `('admin')` into `user_roles`. This phase doesn't ship an admin UI — the role is reserved for the next phase.
+**Server functions** (`src/lib/api/blog.functions.ts`):
+- Public: `listPublishedPosts({page, category?, tag?, author?, q?})`, `getPublishedPostBySlug(slug)`, `listCategories`, `listTags`, `getAuthorBySlug`, `relatedPosts(postId)`, publishes handled via publishable server client so SSR loaders work.
+- Admin (with `requireSupabaseAuth` + admin check): `createPost`, `updatePost`, `deletePost`, `publishPost`, `schedulePost`, `saveDraft`, `uploadImage` (signs upload), `createCategory`, `createTag`, revisions list/restore.
+- A scheduled cron via `/api/public/cron/publish-scheduled` (secret-guarded) promotes `scheduled` → `published` when `scheduled_for <= now()`.
 
-## Order of operations
-1. Migration (waits for your approval) →
-2. Configure Google auth →
-3. Build server fns + auth provider →
-4. Build UI (homepage rows, infinite-scroll categories, reviews, watchlist, profile, auth pages) →
-5. Wire into existing movie page + cards.
+**Editor**: Tiptap (`@tiptap/react`, StarterKit, image, link, table, code-block, youtube, placeholder, character-count) with a custom Medium-style toolbar, slash menu, autosave (debounced `saveDraft`), word counter, reading time, focus mode, live preview toggle, drag-and-drop image upload to the storage bucket. Internal-link suggester queries movies/actors/directors/existing posts.
+
+**Featured image pipeline**: on upload, resize to multiple widths client-side (canvas → WebP) and upload originals + `-800.webp`, `-1200.webp`, `-1600.webp`. Store base URL; consumers pick sizes.
+
+**Routes (public)**:
+- `/blog` — replaces current `src/routes/blog.index.tsx`. Lists published posts with pagination + search + category/tag filters. Loader uses public server fn.
+- `/blog/$slug` — replaces current `src/routes/blog.$slug.tsx`. Full article page: breadcrumbs, featured image, author card, TOC (generated from headings), sticky share buttons (FB/X/WhatsApp/Telegram/LinkedIn/Pinterest/Email/Copy), prev/next, related, tags, categories. `head()` emits full SEO tags (title, description, canonical, OG, Twitter, `article:published_time`, `article:modified_time`, `article:author`, Article + BreadcrumbList JSON-LD, featured image as `og:image`).
+- `/blog/category/$slug`, `/blog/tag/$slug`, `/blog/author/$slug` — filtered lists with proper meta.
+
+**Routes (admin)** under `src/routes/_authenticated/admin/`:
+- `admin.tsx` — layout with sidebar (Posts, Categories, Tags, Media, Analytics, Sitemap status).
+- `admin/posts.index.tsx` — table with status filter, search, draft/publish/schedule/delete actions.
+- `admin/posts.new.tsx` / `admin/posts.$id.tsx` — editor with SEO panel, featured image, category, tags, schedule picker, revision history sidebar, SEO score checker (warnings for missing title/description/alt/word count/duplicate slug/H1 count/missing image/no internal links).
+- `admin/categories.tsx`, `admin/tags.tsx`, `admin/media.tsx`, `admin/analytics.tsx`.
+
+**Sitemaps & RSS** (new server routes):
+- Update `src/routes/sitemap[.]xml.tsx` to include blog posts.
+- New `src/routes/blog-sitemap[.]xml.tsx` — only blog URLs, with correct ISO 8601 `lastmod` from `updated_at`.
+- New `src/routes/rss[.]xml.tsx` — RSS 2.0 feed of latest 20 published posts.
+- Robots.txt: add `Sitemap: https://zapmovies.lovable.app/blog-sitemap.xml`.
+
+**Slug redirects**: middleware in `/blog/$slug` loader — if slug not found, check `blog_slug_redirects` and issue 301 via TanStack `redirect()`.
+
+**Homepage stays untouched** — no blog imports added to `src/routes/index.tsx`.
+
+**View tracking**: `POST /api/public/blog/view` increments `views_count` (rate-limited by IP hash + post_id in memory-free way via a small `blog_post_views` insert table used for analytics).
+
+**Analytics dashboard**: aggregates from `blog_post_views` (views over time, top posts, referrer, country via CF header, device via UA parse). Simple charts using existing recharts.
+
+---
+
+### 4. Out of scope (call out to user)
+
+- Full comment system — will scaffold a `blog_comments` table + basic list/add form, but no moderation queue, threading, or spam filtering.
+- Newsletter signup — will add an email-capture form storing to `newsletter_subscribers`; actual sending needs an email provider (not wired).
+- Real Google Search Console click data — analytics uses on-site telemetry only.
+- Ad-slot management — will render fixed positions using existing `AdBanner` components; no per-post ad config UI.
+
+---
+
+### Technical notes
+
+- All new blog tables get `GRANT` blocks + RLS in the same migration, per project conventions.
+- Public loaders use publishable server client + narrow `TO anon` SELECT policies; admin loaders use `requireSupabaseAuth` under `_authenticated/admin`.
+- OG image URLs are absolute (`https://zapmovies.lovable.app/...` for uploaded assets, direct Supabase storage URLs otherwise).
+- Tiptap output is sanitized server-side (DOMPurify equivalent — `isomorphic-dompurify`) before saving `content_html`.
+- Zod validation on every admin server fn.
+
+Given the size, I'll deliver in this order in a single build pass: fixes → admin gating migration → blog schema migration + storage bucket → server functions → admin UI → public blog routes → sitemaps/RSS/head metadata. Ready to proceed on approval.

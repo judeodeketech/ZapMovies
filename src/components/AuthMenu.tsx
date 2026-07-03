@@ -7,12 +7,16 @@ import {
   DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { isAdminQuery } from "@/lib/api/admin.functions";
 
 export function AuthMenu() {
   const { user, loading, signOut } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
+
+  const { data: adminInfo } = useQuery({ ...isAdminQuery(), enabled: !!user });
+  const isAdmin = !!adminInfo?.isAdmin;
 
   if (loading) return <div className="h-9 w-9" />;
 
@@ -54,9 +58,11 @@ export function AuthMenu() {
         <DropdownMenuItem asChild>
           <Link to="/watchlist"><Bookmark className="h-4 w-4 mr-2" /> Watchlist</Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to="/admin/cache"><LayoutDashboard className="h-4 w-4 mr-2" /> Admin</Link>
-        </DropdownMenuItem>
+        {isAdmin && (
+          <DropdownMenuItem asChild>
+            <Link to="/admin"><LayoutDashboard className="h-4 w-4 mr-2" /> Admin Dashboard</Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
           <LogOut className="h-4 w-4 mr-2" /> Sign out
