@@ -36,7 +36,8 @@ export type BlogPostSummary = {
 
 export type BlogPostDetail = BlogPostSummary & {
   content_html: string;
-  content_json: unknown;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  content_json: any;
   seo_title: string | null;
   seo_description: string | null;
   canonical_url: string | null;
