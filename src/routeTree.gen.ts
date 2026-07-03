@@ -32,6 +32,7 @@ import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as ActorSlugRouteImport } from './routes/actor.$slug'
 import { Route as AuthenticatedWatchlistRouteImport } from './routes/_authenticated/watchlist'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as MoviesTmdbIdRouteImport } from './routes/movies.tmdb.$id'
 
 const UpcomingRoute = UpcomingRouteImport.update({
@@ -148,6 +149,11 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const MoviesTmdbIdRoute = MoviesTmdbIdRouteImport.update({
   id: '/movies/tmdb/$id',
   path: '/movies/tmdb/$id',
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/top-rated': typeof TopRatedRoute
   '/upcoming': typeof UpcomingRoute
+  '/admin': typeof AuthenticatedAdminRouteRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
   '/actor/$slug': typeof ActorSlugRoute
@@ -191,6 +198,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/top-rated': typeof TopRatedRoute
   '/upcoming': typeof UpcomingRoute
+  '/admin': typeof AuthenticatedAdminRouteRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
   '/actor/$slug': typeof ActorSlugRoute
@@ -218,6 +226,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/top-rated': typeof TopRatedRoute
   '/upcoming': typeof UpcomingRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/watchlist': typeof AuthenticatedWatchlistRoute
   '/actor/$slug': typeof ActorSlugRoute
@@ -245,6 +254,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/top-rated'
     | '/upcoming'
+    | '/admin'
     | '/profile'
     | '/watchlist'
     | '/actor/$slug'
@@ -270,6 +280,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/top-rated'
     | '/upcoming'
+    | '/admin'
     | '/profile'
     | '/watchlist'
     | '/actor/$slug'
@@ -296,6 +307,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/top-rated'
     | '/upcoming'
+    | '/_authenticated/admin'
     | '/_authenticated/profile'
     | '/_authenticated/watchlist'
     | '/actor/$slug'
@@ -498,6 +510,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/movies/tmdb/$id': {
       id: '/movies/tmdb/$id'
       path: '/movies/tmdb/$id'
@@ -509,11 +528,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedWatchlistRoute: typeof AuthenticatedWatchlistRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedWatchlistRoute: AuthenticatedWatchlistRoute,
 }
