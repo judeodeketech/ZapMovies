@@ -158,7 +158,7 @@ export const listPublishedPosts = createServerFn({ method: "GET" })
 
 export const getPublishedPostBySlug = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ slug: z.string().min(1).max(300) }).parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data }): Promise<{ post: BlogPostDetail | null; redirectTo: string | null }> => {
     const sb = publicSupabase();
     const { data: row } = await sb.from("blog_posts")
       .select(POST_SELECT)
@@ -167,9 +167,8 @@ export const getPublishedPostBySlug = createServerFn({ method: "GET" })
       .lte("published_at", new Date().toISOString())
       .maybeSingle();
 
-    if (row) return { post: shapePost(row as unknown as RawPost), redirectTo: null as string | null };
+    if (row) return { post: shapePost(row as unknown as RawPost), redirectTo: null };
 
-    // Slug redirects
     const { data: redir } = await sb.from("blog_slug_redirects")
       .select("post_id, blog_posts!inner(slug)")
       .eq("old_slug", data.slug)
