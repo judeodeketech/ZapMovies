@@ -29,7 +29,6 @@ import { Route as DirectorSlugRouteImport } from './routes/director.$slug'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
-import { Route as AdminCacheRouteImport } from './routes/admin.cache'
 import { Route as ActorSlugRouteImport } from './routes/actor.$slug'
 import { Route as AuthenticatedWatchlistRouteImport } from './routes/_authenticated/watchlist'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
@@ -134,11 +133,6 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminCacheRoute = AdminCacheRouteImport.update({
-  id: '/admin/cache',
-  path: '/admin/cache',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ActorSlugRoute = ActorSlugRouteImport.update({
   id: '/actor/$slug',
   path: '/actor/$slug',
@@ -175,7 +169,6 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
   '/actor/$slug': typeof ActorSlugRoute
-  '/admin/cache': typeof AdminCacheRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/category/$slug': typeof CategorySlugRoute
@@ -201,7 +194,6 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
   '/actor/$slug': typeof ActorSlugRoute
-  '/admin/cache': typeof AdminCacheRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/category/$slug': typeof CategorySlugRoute
@@ -229,7 +221,6 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/watchlist': typeof AuthenticatedWatchlistRoute
   '/actor/$slug': typeof ActorSlugRoute
-  '/admin/cache': typeof AdminCacheRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/category/$slug': typeof CategorySlugRoute
@@ -257,7 +248,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/watchlist'
     | '/actor/$slug'
-    | '/admin/cache'
     | '/blog/$slug'
     | '/categories/$slug'
     | '/category/$slug'
@@ -283,7 +273,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/watchlist'
     | '/actor/$slug'
-    | '/admin/cache'
     | '/blog/$slug'
     | '/categories/$slug'
     | '/category/$slug'
@@ -310,7 +299,6 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/watchlist'
     | '/actor/$slug'
-    | '/admin/cache'
     | '/blog/$slug'
     | '/categories/$slug'
     | '/category/$slug'
@@ -336,7 +324,6 @@ export interface RootRouteChildren {
   TopRatedRoute: typeof TopRatedRoute
   UpcomingRoute: typeof UpcomingRoute
   ActorSlugRoute: typeof ActorSlugRoute
-  AdminCacheRoute: typeof AdminCacheRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
   CategorySlugRoute: typeof CategorySlugRoute
@@ -490,13 +477,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/cache': {
-      id: '/admin/cache'
-      path: '/admin/cache'
-      fullPath: '/admin/cache'
-      preLoaderRoute: typeof AdminCacheRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/actor/$slug': {
       id: '/actor/$slug'
       path: '/actor/$slug'
@@ -555,7 +535,6 @@ const rootRouteChildren: RootRouteChildren = {
   TopRatedRoute: TopRatedRoute,
   UpcomingRoute: UpcomingRoute,
   ActorSlugRoute: ActorSlugRoute,
-  AdminCacheRoute: AdminCacheRoute,
   BlogSlugRoute: BlogSlugRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,
   CategorySlugRoute: CategorySlugRoute,
