@@ -1,3 +1,4 @@
+import * as React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Star, Calendar, Flame, Mountain, Sparkles, Laugh, Fingerprint, Drama as DramaIcon, Users, Wand2, Ghost, Search, Heart, Rocket, Zap, Swords, Clapperboard, Mail, TrendingUp, Award, Film as FilmIcon, PlayCircle } from "lucide-react";
@@ -13,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { movies, categories, newsArticles } from "@/lib/movies-data";
 import {
   trendingQuery, trendingWeekQuery, popularQuery, topRatedQuery,
-  upcomingQuery, nowPlayingQuery, thisWeekQuery,
+  upcomingQuery, nowPlayingQuery, thisWeekQuery, movieDetailQuery,
   type LiveMovie,
 } from "@/lib/api/movies-api";
 import heroBanner from "@/assets/hero-banner.jpg";
@@ -77,7 +78,7 @@ function movieGenres(movie: LiveMovie): string[] {
 }
 
 function Home() {
-  const featured = movies[0];
+  const fallbackFeatured = movies[0];
 
   // Live queries powering every homepage section
   const trending = useQuery(trendingQuery());          // daily refresh
@@ -93,22 +94,52 @@ function Home() {
   const thisWeekItems = dedupById(thisWeek.data).slice(0, 10);
   const popularGalleryItems = dedupById(popular.data).slice(0, 6);
 
+  // Rotating featured trailer: pick a random trending pick with a trailer.
+  // Re-fetches the detail for the picked movie so we get the correct youtubeId.
+  const trendingPool = trendingItems.filter((m) => m.backdrop || m.poster);
+  const rotationIndex = React.useMemo(
+    () => (trendingPool.length ? Math.floor(Math.random() * Math.min(trendingPool.length, 8)) : 0),
+    [trendingPool.length],
+  );
+  const rotationPick = trendingPool[rotationIndex];
+  const featuredDetail = useQuery({
+    ...movieDetailQuery(rotationPick?.id ?? 0),
+    enabled: !!rotationPick,
+  });
+  const live = featuredDetail.data;
+  const featured = live
+    ? {
+        title: live.title,
+        year: live.year || fallbackFeatured.year,
+        rating: live.rating || fallbackFeatured.rating,
+        runtime: live.runtime || fallbackFeatured.runtime,
+        genre: (live.genreList?.length ? live.genreList : fallbackFeatured.genre).slice(0, 3),
+        synopsis: live.overview || fallbackFeatured.synopsis,
+        youtubeId: live.youtubeId || fallbackFeatured.youtubeId,
+        slug: live.slug,
+        backdrop: live.backdrop || live.poster,
+      }
+    : { ...fallbackFeatured, backdrop: "" as string };
+
   return (
     <SiteLayout>
       {/* HERO */}
       <section className="relative -mt-16 h-[88vh] min-h-[600px] w-full overflow-hidden">
-        <img src={heroBanner} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" width={1920} height={1080} />
+        <img src={featured.backdrop || heroBanner} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" width={1920} height={1080} />
         <div
           aria-hidden
           className="absolute inset-0"
           style={{ background: "linear-gradient(180deg, oklch(0.13 0.012 250 / 0.4) 0%, oklch(0.13 0.012 250 / 0.7) 60%, oklch(0.13 0.012 250) 100%)" }}
         />
-        <iframe
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-30 scale-150"
-          src={`https://www.youtube.com/embed/${featured.youtubeId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${featured.youtubeId}&showinfo=0&modestbranding=1`}
-          title="Featured trailer preview"
-          allow="autoplay; encrypted-media"
-        />
+        {featured.youtubeId && (
+          <iframe
+            key={featured.youtubeId}
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-30 scale-150"
+            src={`https://www.youtube.com/embed/${featured.youtubeId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${featured.youtubeId}&showinfo=0&modestbranding=1`}
+            title="Featured trailer preview"
+            allow="autoplay; encrypted-media"
+          />
+        )}
         <div className="relative z-10 h-full container-page flex items-end pb-16 md:pb-24 pt-24">
           <div className="max-w-2xl animate-fade-in">
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 backdrop-blur px-3 py-1 text-xs font-semibold text-primary uppercase tracking-wider mb-5">
@@ -140,7 +171,7 @@ function Home() {
               </TrailerButton>
               <WatchOnlineButton size="lg" className="h-12 px-6 text-base font-semibold" />
               <Button asChild size="lg" variant="secondary" className="h-12 px-6 text-base font-semibold bg-secondary/80 backdrop-blur hover:bg-secondary">
-                <Link to="/movies/$slug" params={{ slug: featured.slug }}>
+                <Link to={live ? "/movie/$slug" : "/movies/$slug"} params={{ slug: featured.slug }}>
                   Read More <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
