@@ -12,9 +12,10 @@ export const getIsAdmin = createServerFn({ method: "GET" })
     return { isAdmin: !!data };
   });
 
-export const isAdminQuery = () =>
+export const isAdminQuery = (userId?: string | null) =>
   queryOptions({
-    queryKey: ["is-admin"],
+    queryKey: ["is-admin", userId ?? "anon"],
     queryFn: () => getIsAdmin(),
     staleTime: 5 * 60 * 1000,
+    retry: 1,
   });

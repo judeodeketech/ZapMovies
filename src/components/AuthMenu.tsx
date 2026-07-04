@@ -15,7 +15,7 @@ export function AuthMenu() {
   const navigate = useNavigate();
   const qc = useQueryClient();
 
-  const { data: adminInfo } = useQuery({ ...isAdminQuery(), enabled: !!user });
+  const { data: adminInfo } = useQuery({ ...isAdminQuery(user?.id), enabled: !!user });
   const isAdmin = !!adminInfo?.isAdmin;
 
   if (loading) return <div className="h-9 w-9" />;
