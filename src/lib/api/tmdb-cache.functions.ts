@@ -197,7 +197,9 @@ export const getCachedMovieById = createServerFn({ method: "GET" })
       .eq("tmdb_id", id).maybeSingle();
     if (cached) {
       const age = Date.now() - new Date(cached.last_fetched).getTime();
-      if (age < DETAIL_TTL_MS) return cached.payload as unknown as MovieDetail;
+      const payload = cached.payload as unknown as MovieDetail;
+      const complete = Array.isArray(payload?.castDetailed) && payload.castDetailed.length > 0;
+      if (age < DETAIL_TTL_MS && complete) return payload;
     }
 
     try {
@@ -227,7 +229,9 @@ export const getCachedMovieBySlug = createServerFn({ method: "GET" })
       .eq("slug", slug).maybeSingle();
     if (cached) {
       const age = Date.now() - new Date(cached.last_fetched).getTime();
-      if (age < DETAIL_TTL_MS) return cached.payload as unknown as MovieDetail;
+      const payload = cached.payload as unknown as MovieDetail;
+      const complete = Array.isArray(payload?.castDetailed) && payload.castDetailed.length > 0;
+      if (age < DETAIL_TTL_MS && complete) return payload;
     }
 
     const m = slug.match(/^(.+)-(\d{4})$/);
