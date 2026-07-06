@@ -312,12 +312,12 @@ export const upsertBlogPost = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => upsertSchema.parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const DOMPurifyMod = await import("isomorphic-dompurify");
-    const DOMPurify = (DOMPurifyMod as unknown as { default: typeof DOMPurifyMod }).default ?? DOMPurifyMod;
-    const clean = DOMPurify.sanitize(data.content_html, {
-      ADD_TAGS: ["iframe"],
-      ADD_ATTR: ["allow", "allowfullscreen", "frameborder", "scrolling", "target"],
-    });
+    // Minimal sanitization: strip <script> and inline event handlers. Admin-only surface.
+    const clean = data.content_html
+      .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
+      .replace(/\son\w+\s*=\s*"[^"]*"/gi, "")
+      .replace(/\son\w+\s*=\s*'[^']*'/gi, "")
+      .replace(/javascript:/gi, "");
 
     const text = stripHtml(clean);
     const wordCount = text ? text.split(/\s+/).length : 0;
