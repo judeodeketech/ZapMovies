@@ -34,6 +34,7 @@ export function BlogEditor({ initialHTML, initialJSON, onChange, placeholder }: 
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3, 4] },
+        link: false,
       }),
       Image.configure({ HTMLAttributes: { class: "rounded-xl my-4" } }),
       Link.configure({ openOnClick: false, HTMLAttributes: { class: "text-primary underline" } }),
