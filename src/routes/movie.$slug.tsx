@@ -9,6 +9,7 @@ import { WatchOnlineButton } from "@/components/WatchOnlineButton";
 import { WatchlistButton } from "@/components/WatchlistButton";
 import { ReviewsSection } from "@/components/ReviewsSection";
 import { AdBanner } from "@/components/AdBanner";
+import { CastAd } from "@/components/CastAd";
 import { Button } from "@/components/ui/button";
 import { movieBySlugQuery, byGenreQuery, GENRE_NAME_TO_ID } from "@/lib/api/movies-api";
 import { recordRecentlyViewed } from "@/lib/api/user.functions";
@@ -281,6 +282,9 @@ function MoviePage() {
             </div>
           </div>
         </div>
+
+        {/* Ad — right before Cast */}
+        <CastAd />
 
         {/* CAST — clickable grid with photos */}
         {m.castDetailed.length > 0 && (

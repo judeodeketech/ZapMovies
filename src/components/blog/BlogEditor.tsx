@@ -5,6 +5,7 @@ import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import CharacterCount from "@tiptap/extension-character-count";
 import Youtube from "@tiptap/extension-youtube";
+import { Markdown } from "tiptap-markdown";
 import { Table } from "@tiptap/extension-table";
 import { TableRow } from "@tiptap/extension-table-row";
 import { TableCell } from "@tiptap/extension-table-cell";
@@ -41,6 +42,7 @@ export function BlogEditor({ initialHTML, initialJSON, onChange, placeholder }: 
       Youtube.configure({ width: 720, height: 405, HTMLAttributes: { class: "rounded-xl my-4" } }),
       Table.configure({ resizable: true }),
       TableRow, TableCell, TableHeader,
+      Markdown.configure({ html: true, transformPastedText: true, transformCopiedText: false, breaks: true, linkify: true }),
     ],
     content: (initialJSON as object) ?? initialHTML ?? "",
     editorProps: {
