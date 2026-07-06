@@ -42,6 +42,7 @@ export function BlogEditor({ initialHTML, initialJSON, onChange, placeholder }: 
       Youtube.configure({ width: 720, height: 405, HTMLAttributes: { class: "rounded-xl my-4" } }),
       Table.configure({ resizable: true }),
       TableRow, TableCell, TableHeader,
+      Markdown.configure({ html: true, transformPastedText: true, transformCopiedText: false, breaks: true, linkify: true }),
     ],
     content: (initialJSON as object) ?? initialHTML ?? "",
     editorProps: {
