@@ -148,7 +148,7 @@ function Post() {
         <section className="container-page mt-20">
           <h2 className="text-2xl font-black mb-6">More articles</h2>
           <div className="grid md:grid-cols-3 gap-6">
-            {related.map((r) => (
+            {related.map((r: { slug: string; title: string; excerpt: string | null; featured_image_url: string | null }) => (
               <Link key={r.slug} to="/blog/$slug" params={{ slug: r.slug }} className="group block rounded-xl overflow-hidden bg-card border border-border card-hover">
                 <div className="aspect-[16/10] overflow-hidden bg-muted">
                   {r.featured_image_url && <img src={r.featured_image_url} alt={r.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />}
