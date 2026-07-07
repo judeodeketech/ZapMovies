@@ -50,10 +50,9 @@ export type AdminBlogPost = BlogPostDetail & {
 
 export const BLOG_POST_SELECT = `
   id, slug, title, subtitle, excerpt, featured_image_url, featured_image_alt,
-  published_at, reading_time_minutes, updated_at, views_count, status,
+  published_at, reading_time_minutes, updated_at, views_count, status, author_id,
   content_html, content_json, seo_title, seo_description, canonical_url,
   category:blog_categories ( id, slug, name, description ),
-  author:blog_authors ( id, slug, display_name, avatar_url, bio, twitter, website ),
   blog_post_tags ( tag:blog_tags ( id, slug, name ) )
 `;
 
@@ -64,8 +63,8 @@ export type RawPost = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   views_count: number; status: string; content_html: string; content_json: any;
   seo_title: string | null; seo_description: string | null; canonical_url: string | null;
+  author_id: string | null;
   category: BlogCategory | null;
-  author: BlogAuthor | null;
   blog_post_tags: Array<{ tag: BlogTag | null }> | null;
 };
 
@@ -95,7 +94,7 @@ export function shapePost(r: RawPost): BlogPostDetail {
     seo_description: r.seo_description,
     canonical_url: r.canonical_url,
     category: r.category,
-    author: r.author,
+    author: null,
     tags: (r.blog_post_tags ?? []).map((t) => t.tag).filter((t): t is BlogTag => !!t),
   };
 }
