@@ -2,109 +2,23 @@ import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { createClient } from "@supabase/supabase-js";
+import {
+  BLOG_POST_SELECT,
+  assertBlogAdmin,
+  publicSupabase,
+  shapePost,
+  slugifyBlog,
+  stripHtml,
+  type AdminBlogPost,
+  type BlogAuthor,
+  type BlogCategory,
+  type BlogPostDetail,
+  type BlogPostSummary,
+  type BlogTag,
+  type RawPost,
+} from "./blog.server";
 
-// ---------- Types ----------
-
-export type BlogAuthor = {
-  id: string;
-  slug: string;
-  display_name: string;
-  avatar_url: string | null;
-  bio: string | null;
-  twitter: string | null;
-  website: string | null;
-};
-
-export type BlogCategory = { id: string; slug: string; name: string; description: string | null };
-export type BlogTag = { id: string; slug: string; name: string };
-
-export type BlogPostSummary = {
-  id: string;
-  slug: string;
-  title: string;
-  subtitle: string | null;
-  excerpt: string | null;
-  featured_image_url: string | null;
-  featured_image_alt: string | null;
-  published_at: string | null;
-  reading_time_minutes: number;
-  category: BlogCategory | null;
-  author: BlogAuthor | null;
-  tags: BlogTag[];
-};
-
-export type BlogPostDetail = BlogPostSummary & {
-  content_html: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  content_json: any;
-  seo_title: string | null;
-  seo_description: string | null;
-  canonical_url: string | null;
-  updated_at: string;
-  views_count: number;
-  status: string;
-};
-
-export type AdminBlogPost = BlogPostDetail & {
-  scheduled_for: string | null;
-  category_id: string | null;
-  author_id: string | null;
-  word_count: number;
-};
-
-// ---------- Public server client (SSR-safe) ----------
-
-function publicSupabase() {
-  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
-    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-  });
-}
-
-const POST_SELECT = `
-  id, slug, title, subtitle, excerpt, featured_image_url, featured_image_alt,
-  published_at, reading_time_minutes, updated_at, views_count, status,
-  content_html, content_json, seo_title, seo_description, canonical_url,
-  category:blog_categories ( id, slug, name, description ),
-  author:blog_authors ( id, slug, display_name, avatar_url, bio, twitter, website ),
-  blog_post_tags ( tag:blog_tags ( id, slug, name ) )
-`;
-
-type RawPost = {
-  id: string; slug: string; title: string; subtitle: string | null; excerpt: string | null;
-  featured_image_url: string | null; featured_image_alt: string | null;
-  published_at: string | null; reading_time_minutes: number; updated_at: string;
-  views_count: number; status: string; content_html: string; content_json: unknown;
-  seo_title: string | null; seo_description: string | null; canonical_url: string | null;
-  category: BlogCategory | null;
-  author: BlogAuthor | null;
-  blog_post_tags: Array<{ tag: BlogTag | null }> | null;
-};
-
-function shapePost(r: RawPost): BlogPostDetail {
-  return {
-    id: r.id,
-    slug: r.slug,
-    title: r.title,
-    subtitle: r.subtitle,
-    excerpt: r.excerpt,
-    featured_image_url: r.featured_image_url,
-    featured_image_alt: r.featured_image_alt,
-    published_at: r.published_at,
-    reading_time_minutes: r.reading_time_minutes,
-    updated_at: r.updated_at,
-    views_count: r.views_count,
-    status: r.status,
-    content_html: r.content_html,
-    content_json: r.content_json,
-    seo_title: r.seo_title,
-    seo_description: r.seo_description,
-    canonical_url: r.canonical_url,
-    category: r.category,
-    author: r.author,
-    tags: (r.blog_post_tags ?? []).map((t) => t.tag).filter((t): t is BlogTag => !!t),
-  };
-}
+export type { AdminBlogPost, BlogAuthor, BlogCategory, BlogPostDetail, BlogPostSummary, BlogTag };
 
 // ---------- Public reads ----------
 
@@ -125,7 +39,7 @@ export const listPublishedPosts = createServerFn({ method: "GET" })
     const to = from + data.pageSize - 1;
 
     let query = sb.from("blog_posts")
-      .select(POST_SELECT, { count: "exact" })
+      .select(BLOG_POST_SELECT, { count: "exact" })
       .eq("status", "published")
       .lte("published_at", new Date().toISOString())
       .order("published_at", { ascending: false })
@@ -161,12 +75,13 @@ export const getPublishedPostBySlug = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ slug: z.string().min(1).max(300) }).parse(d))
   .handler(async ({ data }): Promise<{ post: BlogPostDetail | null; redirectTo: string | null }> => {
     const sb = publicSupabase();
-    const { data: row } = await sb.from("blog_posts")
-      .select(POST_SELECT)
+    const { data: row, error } = await sb.from("blog_posts")
+      .select(BLOG_POST_SELECT)
       .eq("slug", data.slug)
       .eq("status", "published")
       .lte("published_at", new Date().toISOString())
       .maybeSingle();
+    if (error) throw new Error(error.message);
 
     if (row) return { post: shapePost(row as unknown as RawPost), redirectTo: null };
 
@@ -272,20 +187,6 @@ export const blogTagsQuery = () =>
 
 // ---------- Admin helpers ----------
 
-async function assertAdmin(context: { supabase: ReturnType<typeof publicSupabase>; userId: string }) {
-  const { data } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-  if (!data) throw new Error("Forbidden");
-}
-
-function slugify(input: string) {
-  return input.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-").replace(/-+/g, "-").slice(0, 200);
-}
-
-function stripHtml(html: string) {
-  return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-}
-
 // ---------- Admin server functions ----------
 
 const upsertSchema = z.object({
@@ -311,7 +212,7 @@ export const upsertBlogPost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => upsertSchema.parse(d))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context);
+    await assertBlogAdmin(context);
     // Minimal sanitization: strip <script> and inline event handlers. Admin-only surface.
     const clean = data.content_html
       .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
@@ -332,13 +233,13 @@ export const upsertBlogPost = createServerFn({ method: "POST" })
       const name = prof?.display_name || "Editor";
       await context.supabase.from("blog_authors").insert({
         id: context.userId,
-        slug: slugify(`${name}-${context.userId.slice(0, 6)}`),
+        slug: slugifyBlog(`${name}-${context.userId.slice(0, 6)}`),
         display_name: name,
         avatar_url: prof?.avatar_url ?? null,
       });
     }
 
-    let slug = data.slug ? slugify(data.slug) : slugify(data.title);
+    let slug = data.slug ? slugifyBlog(data.slug) : slugifyBlog(data.title);
     if (!slug) slug = `post-${Date.now()}`;
 
     const publishedAt =
