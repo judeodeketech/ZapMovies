@@ -31,7 +31,8 @@ export type BlogPostSummary = {
 
 export type BlogPostDetail = BlogPostSummary & {
   content_html: string;
-  content_json: unknown;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  content_json: any;
   seo_title: string | null;
   seo_description: string | null;
   canonical_url: string | null;
@@ -60,7 +61,8 @@ export type RawPost = {
   id: string; slug: string; title: string; subtitle: string | null; excerpt: string | null;
   featured_image_url: string | null; featured_image_alt: string | null;
   published_at: string | null; reading_time_minutes: number; updated_at: string;
-  views_count: number; status: string; content_html: string; content_json: unknown;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  views_count: number; status: string; content_html: string; content_json: any;
   seo_title: string | null; seo_description: string | null; canonical_url: string | null;
   category: BlogCategory | null;
   author: BlogAuthor | null;

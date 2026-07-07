@@ -315,7 +315,7 @@ export const deleteBlogPost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context);
+    await assertBlogAdmin(context);
     const { error } = await context.supabase.from("blog_posts").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -328,7 +328,7 @@ export const listAdminPosts = createServerFn({ method: "GET" })
     q: z.string().max(200).optional(),
   }).parse(d ?? {}))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context);
+    await assertBlogAdmin(context);
     let query = context.supabase.from("blog_posts")
       .select("id, slug, title, status, published_at, scheduled_for, updated_at, views_count, featured_image_url")
       .order("updated_at", { ascending: false }).limit(200);
@@ -345,7 +345,7 @@ export const getAdminPost = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context);
+    await assertBlogAdmin(context);
     const { data: row } = await context.supabase.from("blog_posts")
       .select(`
         id, slug, title, subtitle, excerpt, content_html, content_json,
@@ -372,8 +372,8 @@ export const upsertCategory = createServerFn({ method: "POST" })
     description: z.string().max(500).nullable().optional(),
   }).parse(d))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    const slug = data.slug ? slugify(data.slug) : slugify(data.name);
+    await assertBlogAdmin(context);
+    const slug = data.slug ? slugifyBlog(data.slug) : slugifyBlog(data.name);
     const row = { slug, name: data.name, description: data.description ?? null };
     if (data.id) {
       const { error } = await context.supabase.from("blog_categories").update(row).eq("id", data.id);
@@ -389,7 +389,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context);
+    await assertBlogAdmin(context);
     const { error } = await context.supabase.from("blog_categories").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -403,8 +403,8 @@ export const upsertTag = createServerFn({ method: "POST" })
     slug: z.string().min(1).max(60).optional(),
   }).parse(d))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    const slug = data.slug ? slugify(data.slug) : slugify(data.name);
+    await assertBlogAdmin(context);
+    const slug = data.slug ? slugifyBlog(data.slug) : slugifyBlog(data.name);
     const row = { name: data.name, slug };
     if (data.id) {
       const { error } = await context.supabase.from("blog_tags").update(row).eq("id", data.id);
@@ -420,7 +420,7 @@ export const deleteTag = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context);
+    await assertBlogAdmin(context);
     const { error } = await context.supabase.from("blog_tags").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -430,7 +430,7 @@ export const deleteTag = createServerFn({ method: "POST" })
 export const getBlogAnalytics = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context);
+    await assertBlogAdmin(context);
     const [postsRes, viewsRes] = await Promise.all([
       context.supabase.from("blog_posts")
         .select("id, title, slug, views_count, published_at, status")
