@@ -25,7 +25,9 @@ export const Route = createFileRoute("/blog/$slug")({
     const title = p.seo_title || `${p.title} | ZapMovies Blog`;
     const description = p.seo_description || p.excerpt || p.subtitle || "Movie news, trailers and entertainment stories from ZapMovies.";
     const canonical = p.canonical_url || `${SITE}/blog/${params.slug}`;
-    const image = p.featured_image_url || undefined;
+    const rawImage = p.featured_image_url || undefined;
+    const image = rawImage ? (rawImage.startsWith("http") ? rawImage : `${SITE}${rawImage}`) : undefined;
+
     return {
       meta: [
         { title },
