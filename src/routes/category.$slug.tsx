@@ -18,7 +18,9 @@ export const Route = createFileRoute("/category/$slug")({
   head: ({ params, loaderData }) => {
     const name = loaderData?.cat.name ?? "Movies";
     const canonical = `https://zapmovies.lovable.app/category/${params.slug}`;
-    const desc = `Discover the latest ${name} movies, official trailers, release dates, reviews, ratings, and upcoming blockbuster films on Zap Movies.`;
+    const desc = params.slug === "k-drama"
+      ? "Watch the newest Korean movie and K-Drama trailers, updated every hour — fresh releases, ratings, cast and where to watch on ZapMovies."
+      : `Discover the latest ${name} movies, official trailers, release dates, reviews, ratings, and upcoming blockbuster films on Zap Movies.`;
     return {
       meta: [
         { title: `${name} Movies & Trailers — Latest Releases | ZapMovies` },
@@ -56,7 +58,7 @@ export const Route = createFileRoute("/category/$slug")({
 
 function CategoryPage() {
   const { cat, staticMovies } = Route.useLoaderData();
-  const hasLive = !!GENRE_NAME_TO_ID[cat.slug];
+  const hasLive = !!GENRE_NAME_TO_ID[cat.slug] || cat.slug === "k-drama";
 
   return (
     <SiteLayout>
@@ -73,7 +75,11 @@ function CategoryPage() {
           <h1 className="text-4xl md:text-5xl font-black tracking-tight">
             <span className="text-gradient-red">{cat.name}</span> Movies
           </h1>
-          <p className="text-muted-foreground mt-2">Latest {cat.name.toLowerCase()} movie trailers, ratings and release dates.</p>
+          <p className="text-muted-foreground mt-2">
+            {cat.slug === "k-drama"
+              ? "Fresh Korean movie and K-Drama trailers, refreshed every hour."
+              : `Latest ${cat.name.toLowerCase()} movie trailers, ratings and release dates.`}
+          </p>
         </header>
 
         <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-4 mb-6">
@@ -118,7 +124,7 @@ function LiveSection({ slug, name }: { slug: string; name: string }) {
     initialPageParam: 1,
     queryFn: ({ pageParam }) => getCachedDiscoverByGenre({ data: { genre: slug, page: pageParam as number } }),
     getNextPageParam: (last) => (last.page < last.totalPages ? last.page + 1 : undefined),
-    staleTime: 60 * 60 * 1000,
+    staleTime: slug === "k-drama" ? 30 * 60 * 1000 : 60 * 60 * 1000,
   });
 
   const sentinel = useRef<HTMLDivElement | null>(null);
@@ -137,7 +143,7 @@ function LiveSection({ slug, name }: { slug: string; name: string }) {
 
   return (
     <section className="mb-12">
-      <h2 className="text-xl font-bold mb-4">Popular {name} Movies</h2>
+      <h2 className="text-xl font-bold mb-4">{slug === "k-drama" ? "Newest K-Drama & Korean Releases" : `Popular ${name} Movies`}</h2>
       {q.isLoading ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
           {Array.from({ length: 12 }).map((_, i) => (

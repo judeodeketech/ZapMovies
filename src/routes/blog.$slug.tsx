@@ -25,7 +25,9 @@ export const Route = createFileRoute("/blog/$slug")({
     const title = p.seo_title || `${p.title} | ZapMovies Blog`;
     const description = p.seo_description || p.excerpt || p.subtitle || "Movie news, trailers and entertainment stories from ZapMovies.";
     const canonical = p.canonical_url || `${SITE}/blog/${params.slug}`;
-    const image = p.featured_image_url || undefined;
+    const rawImage = p.featured_image_url || undefined;
+    const image = rawImage ? (rawImage.startsWith("http") ? rawImage : `${SITE}${rawImage}`) : undefined;
+
     return {
       meta: [
         { title },
@@ -49,17 +51,40 @@ export const Route = createFileRoute("/blog/$slug")({
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
-          "@type": "Article",
+          "@type": "BlogPosting",
           headline: p.title,
           description,
           image: image ? [image] : undefined,
           datePublished: p.published_at,
           dateModified: p.updated_at,
+          wordCount: undefined,
+          articleSection: p.category?.name,
+          keywords: (p.tags ?? []).map((t) => t.name).join(", ") || undefined,
+          timeRequired: `PT${p.reading_time_minutes}M`,
+          inLanguage: "en",
           author: { "@type": "Person", name: p.author?.display_name || "ZapMovies" },
-          publisher: { "@type": "Organization", name: "ZapMovies", url: SITE },
-          mainEntityOfPage: canonical,
+          publisher: {
+            "@type": "Organization",
+            name: "ZapMovies",
+            url: SITE,
+            logo: { "@type": "ImageObject", url: `${SITE}/favicon.png` },
+          },
+          mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+          url: canonical,
+        }),
+      }, {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: SITE },
+            { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE}/blog` },
+            { "@type": "ListItem", position: 3, name: p.title, item: canonical },
+          ],
         }),
       }],
+
     };
   },
   component: Post,

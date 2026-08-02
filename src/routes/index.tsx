@@ -11,7 +11,8 @@ import { TopAd } from "@/components/TopAd";
 import { Countdown } from "@/components/Countdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { movies, categories, newsArticles } from "@/lib/movies-data";
+import { movies, categories } from "@/lib/movies-data";
+import { listPublishedPosts, type BlogPostSummary } from "@/lib/api/blog.functions";
 import {
   trendingQuery, trendingWeekQuery, popularQuery, topRatedQuery,
   upcomingQuery, nowPlayingQuery, thisWeekQuery, movieDetailQuery,
@@ -314,21 +315,7 @@ function Home() {
         subtitle="Celebrity updates, announcements & industry buzz"
         action={<Link to="/blog" className="text-sm text-primary hover:underline hidden sm:flex items-center gap-1">All news <ArrowRight className="h-3 w-3" /></Link>}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {newsArticles.map((n) => (
-            <Link to="/blog/$slug" params={{ slug: n.slug }} key={n.slug} className="group block rounded-xl overflow-hidden bg-card border border-border card-hover">
-              <div className="aspect-[16/10] overflow-hidden">
-                <img src={n.image} alt={n.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              </div>
-              <div className="p-4">
-                <div className="text-xs font-semibold text-primary uppercase tracking-wider">{n.category}</div>
-                <h3 className="font-bold mt-2 line-clamp-2 group-hover:text-primary transition-colors">{n.title}</h3>
-                <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{n.excerpt}</p>
-                <div className="text-xs text-muted-foreground mt-3">{new Date(n.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</div>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <LatestPosts />
       </Section>
 
       {/* POPULAR TRAILERS GALLERY — live TMDB popular */}
@@ -440,3 +427,36 @@ function LiveRow({
   );
 }
 
+
+function LatestPosts() {
+  const { data } = useQuery({
+    queryKey: ["blog", "home-latest"],
+    queryFn: () => listPublishedPosts({ data: { page: 1, pageSize: 4 } }),
+    staleTime: 5 * 60 * 1000,
+  });
+  const posts = (data?.posts ?? []) as BlogPostSummary[];
+  if (!posts.length) {
+    return <p className="text-sm text-muted-foreground">No articles published yet — check back soon.</p>;
+  }
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      {posts.map((n) => (
+        <Link to="/blog/$slug" params={{ slug: n.slug }} key={n.slug} className="group block rounded-xl overflow-hidden bg-card border border-border card-hover">
+          <div className="aspect-[16/10] overflow-hidden bg-muted">
+            {n.featured_image_url && (
+              <img src={n.featured_image_url} alt={n.featured_image_alt || n.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+            )}
+          </div>
+          <div className="p-4">
+            {n.category && <div className="text-xs font-semibold text-primary uppercase tracking-wider">{n.category.name}</div>}
+            <h3 className="font-bold mt-2 line-clamp-2 group-hover:text-primary transition-colors">{n.title}</h3>
+            {n.excerpt && <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{n.excerpt}</p>}
+            <div className="text-xs text-muted-foreground mt-3">
+              {n.published_at ? new Date(n.published_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : ""}
+            </div>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
