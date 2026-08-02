@@ -103,6 +103,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "apple-touch-icon", href: "/favicon.png" },
+      { rel: "alternate", type: "application/rss+xml", title: "ZapMovies Blog RSS", href: "https://zapmovies.lovable.app/rss.xml" },
     ],
     scripts: [
       {
@@ -117,7 +120,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@type": "Organization",
           name: "Zap Movies",
           url: "https://zapmovies.lovable.app",
-          logo: "https://zapmovies.lovable.app/favicon.ico",
+          logo: "https://zapmovies.lovable.app/favicon.png",
+
           sameAs: [],
         }),
       },
