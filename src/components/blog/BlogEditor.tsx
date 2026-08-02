@@ -33,7 +33,7 @@ export function BlogEditor({ initialHTML, initialJSON, onChange, placeholder }: 
     immediatelyRender: false,
     extensions: [
       StarterKit.configure({
-        heading: { levels: [1, 2, 3, 4] },
+        heading: { levels: [1, 2, 3, 4, 5, 6] },
         link: false,
       }),
       Image.configure({ HTMLAttributes: { class: "rounded-xl my-4" } }),
