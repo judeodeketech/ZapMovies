@@ -13,6 +13,7 @@ import { Route as UpcomingRouteImport } from './routes/upcoming'
 import { Route as TopRatedRouteImport } from './routes/top-rated'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as DmcaRouteImport } from './routes/dmca'
@@ -61,6 +62,11 @@ const TermsRoute = TermsRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RssDotxmlRoute = RssDotxmlRouteImport.update({
+  id: '/rss.xml',
+  path: '/rss.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -221,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/dmca': typeof DmcaRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/top-rated': typeof TopRatedRoute
@@ -255,6 +262,7 @@ export interface FileRoutesByTo {
   '/dmca': typeof DmcaRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/top-rated': typeof TopRatedRoute
@@ -290,6 +298,7 @@ export interface FileRoutesById {
   '/dmca': typeof DmcaRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/top-rated': typeof TopRatedRoute
@@ -326,6 +335,7 @@ export interface FileRouteTypes {
     | '/dmca'
     | '/privacy'
     | '/reset-password'
+    | '/rss.xml'
     | '/sitemap.xml'
     | '/terms'
     | '/top-rated'
@@ -360,6 +370,7 @@ export interface FileRouteTypes {
     | '/dmca'
     | '/privacy'
     | '/reset-password'
+    | '/rss.xml'
     | '/sitemap.xml'
     | '/terms'
     | '/top-rated'
@@ -394,6 +405,7 @@ export interface FileRouteTypes {
     | '/dmca'
     | '/privacy'
     | '/reset-password'
+    | '/rss.xml'
     | '/sitemap.xml'
     | '/terms'
     | '/top-rated'
@@ -430,6 +442,7 @@ export interface RootRouteChildren {
   DmcaRoute: typeof DmcaRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   TopRatedRoute: typeof TopRatedRoute
@@ -475,6 +488,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rss.xml': {
+      id: '/rss.xml'
+      path: '/rss.xml'
+      fullPath: '/rss.xml'
+      preLoaderRoute: typeof RssDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -733,6 +753,7 @@ const rootRouteChildren: RootRouteChildren = {
   DmcaRoute: DmcaRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   TopRatedRoute: TopRatedRoute,

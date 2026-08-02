@@ -51,7 +51,7 @@ const staticPaths = [
 const categorySlugs = [
   "action","adventure","animation","comedy","crime","documentary",
   "drama","family","fantasy","horror","mystery","romance","sci-fi",
-  "thriller","war",
+  "thriller","war","k-drama",
 ];
 
 export const Route = createFileRoute("/sitemap.xml")({
@@ -91,6 +91,26 @@ export const Route = createFileRoute("/sitemap.xml")({
           /* fall through with empty */
         }
 
+        // Blog posts from the CMS
+        const blogEntries: { slug: string; lastmod?: string }[] = [];
+        try {
+          const { publicSupabase } = await import("@/lib/api/blog.server");
+          const sb = publicSupabase();
+          const { data: rows } = await sb
+            .from("blog_posts")
+            .select("slug, updated_at, published_at")
+            .eq("status", "published")
+            .lte("published_at", new Date().toISOString())
+            .order("published_at", { ascending: false })
+            .limit(1000);
+          for (const r of rows ?? []) {
+            const stamp = r.updated_at ?? r.published_at;
+            blogEntries.push({ slug: r.slug, lastmod: stamp ? new Date(stamp).toISOString().slice(0, 10) : undefined });
+          }
+        } catch {
+          /* blog entries are optional */
+        }
+
         const today = new Date().toISOString().split("T")[0];
         const urls: string[] = [];
         for (const p of staticPaths) {
@@ -107,6 +127,14 @@ export const Route = createFileRoute("/sitemap.xml")({
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+  </url>`);
+        }
+        for (const b of blogEntries) {
+          urls.push(`  <url>
+    <loc>${BASE_URL}/blog/${b.slug}</loc>${b.lastmod ? `
+    <lastmod>${b.lastmod}</lastmod>` : ""}
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>`);
         }
         for (const m of movieEntries) {
