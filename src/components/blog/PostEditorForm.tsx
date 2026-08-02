@@ -14,7 +14,7 @@ type Initial = {
   slug?: string; title: string; subtitle: string | null; excerpt: string | null;
   content_html: string; content_json: unknown;
   featured_image_url: string | null; featured_image_alt: string | null;
-  seo_title: string | null; seo_description: string | null;
+  seo_title: string | null; seo_description: string | null; canonical_url?: string | null;
   status: string; scheduled_for: string | null;
   category_id: string | null; tag_ids?: string[];
 };
@@ -23,7 +23,7 @@ type Payload = {
   slug?: string; title: string; subtitle?: string | null; excerpt?: string | null;
   content_html: string; content_json: unknown;
   featured_image_url?: string | null; featured_image_alt?: string | null;
-  seo_title?: string | null; seo_description?: string | null;
+  seo_title?: string | null; seo_description?: string | null; canonical_url?: string | null;
   category_id?: string | null; tag_ids?: string[];
   status: "draft" | "scheduled" | "published"; scheduled_for?: string | null;
 };
@@ -42,6 +42,7 @@ export function PostEditorForm({ initial, onSubmit }: { initial?: Initial; onSub
   const [featuredAlt, setFeaturedAlt] = useState(initial?.featured_image_alt ?? "");
   const [seoTitle, setSeoTitle] = useState(initial?.seo_title ?? "");
   const [seoDesc, setSeoDesc] = useState(initial?.seo_description ?? "");
+  const [canonical, setCanonical] = useState(initial?.canonical_url ?? "");
   const [categoryId, setCategoryId] = useState(initial?.category_id ?? "");
   const [tagIds, setTagIds] = useState<string[]>(initial?.tag_ids ?? []);
   const [scheduledFor, setScheduledFor] = useState(initial?.scheduled_for ?? "");
@@ -68,7 +69,7 @@ export function PostEditorForm({ initial, onSubmit }: { initial?: Initial; onSub
         title: title.trim(), subtitle: subtitle || null, slug: slug || undefined,
         excerpt: excerpt || null, content_html: content.html, content_json: content.json,
         featured_image_url: featured || null, featured_image_alt: featuredAlt || null,
-        seo_title: seoTitle || null, seo_description: seoDesc || null,
+        seo_title: seoTitle || null, seo_description: seoDesc || null, canonical_url: canonical || null,
         category_id: categoryId || null, tag_ids: tagIds,
         status, scheduled_for: status === "scheduled" ? new Date(scheduledFor).toISOString() : null,
       });
@@ -149,6 +150,8 @@ export function PostEditorForm({ initial, onSubmit }: { initial?: Initial; onSub
           <Input value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} placeholder={title} />
           <Label>SEO description</Label>
           <Textarea value={seoDesc} onChange={(e) => setSeoDesc(e.target.value)} rows={3} />
+          <Label>Canonical URL (optional)</Label>
+          <Input value={canonical} onChange={(e) => setCanonical(e.target.value)} placeholder="https://zapmovies.lovable.app/blog/..." />
         </div>
       </aside>
     </div>
