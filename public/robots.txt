@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://zapmovies.lovable.app/sitemap.xml
+Sitemap: https://zapmovies.lovable.app/rss.xml
