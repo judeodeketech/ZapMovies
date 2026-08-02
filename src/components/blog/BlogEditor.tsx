@@ -101,9 +101,9 @@ function Toolbar({ editor }: { editor: Editor }) {
       contentType: file.type, upsert: false,
     });
     if (error) { alert("Upload failed: " + error.message); return; }
-    const { data } = supabase.storage.from("blog-images").getPublicUrl(path);
-    editor.chain().focus().setImage({ src: data.publicUrl, alt: file.name }).run();
+    editor.chain().focus().setImage({ src: `/api/public/blog-image/${path}`, alt: file.name }).run();
   }
+
 
   return (
     <div className="flex flex-wrap items-center gap-1 border-b border-border px-3 py-2 sticky top-0 z-10 bg-card">
