@@ -54,8 +54,10 @@ export function PostEditorForm({ initial, onSubmit }: { initial?: Initial; onSub
     const path = `featured/${Date.now()}-${file.name.replace(/[^a-z0-9.\-_]/gi, "_")}`;
     const { error } = await supabase.storage.from("blog-images").upload(path, file, { contentType: file.type });
     if (error) return toast.error(error.message);
-    setFeatured(supabase.storage.from("blog-images").getPublicUrl(path).data.publicUrl);
+    setFeatured(`/api/public/blog-image/${path}`);
+    toast.success("Featured image uploaded");
   }
+
 
   async function submit(status: "draft" | "scheduled" | "published") {
     if (!title.trim()) return toast.error("Title required");
