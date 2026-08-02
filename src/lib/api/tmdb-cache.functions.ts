@@ -116,9 +116,16 @@ export const getCachedDiscoverByGenre = createServerFn({ method: "GET" })
     }).parse(d)
   )
   .handler(async ({ data }): Promise<{ items: LiveMovie[]; page: number; totalPages: number }> => {
-    const id = GENRE_NAME_TO_ID[data.genre.toLowerCase()];
-    if (!id) return { items: [], page: data.page, totalPages: 1 };
-    const cacheKey = `discover:${data.genre.toLowerCase()}:p${data.page}`;
+    const genre = data.genre.toLowerCase();
+    const isKDrama = genre === "k-drama" || genre === "kdrama" || genre === "korean";
+    const id = GENRE_NAME_TO_ID[genre];
+    if (!id && !isKDrama) return { items: [], page: data.page, totalPages: 1 };
+    // K-Drama refreshes hourly so new Korean releases and trailers appear fast.
+    const ttl = isKDrama ? 60 * 60 * 1000 : LIST_TTL_MS;
+    const hourKey = new Date().toISOString().slice(0, 13);
+    const cacheKey = isKDrama
+      ? `discover:k-drama:${hourKey}:p${data.page}`
+      : `discover:${genre}:p${data.page}`;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: cached } = await supabaseAdmin
@@ -126,13 +133,23 @@ export const getCachedDiscoverByGenre = createServerFn({ method: "GET" })
       .eq("cache_key", cacheKey).maybeSingle();
     if (cached) {
       const age = Date.now() - new Date(cached.last_fetched).getTime();
-      if (age < LIST_TTL_MS) return cached.payload as unknown as { items: LiveMovie[]; page: number; totalPages: number };
+      if (age < ttl) return cached.payload as unknown as { items: LiveMovie[]; page: number; totalPages: number };
     }
 
     try {
-      const r = await tmdbFetch<{ results: TMDBMovie[]; page: number; total_pages: number }>("/discover/movie", {
-        with_genres: id, sort_by: "popularity.desc", page: data.page, include_adult: "false",
-      });
+      const r = await tmdbFetch<{ results: TMDBMovie[]; page: number; total_pages: number }>(
+        "/discover/movie",
+        isKDrama
+          ? {
+              with_original_language: "ko",
+              sort_by: "primary_release_date.desc",
+              "primary_release_date.lte": new Date().toISOString().slice(0, 10),
+              "vote_count.gte": 5,
+              page: data.page,
+              include_adult: "false",
+            }
+          : { with_genres: id, sort_by: "popularity.desc", page: data.page, include_adult: "false" },
+      );
       const payload = {
         items: r.results.map(adapt),
         page: r.page,

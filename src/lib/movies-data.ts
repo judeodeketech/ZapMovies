@@ -241,6 +241,7 @@ export const categories = [
   { slug: "war", name: "War", icon: "Swords" },
   { slug: "documentary", name: "Documentary", icon: "Clapperboard" },
   { slug: "anime", name: "Anime", icon: "Star" },
+  { slug: "k-drama", name: "K-Drama", icon: "Clapperboard" },
 ] as const;
 
 export const newsArticles = [
