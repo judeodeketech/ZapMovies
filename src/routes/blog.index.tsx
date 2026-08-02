@@ -50,8 +50,9 @@ export const Route = createFileRoute("/blog/")({
 });
 
 function Blog() {
-  const { posts, categories } = Route.useLoaderData();
+  const { posts, categories } = Route.useLoaderData() as { posts: BlogPostSummary[]; categories: BlogCategory[] };
   const [q, setQ] = useState("");
+
   const [cat, setCat] = useState<string>("");
 
   const filtered = useMemo(() => {
