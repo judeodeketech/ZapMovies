@@ -173,7 +173,7 @@ function Home() {
               <WatchOnlineButton size="lg" className="h-12 px-6 text-base font-semibold" />
               <Button asChild size="lg" variant="secondary" className="h-12 px-6 text-base font-semibold bg-secondary/80 backdrop-blur hover:bg-secondary">
                 <Link to={live ? "/movie/$slug" : "/movies/$slug"} params={{ slug: featured.slug }}>
-                  Read More <ArrowRight className="h-4 w-4" />
+                  About {featured.title} <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
             </div>
