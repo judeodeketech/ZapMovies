@@ -14,7 +14,14 @@ export const Route = createFileRoute("/blog/")({
     ]);
     return { posts: list.posts as BlogPostSummary[], categories };
   },
-  head: () => ({
+  head: ({ loaderData }) => {
+    const cover = loaderData?.posts?.find((p) => p.featured_image_url)?.featured_image_url;
+    const absoluteCover = cover
+      ? cover.startsWith("http")
+        ? cover
+        : `${SITE}${cover.startsWith("/") ? "" : "/"}${cover}`
+      : undefined;
+    return {
     meta: [
       { title: "Movie News, Reviews & Trailer Blog | ZapMovies" },
       { name: "description", content: "Movie reviews, box-office reports, trailer announcements and entertainment news from the ZapMovies editorial team." },
@@ -22,10 +29,12 @@ export const Route = createFileRoute("/blog/")({
       { property: "og:description", content: "Movie reviews, box-office reports and entertainment news." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE}/blog` },
+      ...(absoluteCover ? [{ property: "og:image", content: absoluteCover }, { name: "twitter:image", content: absoluteCover }] : []),
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "ZapMovies Blog — Movie News & Reviews" },
       { name: "twitter:description", content: "Movie reviews, box-office reports and entertainment news." },
     ],
+
     links: [{ rel: "canonical", href: `${SITE}/blog` }, { rel: "alternate", type: "application/rss+xml", title: "ZapMovies Blog RSS", href: `${SITE}/rss.xml` }],
     scripts: [{
       type: "application/ld+json",
@@ -37,7 +46,9 @@ export const Route = createFileRoute("/blog/")({
         description: "Movie reviews, box-office reports and entertainment news.",
       }),
     }],
-  }),
+    };
+  },
+
   component: Blog,
   errorComponent: () => (
     <SiteLayout>
