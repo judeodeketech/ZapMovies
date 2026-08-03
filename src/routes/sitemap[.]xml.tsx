@@ -91,6 +91,31 @@ export const Route = createFileRoute("/sitemap.xml")({
           /* fall through with empty */
         }
 
+        // Popular people -> actor pages
+        const actorEntries: { slug: string }[] = [];
+        try {
+          const peopleReqs = [1, 2].map((p) =>
+            fetch(`https://api.themoviedb.org/3/person/popular?api_key=${TMDB_KEY}&page=${p}`)
+              .then((r) => r.json())
+              .catch(() => ({ results: [] })),
+          );
+          const peopleData = (await Promise.all(peopleReqs)) as {
+            results?: { id: number; name: string; known_for_department?: string }[];
+          }[];
+          const seenPeople = new Set<string>();
+          for (const d of peopleData) {
+            for (const person of d.results ?? []) {
+              if (!person.name || person.known_for_department !== "Acting") continue;
+              const slug = `${slugify(person.name)}-${person.id}`;
+              if (seenPeople.has(slug)) continue;
+              seenPeople.add(slug);
+              actorEntries.push({ slug });
+            }
+          }
+        } catch {
+          /* actor entries are optional */
+        }
+
         // Blog posts from the CMS
         const blogEntries: { slug: string; lastmod?: string }[] = [];
         try {
@@ -111,12 +136,10 @@ export const Route = createFileRoute("/sitemap.xml")({
           /* blog entries are optional */
         }
 
-        const today = new Date().toISOString().split("T")[0];
         const urls: string[] = [];
         for (const p of staticPaths) {
           urls.push(`  <url>
     <loc>${BASE_URL}${p.path}</loc>
-    <lastmod>${today}</lastmod>
     <changefreq>${p.changefreq}</changefreq>
     <priority>${p.priority}</priority>
   </url>`);
@@ -124,7 +147,6 @@ export const Route = createFileRoute("/sitemap.xml")({
         for (const slug of categorySlugs) {
           urls.push(`  <url>
     <loc>${BASE_URL}/category/${slug}</loc>
-    <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>`);
@@ -138,14 +160,21 @@ export const Route = createFileRoute("/sitemap.xml")({
   </url>`);
         }
         for (const m of movieEntries) {
-          const lastmod = m.lastmod ?? today;
           urls.push(`  <url>
-    <loc>${BASE_URL}/movie/${m.slug}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <loc>${BASE_URL}/movie/${m.slug}</loc>${m.lastmod ? `
+    <lastmod>${m.lastmod}</lastmod>` : ""}
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>`);
         }
+        for (const a of actorEntries) {
+          urls.push(`  <url>
+    <loc>${BASE_URL}/actor/${a.slug}</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>`);
+        }
+
 
         const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
