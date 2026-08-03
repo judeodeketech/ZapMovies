@@ -109,6 +109,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     scripts: [
       {
+        src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3375383111323390",
+        async: true,
+        crossOrigin: "anonymous",
+      } as unknown as { src: string },
+      {
         src: "https://analytics.ahrefs.com/analytics.js",
         "data-key": "esKrjiEfp4NZSTMk4DL2qw",
         async: true,
