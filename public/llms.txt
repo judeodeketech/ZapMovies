@@ -1,0 +1,28 @@
+# ZapMovies
+
+> ZapMovies is a free movie trailer hub: watch official HD trailers, browse upcoming and top rated films, and read movie news and reviews.
+
+Movie data comes from TMDB and OMDb, covering trailers, cast and crew, ratings, release dates and box office. The blog publishes original movie news, lists and reviews.
+
+## Pages
+
+- [Home](/): Featured trailer, trending movies, coming soon and this week's releases.
+- [Movies](/movies): Browse popular and newly released movies with trailers.
+- [Upcoming](/upcoming): Upcoming movie releases with countdowns to release day.
+- [Top Rated](/top-rated): Highest rated movies of all time with trailers.
+- [Blog](/blog): Movie news, reviews, lists and trailer breakdowns.
+- [About](/about): What ZapMovies is and where its data comes from.
+- [Contact](/contact): How to reach the ZapMovies team.
+
+## Categories
+
+- [Action](/category/action): Action movie trailers.
+- [Sci-Fi](/category/sci-fi): Science fiction movie trailers.
+- [Horror](/category/horror): Horror movie trailers.
+- [K-Drama](/category/k-drama): Fresh Korean releases, refreshed hourly.
+
+## Optional
+
+- [Privacy Policy](/privacy): How visitor data is handled.
+- [Terms](/terms): Terms of use.
+- [DMCA](/dmca): Copyright and takedown policy.
