@@ -46,7 +46,9 @@ export const Route = createFileRoute("/blog/")({
         description: "Movie reviews, box-office reports and entertainment news.",
       }),
     }],
-  }),
+    };
+  },
+
   component: Blog,
   errorComponent: () => (
     <SiteLayout>
