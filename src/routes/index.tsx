@@ -27,11 +27,12 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ZapMovies - Watch Latest Movie Trailers 2026 | Official Trailers Free" },
-      { name: "description", content: "Watch the latest official movie trailers 2026 free in HD on ZapMovies. Stream trending Hollywood, upcoming, top rated and new movie trailers with cast, IMDb ratings and reviews." },
+      { title: "ZapMovies - Watch Latest Movie Trailers 2026 Free in HD" },
+      { name: "description", content: "Watch the latest official movie trailers 2026 free in HD. Trending, upcoming and top rated films with cast, ratings and reviews." },
       { name: "keywords", content: "watch movie trailers, latest official trailers 2026, upcoming movies 2026, new movie trailers, Hollywood trailers, top rated movies, free movie trailers online" },
-      { property: "og:title", content: "ZapMovies - Watch Latest Movie Trailers 2026 | Official Trailers Free" },
-      { property: "og:description", content: "Stream the newest official movie trailers free in HD. Trending, upcoming and top rated film trailers in one place." },
+      { property: "og:title", content: "ZapMovies - Watch Latest Movie Trailers 2026 Free in HD" },
+      { property: "og:description", content: "Trending, upcoming and top rated official movie trailers in HD — with cast, ratings and countdowns to release day." },
+
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://zapmovies.lovable.app/" },
       { property: "og:image", content: "https://zapmovies.lovable.app/og-default.jpg" },
