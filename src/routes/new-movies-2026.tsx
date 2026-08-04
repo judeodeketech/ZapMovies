@@ -257,15 +257,6 @@ function CalendarSchema({ months }: { months: MonthBlock[] }) {
           ...(mv.releaseDate ? { datePublished: mv.releaseDate } : {}),
           ...(mv.genres?.length ? { genre: mv.genres } : {}),
         };
-        if ((mv.rating ?? 0) > 0) {
-          movie["aggregateRating"] = {
-            "@type": "AggregateRating",
-            ratingValue: Number(mv.rating.toFixed(1)),
-            bestRating: 10,
-            worstRating: 1,
-            ratingCount: 1,
-          };
-        }
         return { "@type": "ListItem", position: i + 1, item: movie };
       }),
     });
