@@ -338,3 +338,87 @@ export async function buildPerson(id: number): Promise<PersonDetail> {
     homepage: person.homepage || undefined,
   };
 }
+
+// ── RELEASE CALENDAR ───────────────────────────────────────────────
+// Shared by the calendar server fn and the /releases.xml RSS feed.
+
+export type CalendarMonth = { month: number; movies: LiveMovie[] };
+
+const CAL_CACHE_VERSION = "v2";
+
+/** TTL depends on how "live" the year is: past years barely change. */
+export function calendarTtlMs(year: number): number {
+  const now = new Date().getUTCFullYear();
+  if (year < now) return 30 * 24 * 60 * 60 * 1000; // 30d
+  if (year > now) return 12 * 60 * 60 * 1000; // 12h
+  return 6 * 60 * 60 * 1000; // 6h for the current year
+}
+
+export async function buildCalendar(year: number): Promise<CalendarMonth[]> {
+  const pages = [1, 2, 3, 4, 5, 6, 7, 8];
+  const results = await Promise.all(
+    pages.map((page) =>
+      tmdbFetch<{ results: TMDBMovie[] }>("/discover/movie", {
+        "primary_release_date.gte": `${year}-01-01`,
+        "primary_release_date.lte": `${year}-12-31`,
+        sort_by: "popularity.desc",
+        include_adult: "false",
+        page,
+      }).catch(() => ({ results: [] as TMDBMovie[] })),
+    ),
+  );
+
+  const seen = new Set<number>();
+  const buckets = new Map<number, LiveMovie[]>();
+  for (const r of results) {
+    for (const m of r.results ?? []) {
+      if (!m.release_date || seen.has(m.id)) continue;
+      const month = Number(m.release_date.slice(5, 7));
+      if (!month) continue;
+      seen.add(m.id);
+      const list = buckets.get(month) ?? [];
+      list.push(adapt(m));
+      buckets.set(month, list);
+    }
+  }
+
+  return Array.from(buckets.entries())
+    .sort((a, b) => a[0] - b[0])
+    .map(([month, movies]) => ({
+      month,
+      movies: movies.sort((a, b) => a.releaseDate.localeCompare(b.releaseDate)),
+    }));
+}
+
+/**
+ * Stable cache key per year (no day suffix — that used to create a new row
+ * every day). Serves stale data if TMDB is unreachable.
+ */
+export async function getCalendarCached(year: number): Promise<CalendarMonth[]> {
+  const cacheKey = `calendar:${CAL_CACHE_VERSION}:${year}`;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+  const { data: cached } = await supabaseAdmin
+    .from("tmdb_cache").select("payload, last_fetched")
+    .eq("cache_key", cacheKey).maybeSingle();
+
+  const stale = cached ? (cached.payload as unknown as CalendarMonth[]) : null;
+  if (cached && Date.now() - new Date(cached.last_fetched).getTime() < calendarTtlMs(year)) {
+    return stale ?? [];
+  }
+
+  try {
+    const payload = await buildCalendar(year);
+    if (!payload.length && stale?.length) return stale;
+    await supabaseAdmin.from("tmdb_cache").upsert({
+      cache_key: cacheKey,
+      kind: "calendar",
+      payload: payload as unknown as never,
+      last_fetched: new Date().toISOString(),
+    });
+    return payload;
+  } catch (err) {
+    console.error("[tmdb-cache] calendar failed", year, err);
+    return stale ?? [];
+  }
+}

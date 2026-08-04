@@ -26,3 +26,7 @@ Movie data comes from TMDB and OMDb, covering trailers, cast and crew, ratings, 
 - [Privacy Policy](/privacy): How visitor data is handled.
 - [Terms](/terms): Terms of use.
 - [DMCA](/dmca): Copyright and takedown policy.
+
+## Feeds
+- https://zapmovies.lovable.app/rss.xml — blog articles
+- https://zapmovies.lovable.app/releases.xml — upcoming movie release calendar

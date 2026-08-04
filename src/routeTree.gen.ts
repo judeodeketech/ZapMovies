@@ -15,6 +15,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ReleasesDotxmlRouteImport } from './routes/releases[.]xml'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as NewMovies2026RouteImport } from './routes/new-movies-2026'
 import { Route as DmcaRouteImport } from './routes/dmca'
@@ -73,6 +74,11 @@ const RssDotxmlRoute = RssDotxmlRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReleasesDotxmlRoute = ReleasesDotxmlRouteImport.update({
+  id: '/releases.xml',
+  path: '/releases.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -233,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/dmca': typeof DmcaRoute
   '/new-movies-2026': typeof NewMovies2026Route
   '/privacy': typeof PrivacyRoute
+  '/releases.xml': typeof ReleasesDotxmlRoute
   '/reset-password': typeof ResetPasswordRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -269,6 +276,7 @@ export interface FileRoutesByTo {
   '/dmca': typeof DmcaRoute
   '/new-movies-2026': typeof NewMovies2026Route
   '/privacy': typeof PrivacyRoute
+  '/releases.xml': typeof ReleasesDotxmlRoute
   '/reset-password': typeof ResetPasswordRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -306,6 +314,7 @@ export interface FileRoutesById {
   '/dmca': typeof DmcaRoute
   '/new-movies-2026': typeof NewMovies2026Route
   '/privacy': typeof PrivacyRoute
+  '/releases.xml': typeof ReleasesDotxmlRoute
   '/reset-password': typeof ResetPasswordRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -344,6 +353,7 @@ export interface FileRouteTypes {
     | '/dmca'
     | '/new-movies-2026'
     | '/privacy'
+    | '/releases.xml'
     | '/reset-password'
     | '/rss.xml'
     | '/sitemap.xml'
@@ -380,6 +390,7 @@ export interface FileRouteTypes {
     | '/dmca'
     | '/new-movies-2026'
     | '/privacy'
+    | '/releases.xml'
     | '/reset-password'
     | '/rss.xml'
     | '/sitemap.xml'
@@ -416,6 +427,7 @@ export interface FileRouteTypes {
     | '/dmca'
     | '/new-movies-2026'
     | '/privacy'
+    | '/releases.xml'
     | '/reset-password'
     | '/rss.xml'
     | '/sitemap.xml'
@@ -454,6 +466,7 @@ export interface RootRouteChildren {
   DmcaRoute: typeof DmcaRoute
   NewMovies2026Route: typeof NewMovies2026Route
   PrivacyRoute: typeof PrivacyRoute
+  ReleasesDotxmlRoute: typeof ReleasesDotxmlRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -515,6 +528,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/releases.xml': {
+      id: '/releases.xml'
+      path: '/releases.xml'
+      fullPath: '/releases.xml'
+      preLoaderRoute: typeof ReleasesDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -773,6 +793,7 @@ const rootRouteChildren: RootRouteChildren = {
   DmcaRoute: DmcaRoute,
   NewMovies2026Route: NewMovies2026Route,
   PrivacyRoute: PrivacyRoute,
+  ReleasesDotxmlRoute: ReleasesDotxmlRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
