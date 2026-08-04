@@ -87,6 +87,7 @@ import {
   getCachedMovieBySlug,
   getCachedDiscoverByGenre,
   getCachedPerson,
+  getReleaseCalendar,
 } from "./tmdb-cache.functions";
 
 export const discoverByGenrePageQuery = (genreSlug: string, page: number) =>
@@ -94,6 +95,13 @@ export const discoverByGenrePageQuery = (genreSlug: string, page: number) =>
     queryKey: ["tmdb", "discover", genreSlug, page],
     queryFn: () => getCachedDiscoverByGenre({ data: { genre: genreSlug, page } }),
     staleTime: 60 * 60 * 1000,
+  });
+
+export const releaseCalendarQuery = (year: number) =>
+  queryOptions({
+    queryKey: ["tmdb", "calendar", year],
+    queryFn: () => getReleaseCalendar({ data: { year } }) as Promise<{ month: number; movies: LiveMovie[] }[]>,
+    staleTime: 6 * 60 * 60 * 1000,
   });
 
 // Trending — refreshed daily
