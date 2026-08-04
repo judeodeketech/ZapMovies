@@ -347,61 +347,7 @@ export const getCachedPerson = createServerFn({ method: "GET" })
 export const getReleaseCalendar = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ year: z.number().int().min(1900).max(2100) }).parse(d))
   .handler(async ({ data }): Promise<{ month: number; movies: LiveMovie[] }[]> => {
-    const dayKey = new Date().toISOString().slice(0, 10);
-    const cacheKey = `calendar:${data.year}:${dayKey}`;
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: cached } = await supabaseAdmin
-      .from("tmdb_cache").select("payload, last_fetched")
-      .eq("cache_key", cacheKey).maybeSingle();
-    if (cached) {
-      const age = Date.now() - new Date(cached.last_fetched).getTime();
-      if (age < LIST_TTL_MS) return cached.payload as unknown as { month: number; movies: LiveMovie[] }[];
-    }
-
-    try {
-      const pages = [1, 2, 3, 4, 5];
-      const results = await Promise.all(
-        pages.map((page) =>
-          tmdbFetch<{ results: TMDBMovie[] }>("/discover/movie", {
-            "primary_release_date.gte": `${data.year}-01-01`,
-            "primary_release_date.lte": `${data.year}-12-31`,
-            sort_by: "popularity.desc",
-            include_adult: "false",
-            page,
-          }).catch(() => ({ results: [] as TMDBMovie[] })),
-        ),
-      );
-
-      const seen = new Set<number>();
-      const buckets = new Map<number, LiveMovie[]>();
-      for (const r of results) {
-        for (const m of r.results ?? []) {
-          if (!m.release_date || seen.has(m.id)) continue;
-          const month = Number(m.release_date.slice(5, 7));
-          if (!month) continue;
-          seen.add(m.id);
-          const list = buckets.get(month) ?? [];
-          list.push(adapt(m));
-          buckets.set(month, list);
-        }
-      }
-      const payload = Array.from(buckets.entries())
-        .sort((a, b) => a[0] - b[0])
-        .map(([month, movies]) => ({
-          month,
-          movies: movies.sort((a, b) => a.releaseDate.localeCompare(b.releaseDate)),
-        }));
-
-      await supabaseAdmin.from("tmdb_cache").upsert({
-        cache_key: cacheKey, kind: "list",
-        payload: payload as unknown as never,
-        last_fetched: new Date().toISOString(),
-      });
-      return payload;
-    } catch (err) {
-      console.error("[tmdb-cache] calendar failed", data, err);
-      if (cached) return cached.payload as unknown as { month: number; movies: LiveMovie[] }[];
-      return [];
-    }
+    const { getCalendarCached } = await import("./tmdb-cache.server");
+    return getCalendarCached(data.year);
   });
+
