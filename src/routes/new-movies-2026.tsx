@@ -55,6 +55,8 @@ export const Route = createFileRoute("/new-movies-2026")({
       },
     ],
   }),
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(releaseCalendarQuery(YEAR)).catch(() => null),
   component: NewMovies2026Page,
 });
 
