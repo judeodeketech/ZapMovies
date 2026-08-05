@@ -18,7 +18,11 @@ export type LiveMovie = {
   releaseDate: string;
   overview: string;
   genres: string[];
+  countries?: string[];
+  language?: string;
+  votes?: number;
 };
+
 
 export type CastMember = {
   id: number;
