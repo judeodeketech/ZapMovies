@@ -32,6 +32,9 @@ export type LiveMovie = {
   releaseDate: string;
   overview: string;
   genres: string[];
+  countries?: string[];
+  language?: string;
+  votes?: number;
 };
 
 export const GENRE_NAME_TO_ID: Record<string, number> = {
@@ -88,7 +91,66 @@ import {
   getCachedDiscoverByGenre,
   getCachedPerson,
   getReleaseCalendar,
+  getRecommendations,
 } from "./tmdb-cache.functions";
+
+/** Countries with meaningful theatrical output — used by calendar + recommender filters. */
+export const COUNTRIES: { code: string; name: string }[] = [
+  { code: "US", name: "United States" },
+  { code: "GB", name: "United Kingdom" },
+  { code: "KR", name: "South Korea" },
+  { code: "JP", name: "Japan" },
+  { code: "IN", name: "India" },
+  { code: "FR", name: "France" },
+  { code: "DE", name: "Germany" },
+  { code: "ES", name: "Spain" },
+  { code: "IT", name: "Italy" },
+  { code: "CN", name: "China" },
+  { code: "HK", name: "Hong Kong" },
+  { code: "CA", name: "Canada" },
+  { code: "AU", name: "Australia" },
+  { code: "BR", name: "Brazil" },
+  { code: "MX", name: "Mexico" },
+  { code: "NG", name: "Nigeria" },
+  { code: "KE", name: "Kenya" },
+  { code: "ZA", name: "South Africa" },
+  { code: "SE", name: "Sweden" },
+  { code: "DK", name: "Denmark" },
+  { code: "NO", name: "Norway" },
+  { code: "PL", name: "Poland" },
+  { code: "TR", name: "Turkey" },
+  { code: "TH", name: "Thailand" },
+  { code: "PH", name: "Philippines" },
+  { code: "ID", name: "Indonesia" },
+  { code: "AR", name: "Argentina" },
+  { code: "RU", name: "Russia" },
+  { code: "IE", name: "Ireland" },
+  { code: "NZ", name: "New Zealand" },
+];
+
+export const countryName = (code: string) =>
+  COUNTRIES.find((c) => c.code === code)?.name ?? code;
+
+export type RecommendFilters = {
+  genres: string[];
+  yearFrom: number;
+  yearTo: number;
+  minRating: number;
+  country: string;
+  language: string;
+  maxRuntime: number;
+  hiddenGems: boolean;
+  sort: string;
+  page: number;
+};
+
+export const recommendationsQuery = (f: RecommendFilters) =>
+  queryOptions({
+    queryKey: ["tmdb", "recommend", f],
+    queryFn: () =>
+      getRecommendations({ data: f }) as Promise<{ movies: LiveMovie[]; totalPages: number }>,
+    staleTime: 30 * 60 * 1000,
+  });
 
 export const discoverByGenrePageQuery = (genreSlug: string, page: number) =>
   queryOptions({
@@ -97,11 +159,14 @@ export const discoverByGenrePageQuery = (genreSlug: string, page: number) =>
     staleTime: 60 * 60 * 1000,
   });
 
-export const releaseCalendarQuery = (year: number) =>
+export const releaseCalendarQuery = (year: number, country = "") =>
   queryOptions({
-    queryKey: ["tmdb", "calendar", year],
-    queryFn: () => getReleaseCalendar({ data: { year } }) as Promise<{ month: number; movies: LiveMovie[] }[]>,
-    staleTime: 6 * 60 * 60 * 1000,
+    queryKey: ["tmdb", "calendar", year, country],
+    queryFn: () =>
+      getReleaseCalendar({ data: { year, ...(country ? { country } : {}) } }) as Promise<
+        { month: number; movies: LiveMovie[] }[]
+      >,
+    staleTime: 60 * 60 * 1000,
   });
 
 // Trending — refreshed daily
