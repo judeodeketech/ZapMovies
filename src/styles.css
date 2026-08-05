@@ -90,12 +90,24 @@
   }
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
   body {
+    margin: 0;
+    overflow-x: hidden;
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-display);
     -webkit-font-smoothing: antialiased;
+  }
+  img,
+  video,
+  iframe,
+  svg,
+  canvas {
+    display: block;
+    max-width: 100%;
   }
   ::selection {
     background-color: var(--color-primary);

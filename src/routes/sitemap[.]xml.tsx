@@ -40,6 +40,7 @@ const staticPaths = [
   { path: "/movies", priority: "0.9", changefreq: "daily" },
   { path: "/upcoming", priority: "0.9", changefreq: "daily" },
   { path: "/new-movies-2026", priority: "0.9", changefreq: "daily" },
+  { path: "/movie-recommender", priority: "0.9", changefreq: "weekly" },
   { path: "/top-rated", priority: "0.8", changefreq: "weekly" },
   { path: "/blog", priority: "0.7", changefreq: "weekly" },
   { path: "/about", priority: "0.4", changefreq: "monthly" },
