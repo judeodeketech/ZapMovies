@@ -96,6 +96,9 @@ export type PersonDetail = {
 export type TMDBMovie = {
   id: number;
   title: string;
+  origin_country?: string[];
+  original_language?: string;
+
   overview: string;
   poster_path: string | null;
   backdrop_path: string | null;
