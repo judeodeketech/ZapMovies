@@ -355,58 +355,80 @@ export async function buildPerson(id: number): Promise<PersonDetail> {
 
 export type CalendarMonth = { month: number; movies: LiveMovie[] };
 
-const CAL_CACHE_VERSION = "v2";
+const CAL_CACHE_VERSION = "v3";
+const MAX_PAGES_PER_MONTH = 8; // up to 160 releases per month
 
 /** TTL depends on how "live" the year is: past years barely change. */
 export function calendarTtlMs(year: number): number {
   const now = new Date().getUTCFullYear();
   if (year < now) return 30 * 24 * 60 * 60 * 1000; // 30d
-  if (year > now) return 12 * 60 * 60 * 1000; // 12h
-  return 6 * 60 * 60 * 1000; // 6h for the current year
+  if (year > now) return 6 * 60 * 60 * 1000; // 6h
+  return 60 * 60 * 1000; // 1h for the current year — near real time
 }
 
-export async function buildCalendar(year: number): Promise<CalendarMonth[]> {
-  const pages = [1, 2, 3, 4, 5, 6, 7, 8];
-  const results = await Promise.all(
-    pages.map((page) =>
-      tmdbFetch<{ results: TMDBMovie[] }>("/discover/movie", {
-        "primary_release_date.gte": `${year}-01-01`,
-        "primary_release_date.lte": `${year}-12-31`,
-        sort_by: "popularity.desc",
-        include_adult: "false",
-        page,
-      }).catch(() => ({ results: [] as TMDBMovie[] })),
+function lastDay(year: number, month: number) {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+async function fetchMonth(year: number, month: number, country?: string): Promise<LiveMovie[]> {
+  const mm = String(month).padStart(2, "0");
+  const gte = `${year}-${mm}-01`;
+  const lte = `${year}-${mm}-${String(lastDay(year, month)).padStart(2, "0")}`;
+  const base: Record<string, string | number> = {
+    "primary_release_date.gte": gte,
+    "primary_release_date.lte": lte,
+    sort_by: "popularity.desc",
+    include_adult: "false",
+    include_video: "false",
+  };
+  if (country) base["with_origin_country"] = country;
+
+  const first = await tmdbFetch<{ results: TMDBMovie[]; total_pages: number }>(
+    "/discover/movie",
+    { ...base, page: 1 },
+  ).catch(() => ({ results: [] as TMDBMovie[], total_pages: 0 }));
+
+  const totalPages = Math.min(first.total_pages ?? 1, MAX_PAGES_PER_MONTH);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) =>
+      tmdbFetch<{ results: TMDBMovie[] }>("/discover/movie", { ...base, page: i + 2 })
+        .catch(() => ({ results: [] as TMDBMovie[] })),
     ),
   );
 
   const seen = new Set<number>();
-  const buckets = new Map<number, LiveMovie[]>();
-  for (const r of results) {
-    for (const m of r.results ?? []) {
+  const out: LiveMovie[] = [];
+  for (const page of [first, ...rest]) {
+    for (const m of page.results ?? []) {
       if (!m.release_date || seen.has(m.id)) continue;
-      const month = Number(m.release_date.slice(5, 7));
-      if (!month) continue;
       seen.add(m.id);
-      const list = buckets.get(month) ?? [];
-      list.push(adapt(m));
-      buckets.set(month, list);
+      out.push(adapt(m));
     }
   }
+  return out.sort((a, b) => a.releaseDate.localeCompare(b.releaseDate));
+}
 
-  return Array.from(buckets.entries())
-    .sort((a, b) => a[0] - b[0])
-    .map(([month, movies]) => ({
-      month,
-      movies: movies.sort((a, b) => a.releaseDate.localeCompare(b.releaseDate)),
-    }));
+export async function buildCalendar(year: number, country?: string): Promise<CalendarMonth[]> {
+  const months = Array.from({ length: 12 }, (_, i) => i + 1);
+  const results: CalendarMonth[] = [];
+  // Batch by quarters so we never fire 96 requests at once.
+  for (let i = 0; i < months.length; i += 3) {
+    const batch = months.slice(i, i + 3);
+    const fetched = await Promise.all(
+      batch.map(async (month) => ({ month, movies: await fetchMonth(year, month, country) })),
+    );
+    results.push(...fetched);
+  }
+  return results.filter((m) => m.movies.length > 0);
 }
 
 /**
- * Stable cache key per year (no day suffix — that used to create a new row
- * every day). Serves stale data if TMDB is unreachable.
+ * Stable cache key per year (+ optional country). Serves stale data if TMDB
+ * is unreachable.
  */
-export async function getCalendarCached(year: number): Promise<CalendarMonth[]> {
-  const cacheKey = `calendar:${CAL_CACHE_VERSION}:${year}`;
+export async function getCalendarCached(year: number, country?: string): Promise<CalendarMonth[]> {
+  const cc = (country ?? "").toUpperCase();
+  const cacheKey = `calendar:${CAL_CACHE_VERSION}:${year}${cc ? `:${cc}` : ""}`;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   const { data: cached } = await supabaseAdmin
@@ -419,7 +441,7 @@ export async function getCalendarCached(year: number): Promise<CalendarMonth[]> 
   }
 
   try {
-    const payload = await buildCalendar(year);
+    const payload = await buildCalendar(year, cc || undefined);
     if (!payload.length && stale?.length) return stale;
     await supabaseAdmin.from("tmdb_cache").upsert({
       cache_key: cacheKey,
@@ -429,7 +451,92 @@ export async function getCalendarCached(year: number): Promise<CalendarMonth[]> 
     });
     return payload;
   } catch (err) {
-    console.error("[tmdb-cache] calendar failed", year, err);
+    console.error("[tmdb-cache] calendar failed", year, cc, err);
     return stale ?? [];
+  }
+}
+
+// ── MOVIE RECOMMENDER ──────────────────────────────────────────────
+
+export type RecommendFilters = {
+  genres: string[];
+  yearFrom: number;
+  yearTo: number;
+  minRating: number;
+  country: string;
+  language: string;
+  maxRuntime: number;
+  hiddenGems: boolean;
+  sort: string;
+  page: number;
+};
+
+const REC_TTL_MS = 6 * 60 * 60 * 1000;
+
+export async function getRecommendationsCached(
+  f: RecommendFilters,
+): Promise<{ movies: LiveMovie[]; totalPages: number }> {
+  const key = [
+    "rec:v1",
+    f.genres.join("+") || "any",
+    `${f.yearFrom}-${f.yearTo}`,
+    f.minRating,
+    f.country || "any",
+    f.language || "any",
+    f.maxRuntime || 0,
+    f.hiddenGems ? "gems" : "all",
+    f.sort,
+    f.page,
+  ].join(":");
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: cached } = await supabaseAdmin
+    .from("tmdb_cache").select("payload, last_fetched")
+    .eq("cache_key", key).maybeSingle();
+
+  const stale = cached ? (cached.payload as unknown as { movies: LiveMovie[]; totalPages: number }) : null;
+  if (cached && Date.now() - new Date(cached.last_fetched).getTime() < REC_TTL_MS) {
+    return stale ?? { movies: [], totalPages: 0 };
+  }
+
+  const params: Record<string, string | number> = {
+    include_adult: "false",
+    include_video: "false",
+    sort_by: f.sort,
+    page: f.page,
+    "primary_release_date.gte": `${f.yearFrom}-01-01`,
+    "primary_release_date.lte": `${f.yearTo}-12-31`,
+    "vote_average.gte": f.minRating,
+  };
+  const ids = f.genres.map((g) => GENRE_NAME_TO_ID[g.toLowerCase()]).filter(Boolean);
+  if (ids.length) params["with_genres"] = ids.join(",");
+  if (f.country) params["with_origin_country"] = f.country.toUpperCase();
+  if (f.language) params["with_original_language"] = f.language;
+  if (f.maxRuntime) params["with_runtime.lte"] = f.maxRuntime;
+  if (f.hiddenGems) {
+    // Well-reviewed but under-watched: enough votes to be trustworthy,
+    // few enough that mainstream blockbusters drop out.
+    params["vote_count.gte"] = 80;
+    params["vote_count.lte"] = 4000;
+  } else {
+    params["vote_count.gte"] = 25;
+  }
+
+  try {
+    const res = await tmdbFetch<{ results: TMDBMovie[]; total_pages: number }>("/discover/movie", params);
+    const payload = {
+      movies: (res.results ?? []).map(adapt),
+      totalPages: Math.min(res.total_pages ?? 1, 500),
+    };
+    await supabaseAdmin.from("tmdb_cache").upsert({
+      cache_key: key,
+      kind: "recommend",
+      payload: payload as unknown as never,
+      last_fetched: new Date().toISOString(),
+    });
+    return payload;
+  } catch (err) {
+    console.error("[tmdb-cache] recommend failed", err);
+    return stale ?? { movies: [], totalPages: 0 };
   }
 }
