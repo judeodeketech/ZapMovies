@@ -10,6 +10,8 @@ Movie data comes from TMDB and OMDb, covering trailers, cast and crew, ratings, 
 - [Movies](/movies): Browse popular and newly released movies with trailers.
 - [Upcoming](/upcoming): Upcoming movie releases with countdowns to release day.
 - [Top Rated](/top-rated): Highest rated movies of all time with trailers.
+- [New Movies 2026](/new-movies-2026): Full month-by-month 2026 release calendar, filterable by country, genre and rating.
+- [Movie Recommender](/movie-recommender): Filter by genre, year, rating, country, language and runtime to find hidden gem movies.
 - [Blog](/blog): Movie news, reviews, lists and trailer breakdowns.
 - [About](/about): What ZapMovies is and where its data comes from.
 - [Contact](/contact): How to reach the ZapMovies team.

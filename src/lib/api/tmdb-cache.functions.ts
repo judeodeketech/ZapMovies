@@ -345,9 +345,36 @@ export const getCachedPerson = createServerFn({ method: "GET" })
 
 // RELEASE CALENDAR — movies grouped by month for a given year
 export const getReleaseCalendar = createServerFn({ method: "GET" })
-  .inputValidator((d: unknown) => z.object({ year: z.number().int().min(1900).max(2100) }).parse(d))
+  .inputValidator((d: unknown) =>
+    z.object({
+      year: z.number().int().min(1900).max(2100),
+      country: z.string().max(2).optional(),
+    }).parse(d)
+  )
   .handler(async ({ data }): Promise<{ month: number; movies: LiveMovie[] }[]> => {
     const { getCalendarCached } = await import("./tmdb-cache.server");
-    return getCalendarCached(data.year);
+    return getCalendarCached(data.year, data.country || undefined);
   });
+
+// MOVIE RECOMMENDER — filtered discovery incl. a hidden-gems mode
+export const getRecommendations = createServerFn({ method: "GET" })
+  .inputValidator((d: unknown) =>
+    z.object({
+      genres: z.array(z.string().max(40)).max(6).default([]),
+      yearFrom: z.number().int().min(1900).max(2100).default(1990),
+      yearTo: z.number().int().min(1900).max(2100).default(2026),
+      minRating: z.number().min(0).max(10).default(0),
+      country: z.string().max(2).default(""),
+      language: z.string().max(5).default(""),
+      maxRuntime: z.number().int().min(0).max(400).default(0),
+      hiddenGems: z.boolean().default(false),
+      sort: z.string().max(40).default("vote_average.desc"),
+      page: z.number().int().min(1).max(500).default(1),
+    }).parse(d)
+  )
+  .handler(async ({ data }): Promise<{ movies: LiveMovie[]; totalPages: number }> => {
+    const { getRecommendationsCached } = await import("./tmdb-cache.server");
+    return getRecommendationsCached(data);
+  });
+
 

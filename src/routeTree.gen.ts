@@ -18,6 +18,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReleasesDotxmlRouteImport } from './routes/releases[.]xml'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as NewMovies2026RouteImport } from './routes/new-movies-2026'
+import { Route as MovieRecommenderRouteImport } from './routes/movie-recommender'
 import { Route as DmcaRouteImport } from './routes/dmca'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -89,6 +90,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const NewMovies2026Route = NewMovies2026RouteImport.update({
   id: '/new-movies-2026',
   path: '/new-movies-2026',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MovieRecommenderRoute = MovieRecommenderRouteImport.update({
+  id: '/movie-recommender',
+  path: '/movie-recommender',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DmcaRoute = DmcaRouteImport.update({
@@ -237,6 +243,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/dmca': typeof DmcaRoute
+  '/movie-recommender': typeof MovieRecommenderRoute
   '/new-movies-2026': typeof NewMovies2026Route
   '/privacy': typeof PrivacyRoute
   '/releases.xml': typeof ReleasesDotxmlRoute
@@ -274,6 +281,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/dmca': typeof DmcaRoute
+  '/movie-recommender': typeof MovieRecommenderRoute
   '/new-movies-2026': typeof NewMovies2026Route
   '/privacy': typeof PrivacyRoute
   '/releases.xml': typeof ReleasesDotxmlRoute
@@ -312,6 +320,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/dmca': typeof DmcaRoute
+  '/movie-recommender': typeof MovieRecommenderRoute
   '/new-movies-2026': typeof NewMovies2026Route
   '/privacy': typeof PrivacyRoute
   '/releases.xml': typeof ReleasesDotxmlRoute
@@ -351,6 +360,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/dmca'
+    | '/movie-recommender'
     | '/new-movies-2026'
     | '/privacy'
     | '/releases.xml'
@@ -388,6 +398,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/dmca'
+    | '/movie-recommender'
     | '/new-movies-2026'
     | '/privacy'
     | '/releases.xml'
@@ -425,6 +436,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/dmca'
+    | '/movie-recommender'
     | '/new-movies-2026'
     | '/privacy'
     | '/releases.xml'
@@ -464,6 +476,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   DmcaRoute: typeof DmcaRoute
+  MovieRecommenderRoute: typeof MovieRecommenderRoute
   NewMovies2026Route: typeof NewMovies2026Route
   PrivacyRoute: typeof PrivacyRoute
   ReleasesDotxmlRoute: typeof ReleasesDotxmlRoute
@@ -549,6 +562,13 @@ declare module '@tanstack/react-router' {
       path: '/new-movies-2026'
       fullPath: '/new-movies-2026'
       preLoaderRoute: typeof NewMovies2026RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/movie-recommender': {
+      id: '/movie-recommender'
+      path: '/movie-recommender'
+      fullPath: '/movie-recommender'
+      preLoaderRoute: typeof MovieRecommenderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dmca': {
@@ -791,6 +811,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   DmcaRoute: DmcaRoute,
+  MovieRecommenderRoute: MovieRecommenderRoute,
   NewMovies2026Route: NewMovies2026Route,
   PrivacyRoute: PrivacyRoute,
   ReleasesDotxmlRoute: ReleasesDotxmlRoute,

@@ -47,6 +47,7 @@ export function Header() {
     { to: "/movies", label: "Movies" },
     { to: "/upcoming", label: "Upcoming" },
     { to: "/new-movies-2026", label: "2026 Calendar" },
+    { to: "/movie-recommender", label: "Recommender" },
     { to: "/top-rated", label: "Top Rated" },
     { to: "/blog", label: "Blog" },
     { to: "/about", label: "About" },

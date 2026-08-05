@@ -3,7 +3,13 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Suspense, useMemo, useState } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { LiveMovieCard } from "@/components/LiveMovieCard";
-import { releaseCalendarQuery, movieSlug, type LiveMovie } from "@/lib/api/movies-api";
+import {
+  releaseCalendarQuery,
+  movieSlug,
+  COUNTRIES,
+  countryName,
+  type LiveMovie,
+} from "@/lib/api/movies-api";
 
 const YEAR = 2026;
 const SITE = "https://zapmovies.lovable.app";
@@ -89,10 +95,14 @@ function NewMovies2026Page() {
 
 type MonthBlock = { month: number; movies: LiveMovie[] };
 
+const PER_MONTH_PREVIEW = 18;
+
 function Calendar() {
-  const { data } = useSuspenseQuery(releaseCalendarQuery(YEAR));
+  const [country, setCountry] = useState("");
+  const { data } = useSuspenseQuery(releaseCalendarQuery(YEAR, country));
   const months: MonthBlock[] = Array.isArray(data) ? data : [];
 
+  const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [month, setMonth] = useState<number | "all">("all");
   const [genre, setGenre] = useState("all");
   const [minRating, setMinRating] = useState(0);
@@ -137,6 +147,23 @@ function Calendar() {
       <CalendarSchema months={filtered} />
 
       <section aria-label="Filter releases" className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+          Country
+          <select
+            className={selectClass}
+            value={country}
+            onChange={(e) => {
+              setCountry(e.target.value);
+              setExpanded({});
+            }}
+          >
+            <option value="">All countries</option>
+            {COUNTRIES.map((c) => (
+              <option key={c.code} value={c.code}>{c.name}</option>
+            ))}
+          </select>
+        </label>
+
         <label className="flex flex-col gap-1 text-xs text-muted-foreground">
           Month
           <select
@@ -210,18 +237,37 @@ function Calendar() {
         <p className="text-muted-foreground">No {YEAR} releases match these filters.</p>
       )}
 
-      {filtered.map((m) => (
-        <section key={m.month} id={`${MONTHS[m.month - 1]?.toLowerCase()}-${YEAR}`} className="scroll-mt-24">
-          <h2 className="text-2xl md:text-3xl font-bold mb-4">
-            {MONTHS[m.month - 1]} {YEAR} Movie Releases
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {m.movies.map((movie) => (
-              <LiveMovieCard key={movie.id} movie={movie} />
-            ))}
-          </div>
-        </section>
-      ))}
+      {filtered.map((m) => {
+        const open = expanded[m.month] ?? false;
+        const shown = open ? m.movies : m.movies.slice(0, PER_MONTH_PREVIEW);
+        return (
+          <section key={m.month} id={`${MONTHS[m.month - 1]?.toLowerCase()}-${YEAR}`} className="scroll-mt-24">
+            <h2 className="text-2xl md:text-3xl font-bold mb-1">
+              {MONTHS[m.month - 1]} {YEAR} Movie Releases
+              {country ? ` in ${countryName(country)}` : ""}
+            </h2>
+            <p className="text-sm text-muted-foreground mb-4">
+              {m.movies.length} release{m.movies.length === 1 ? "" : "s"}
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+              {shown.map((movie) => (
+                <LiveMovieCard key={movie.id} movie={movie} />
+              ))}
+            </div>
+            {m.movies.length > PER_MONTH_PREVIEW && (
+              <button
+                type="button"
+                onClick={() => setExpanded((prev) => ({ ...prev, [m.month]: !open }))}
+                className="mt-4 rounded-full border border-border px-4 py-2 text-sm font-medium transition-colors hover:border-primary hover:text-primary"
+              >
+                {open
+                  ? "Show less"
+                  : `View all ${m.movies.length} ${MONTHS[m.month - 1]} releases`}
+              </button>
+            )}
+          </section>
+        );
+      })}
 
       <p className="text-sm text-muted-foreground">
         Looking further ahead? Browse{" "}
@@ -231,6 +277,10 @@ function Calendar() {
         or the{" "}
         <Link to="/top-rated" className="text-primary hover:underline">
           top rated movies
+        </Link>
+        . Not sure what to watch? Try the{" "}
+        <Link to="/movie-recommender" className="text-primary hover:underline">
+          movie recommender
         </Link>
         .
       </p>
