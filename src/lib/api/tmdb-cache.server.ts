@@ -151,8 +151,12 @@ export function adapt(m: TMDBMovie): LiveMovie {
     releaseDate: m.release_date,
     overview: m.overview,
     genres: (m.genre_ids ?? []).map((id) => GENRE_ID_TO_NAME[id]).filter(Boolean),
+    countries: Array.isArray(m.origin_country) ? m.origin_country : [],
+    language: m.original_language ?? "",
+    votes: m.vote_count ?? 0,
   };
 }
+
 
 export async function tmdbFetch<T>(path: string, params: Record<string, string | number> = {}): Promise<T> {
   const url = new URL(`${TMDB}${path}`);
