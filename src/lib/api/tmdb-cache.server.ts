@@ -477,7 +477,7 @@ export async function getRecommendationsCached(
   f: RecommendFilters,
 ): Promise<{ movies: LiveMovie[]; totalPages: number }> {
   const key = [
-    "rec:v1",
+    "rec:v2",
     f.genres.join("+") || "any",
     `${f.yearFrom}-${f.yearTo}`,
     f.minRating,
@@ -513,6 +513,10 @@ export async function getRecommendationsCached(
   if (f.country) params["with_origin_country"] = f.country.toUpperCase();
   if (f.language) params["with_original_language"] = f.language;
   if (f.maxRuntime) params["with_runtime.lte"] = f.maxRuntime;
+  // Concert films and docs dominate high-rating/low-vote queries; exclude them
+  // unless the user explicitly asks for those genres.
+  const excluded = [99, 10402].filter((id) => !ids.includes(id));
+  if (excluded.length) params["without_genres"] = excluded.join(",");
   if (f.hiddenGems) {
     // Well-reviewed but under-watched: enough votes to be trustworthy,
     // few enough that mainstream blockbusters drop out.
