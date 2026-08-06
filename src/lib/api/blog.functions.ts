@@ -429,16 +429,68 @@ export const deleteTag = createServerFn({ method: "POST" })
 // Analytics
 export const getBlogAnalytics = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d: unknown) =>
+    z.object({
+      range: z.enum(["now", "24h", "7d", "30d", "90d", "365d", "all"]).default("all"),
+    }).parse(d ?? {})
+  )
+  .handler(async ({ data, context }) => {
     await assertBlogAdmin(context);
+
+    const windows: Record<string, number | null> = {
+      now: 30 * 60 * 1000,
+      "24h": 24 * 60 * 60 * 1000,
+      "7d": 7 * 24 * 60 * 60 * 1000,
+      "30d": 30 * 24 * 60 * 60 * 1000,
+      "90d": 90 * 24 * 60 * 60 * 1000,
+      "365d": 365 * 24 * 60 * 60 * 1000,
+      all: null,
+    };
+    const ms = windows[data.range] ?? null;
+    const since = ms ? new Date(Date.now() - ms).toISOString() : null;
+
+    const viewsQuery = context.supabase
+      .from("blog_post_views")
+      .select("post_id, viewed_at")
+      .order("viewed_at", { ascending: false })
+      .limit(20000);
+    if (since) viewsQuery.gte("viewed_at", since);
+
     const [postsRes, viewsRes] = await Promise.all([
-      context.supabase.from("blog_posts")
-        .select("id, title, slug, views_count, published_at, status")
-        .order("views_count", { ascending: false }).limit(10),
-      context.supabase.from("blog_post_views").select("id", { count: "exact", head: true }),
+      context.supabase.from("blog_posts").select("id, title, slug, views_count, published_at, status"),
+      viewsQuery,
     ]);
+
+    const posts = postsRes.data ?? [];
+    const views = (viewsRes.data ?? []) as { post_id: string; viewed_at: string }[];
+
+    const counts = new Map<string, number>();
+    for (const v of views) counts.set(v.post_id, (counts.get(v.post_id) ?? 0) + 1);
+
+    const topPosts = posts
+      .map((p) => ({
+        ...p,
+        rangeViews: since ? (counts.get(p.id) ?? 0) : (counts.get(p.id) ?? p.views_count ?? 0),
+      }))
+      .sort((a, b) => b.rangeViews - a.rangeViews)
+      .slice(0, 10);
+
+    // Bucketed series for the chart: hourly for short ranges, daily otherwise.
+    const hourly = data.range === "now" || data.range === "24h";
+    const series = new Map<string, number>();
+    for (const v of views) {
+      const key = hourly ? v.viewed_at.slice(0, 13) + ":00" : v.viewed_at.slice(0, 10);
+      series.set(key, (series.get(key) ?? 0) + 1);
+    }
+
     return {
-      topPosts: postsRes.data ?? [],
-      totalViews: viewsRes.count ?? 0,
+      range: data.range,
+      totalViews: since ? views.length : (viewsRes.data?.length ?? 0),
+      allTimeViews: posts.reduce((n, p) => n + (p.views_count ?? 0), 0),
+      publishedCount: posts.filter((p) => p.status === "published").length,
+      draftCount: posts.filter((p) => p.status !== "published").length,
+      topPosts,
+      series: Array.from(series.entries()).sort((a, b) => a[0].localeCompare(b[0])).map(([bucket, count]) => ({ bucket, count })),
+      generatedAt: new Date().toISOString(),
     };
   });
