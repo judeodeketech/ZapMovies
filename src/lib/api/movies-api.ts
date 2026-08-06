@@ -94,6 +94,11 @@ import {
   getRecommendations,
 } from "./tmdb-cache.functions";
 
+/** Active content language (TMDB code). Set by the language switcher. */
+let _contentLanguage = "en-US";
+export function setContentLanguage(code: string) { _contentLanguage = code; }
+export function contentLanguage() { return _contentLanguage; }
+
 /** Countries with meaningful theatrical output — used by calendar + recommender filters. */
 export const COUNTRIES: { code: string; name: string }[] = [
   { code: "US", name: "United States" },
@@ -180,51 +185,51 @@ export const trendingQuery = () =>
 // Trending This Week — refreshed weekly
 export const trendingWeekQuery = () =>
   queryOptions({
-    queryKey: ["tmdb", "trending", "week"],
-    queryFn: () => getCachedList({ data: { kind: "trending" } }) as Promise<LiveMovie[]>,
+    queryKey: ["tmdb", "trending", "week", contentLanguage()],
+    queryFn: () => getCachedList({ data: { kind: "trending", lang: contentLanguage() } }) as Promise<LiveMovie[]>,
     staleTime: 12 * 60 * 60 * 1000,
   });
 
 // This week's calendar-week releases
 export const thisWeekQuery = () =>
   queryOptions({
-    queryKey: ["tmdb", "this_week"],
-    queryFn: () => getCachedList({ data: { kind: "this_week" } }) as Promise<LiveMovie[]>,
+    queryKey: ["tmdb", "this_week", contentLanguage()],
+    queryFn: () => getCachedList({ data: { kind: "this_week", lang: contentLanguage() } }) as Promise<LiveMovie[]>,
     staleTime: 6 * 60 * 60 * 1000,
   });
 
 export const popularQuery = () =>
   queryOptions({
-    queryKey: ["tmdb", "popular"],
-    queryFn: () => getCachedList({ data: { kind: "popular" } }) as Promise<LiveMovie[]>,
+    queryKey: ["tmdb", "popular", contentLanguage()],
+    queryFn: () => getCachedList({ data: { kind: "popular", lang: contentLanguage() } }) as Promise<LiveMovie[]>,
     staleTime: 60 * 60 * 1000,
   });
 
 export const upcomingQuery = () =>
   queryOptions({
-    queryKey: ["tmdb", "upcoming"],
-    queryFn: () => getCachedList({ data: { kind: "upcoming" } }) as Promise<LiveMovie[]>,
+    queryKey: ["tmdb", "upcoming", contentLanguage()],
+    queryFn: () => getCachedList({ data: { kind: "upcoming", lang: contentLanguage() } }) as Promise<LiveMovie[]>,
     staleTime: 60 * 60 * 1000,
   });
 
 export const nowPlayingQuery = () =>
   queryOptions({
-    queryKey: ["tmdb", "now_playing"],
-    queryFn: () => getCachedList({ data: { kind: "now_playing" } }) as Promise<LiveMovie[]>,
+    queryKey: ["tmdb", "now_playing", contentLanguage()],
+    queryFn: () => getCachedList({ data: { kind: "now_playing", lang: contentLanguage() } }) as Promise<LiveMovie[]>,
     staleTime: 60 * 60 * 1000,
   });
 
 export const topRatedQuery = () =>
   queryOptions({
-    queryKey: ["tmdb", "top_rated"],
-    queryFn: () => getCachedList({ data: { kind: "top_rated" } }) as Promise<LiveMovie[]>,
+    queryKey: ["tmdb", "top_rated", contentLanguage()],
+    queryFn: () => getCachedList({ data: { kind: "top_rated", lang: contentLanguage() } }) as Promise<LiveMovie[]>,
     staleTime: 60 * 60 * 1000,
   });
 
 export const byGenreQuery = (genreSlug: string) =>
   queryOptions({
-    queryKey: ["tmdb", "genre", genreSlug],
-    queryFn: () => getCachedList({ data: { kind: "genre", genre: genreSlug } }) as Promise<LiveMovie[]>,
+    queryKey: ["tmdb", "genre", genreSlug, contentLanguage()],
+    queryFn: () => getCachedList({ data: { kind: "genre", genre: genreSlug, lang: contentLanguage() } }) as Promise<LiveMovie[]>,
     staleTime: 60 * 60 * 1000,
   });
 
@@ -288,10 +293,10 @@ export const WATCH_ONLINE_URL = "https://avouchlawsrethink.com/eqswqe6k?key=af21
 
 export const searchMoviesQuery = (query: string) =>
   queryOptions({
-    queryKey: ["tmdb", "search", query],
+    queryKey: ["tmdb", "search", query, contentLanguage()],
     queryFn: async () => {
       if (!query || query.trim().length < 2) return [] as LiveMovie[];
-      return (await getCachedSearch({ data: { query: query.trim() } })) as LiveMovie[];
+      return (await getCachedSearch({ data: { query: query.trim(), lang: contentLanguage() } })) as LiveMovie[];
     },
     staleTime: 5 * 60 * 1000,
   });
