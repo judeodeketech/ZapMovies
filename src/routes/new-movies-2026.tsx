@@ -8,6 +8,7 @@ import {
   movieSlug,
   COUNTRIES,
   countryName,
+  ORIGINAL_LANGUAGES,
   type LiveMovie,
 } from "@/lib/api/movies-api";
 
@@ -105,6 +106,7 @@ function Calendar() {
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [month, setMonth] = useState<number | "all">("all");
   const [genre, setGenre] = useState("all");
+  const [lang, setLang] = useState("all");
   const [minRating, setMinRating] = useState(0);
   const [sort, setSort] = useState<"date" | "rating" | "title">("date");
 
@@ -114,6 +116,16 @@ function Calendar() {
     return Array.from(set).sort();
   }, [months]);
 
+  const availableLanguages = useMemo(() => {
+    const set = new Set<string>();
+    for (const m of months) for (const mv of m.movies) if (mv.language) set.add(mv.language);
+    const known = ORIGINAL_LANGUAGES.filter((l) => set.has(l.code));
+    const extra = Array.from(set)
+      .filter((c) => !ORIGINAL_LANGUAGES.some((l) => l.code === c))
+      .map((c) => ({ code: c, name: c.toUpperCase() }));
+    return [...known, ...extra].sort((a, b) => a.name.localeCompare(b.name));
+  }, [months]);
+
   const filtered = useMemo(() => {
     return months
       .filter((m) => month === "all" || m.month === month)
@@ -121,6 +133,7 @@ function Calendar() {
         month: m.month,
         movies: m.movies
           .filter((mv) => genre === "all" || (mv.genres ?? []).includes(genre))
+          .filter((mv) => lang === "all" || mv.language === lang)
           .filter((mv) => (mv.rating ?? 0) >= minRating)
           .sort((a, b) =>
             sort === "rating"
@@ -131,7 +144,7 @@ function Calendar() {
           ),
       }))
       .filter((m) => m.movies.length > 0);
-  }, [months, month, genre, minRating, sort]);
+  }, [months, month, genre, lang, minRating, sort]);
 
   const total = filtered.reduce((n, m) => n + m.movies.length, 0);
 
@@ -160,6 +173,16 @@ function Calendar() {
             <option value="">All countries</option>
             {COUNTRIES.map((c) => (
               <option key={c.code} value={c.code}>{c.name}</option>
+            ))}
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+          Language
+          <select className={selectClass} value={lang} onChange={(e) => setLang(e.target.value)}>
+            <option value="all">All languages</option>
+            {availableLanguages.map((l) => (
+              <option key={l.code} value={l.code}>{l.name}</option>
             ))}
           </select>
         </label>
