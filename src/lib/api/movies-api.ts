@@ -131,7 +131,65 @@ export const COUNTRIES: { code: string; name: string }[] = [
   { code: "RU", name: "Russia" },
   { code: "IE", name: "Ireland" },
   { code: "NZ", name: "New Zealand" },
-];
+  // Asia-Pacific coverage for the release calendar
+  { code: "TW", name: "Taiwan" },
+  { code: "SG", name: "Singapore" },
+  { code: "MY", name: "Malaysia" },
+  { code: "VN", name: "Vietnam" },
+  { code: "PK", name: "Pakistan" },
+  { code: "BD", name: "Bangladesh" },
+  { code: "LK", name: "Sri Lanka" },
+  { code: "NP", name: "Nepal" },
+  { code: "MM", name: "Myanmar" },
+  { code: "KH", name: "Cambodia" },
+  { code: "LA", name: "Laos" },
+  { code: "MN", name: "Mongolia" },
+  { code: "KZ", name: "Kazakhstan" },
+  { code: "UZ", name: "Uzbekistan" },
+  { code: "IR", name: "Iran" },
+  { code: "IQ", name: "Iraq" },
+  { code: "IL", name: "Israel" },
+  { code: "SA", name: "Saudi Arabia" },
+  { code: "AE", name: "United Arab Emirates" },
+  { code: "QA", name: "Qatar" },
+  { code: "JO", name: "Jordan" },
+  { code: "LB", name: "Lebanon" },
+  { code: "GE", name: "Georgia" },
+  { code: "AM", name: "Armenia" },
+  { code: "AZ", name: "Azerbaijan" },
+  { code: "BT", name: "Bhutan" },
+  { code: "MV", name: "Maldives" },
+  { code: "BN", name: "Brunei" },
+  { code: "AF", name: "Afghanistan" },
+].sort((a, b) => a.name.localeCompare(b.name));
+
+/** Original-language options (ISO 639-1) for calendar + recommender filters. */
+export const ORIGINAL_LANGUAGES: { code: string; name: string }[] = [
+  { code: "en", name: "English" }, { code: "ko", name: "Korean" }, { code: "ja", name: "Japanese" },
+  { code: "zh", name: "Chinese" }, { code: "cn", name: "Cantonese" }, { code: "hi", name: "Hindi" },
+  { code: "ta", name: "Tamil" }, { code: "te", name: "Telugu" }, { code: "ml", name: "Malayalam" },
+  { code: "kn", name: "Kannada" }, { code: "bn", name: "Bengali" }, { code: "mr", name: "Marathi" },
+  { code: "pa", name: "Punjabi" }, { code: "ur", name: "Urdu" }, { code: "th", name: "Thai" },
+  { code: "vi", name: "Vietnamese" }, { code: "id", name: "Indonesian" }, { code: "ms", name: "Malay" },
+  { code: "tl", name: "Filipino" }, { code: "my", name: "Burmese" }, { code: "km", name: "Khmer" },
+  { code: "lo", name: "Lao" }, { code: "ne", name: "Nepali" }, { code: "si", name: "Sinhala" },
+  { code: "mn", name: "Mongolian" }, { code: "kk", name: "Kazakh" }, { code: "uz", name: "Uzbek" },
+  { code: "fa", name: "Persian" }, { code: "ar", name: "Arabic" }, { code: "he", name: "Hebrew" },
+  { code: "tr", name: "Turkish" }, { code: "ka", name: "Georgian" }, { code: "hy", name: "Armenian" },
+  { code: "az", name: "Azerbaijani" }, { code: "es", name: "Spanish" }, { code: "fr", name: "French" },
+  { code: "de", name: "German" }, { code: "it", name: "Italian" }, { code: "pt", name: "Portuguese" },
+  { code: "ru", name: "Russian" }, { code: "uk", name: "Ukrainian" }, { code: "pl", name: "Polish" },
+  { code: "nl", name: "Dutch" }, { code: "sv", name: "Swedish" }, { code: "da", name: "Danish" },
+  { code: "no", name: "Norwegian" }, { code: "fi", name: "Finnish" }, { code: "is", name: "Icelandic" },
+  { code: "cs", name: "Czech" }, { code: "sk", name: "Slovak" }, { code: "hu", name: "Hungarian" },
+  { code: "ro", name: "Romanian" }, { code: "bg", name: "Bulgarian" }, { code: "el", name: "Greek" },
+  { code: "sr", name: "Serbian" }, { code: "hr", name: "Croatian" }, { code: "sw", name: "Swahili" },
+  { code: "am", name: "Amharic" }, { code: "yo", name: "Yoruba" }, { code: "zu", name: "Zulu" },
+  { code: "af", name: "Afrikaans" }, { code: "ca", name: "Catalan" }, { code: "eu", name: "Basque" },
+].sort((a, b) => a.name.localeCompare(b.name));
+
+export const languageName = (code: string) =>
+  ORIGINAL_LANGUAGES.find((l) => l.code === code)?.name ?? code.toUpperCase();
 
 export const countryName = (code: string) =>
   COUNTRIES.find((c) => c.code === code)?.name ?? code;
