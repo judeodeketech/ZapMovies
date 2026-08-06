@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect } from "react";
 import { ChevronRight, Twitter, Facebook, Link as LinkIcon } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
+import { ArticleBody } from "@/components/blog/ArticleBody";
 import { Button } from "@/components/ui/button";
 import { getPublishedPostBySlug, getRelatedPosts, trackPostView } from "@/lib/api/blog.functions";
 import { toast } from "sonner";
@@ -154,10 +155,7 @@ function Post() {
         )}
 
         {p.excerpt && <p className="mt-8 text-xl leading-relaxed text-foreground">{p.excerpt}</p>}
-        <div
-          className="mt-8 space-y-5 text-base md:text-lg leading-relaxed text-foreground/85 prose prose-invert max-w-none prose-headings:font-black prose-a:text-primary prose-img:rounded-xl"
-          dangerouslySetInnerHTML={{ __html: p.content_html }}
-        />
+        <ArticleBody html={p.content_html} />
 
         <div className="mt-10 flex items-center gap-3">
           <span className="text-sm font-semibold">Share:</span>

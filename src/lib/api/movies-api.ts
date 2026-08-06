@@ -94,6 +94,11 @@ import {
   getRecommendations,
 } from "./tmdb-cache.functions";
 
+/** Active content language (TMDB code). Set by the language switcher. */
+let _contentLanguage = "en-US";
+export function setContentLanguage(code: string) { _contentLanguage = code; }
+export function contentLanguage() { return _contentLanguage; }
+
 /** Countries with meaningful theatrical output — used by calendar + recommender filters. */
 export const COUNTRIES: { code: string; name: string }[] = [
   { code: "US", name: "United States" },
@@ -126,7 +131,65 @@ export const COUNTRIES: { code: string; name: string }[] = [
   { code: "RU", name: "Russia" },
   { code: "IE", name: "Ireland" },
   { code: "NZ", name: "New Zealand" },
-];
+  // Asia-Pacific coverage for the release calendar
+  { code: "TW", name: "Taiwan" },
+  { code: "SG", name: "Singapore" },
+  { code: "MY", name: "Malaysia" },
+  { code: "VN", name: "Vietnam" },
+  { code: "PK", name: "Pakistan" },
+  { code: "BD", name: "Bangladesh" },
+  { code: "LK", name: "Sri Lanka" },
+  { code: "NP", name: "Nepal" },
+  { code: "MM", name: "Myanmar" },
+  { code: "KH", name: "Cambodia" },
+  { code: "LA", name: "Laos" },
+  { code: "MN", name: "Mongolia" },
+  { code: "KZ", name: "Kazakhstan" },
+  { code: "UZ", name: "Uzbekistan" },
+  { code: "IR", name: "Iran" },
+  { code: "IQ", name: "Iraq" },
+  { code: "IL", name: "Israel" },
+  { code: "SA", name: "Saudi Arabia" },
+  { code: "AE", name: "United Arab Emirates" },
+  { code: "QA", name: "Qatar" },
+  { code: "JO", name: "Jordan" },
+  { code: "LB", name: "Lebanon" },
+  { code: "GE", name: "Georgia" },
+  { code: "AM", name: "Armenia" },
+  { code: "AZ", name: "Azerbaijan" },
+  { code: "BT", name: "Bhutan" },
+  { code: "MV", name: "Maldives" },
+  { code: "BN", name: "Brunei" },
+  { code: "AF", name: "Afghanistan" },
+].sort((a, b) => a.name.localeCompare(b.name));
+
+/** Original-language options (ISO 639-1) for calendar + recommender filters. */
+export const ORIGINAL_LANGUAGES: { code: string; name: string }[] = [
+  { code: "en", name: "English" }, { code: "ko", name: "Korean" }, { code: "ja", name: "Japanese" },
+  { code: "zh", name: "Chinese" }, { code: "cn", name: "Cantonese" }, { code: "hi", name: "Hindi" },
+  { code: "ta", name: "Tamil" }, { code: "te", name: "Telugu" }, { code: "ml", name: "Malayalam" },
+  { code: "kn", name: "Kannada" }, { code: "bn", name: "Bengali" }, { code: "mr", name: "Marathi" },
+  { code: "pa", name: "Punjabi" }, { code: "ur", name: "Urdu" }, { code: "th", name: "Thai" },
+  { code: "vi", name: "Vietnamese" }, { code: "id", name: "Indonesian" }, { code: "ms", name: "Malay" },
+  { code: "tl", name: "Filipino" }, { code: "my", name: "Burmese" }, { code: "km", name: "Khmer" },
+  { code: "lo", name: "Lao" }, { code: "ne", name: "Nepali" }, { code: "si", name: "Sinhala" },
+  { code: "mn", name: "Mongolian" }, { code: "kk", name: "Kazakh" }, { code: "uz", name: "Uzbek" },
+  { code: "fa", name: "Persian" }, { code: "ar", name: "Arabic" }, { code: "he", name: "Hebrew" },
+  { code: "tr", name: "Turkish" }, { code: "ka", name: "Georgian" }, { code: "hy", name: "Armenian" },
+  { code: "az", name: "Azerbaijani" }, { code: "es", name: "Spanish" }, { code: "fr", name: "French" },
+  { code: "de", name: "German" }, { code: "it", name: "Italian" }, { code: "pt", name: "Portuguese" },
+  { code: "ru", name: "Russian" }, { code: "uk", name: "Ukrainian" }, { code: "pl", name: "Polish" },
+  { code: "nl", name: "Dutch" }, { code: "sv", name: "Swedish" }, { code: "da", name: "Danish" },
+  { code: "no", name: "Norwegian" }, { code: "fi", name: "Finnish" }, { code: "is", name: "Icelandic" },
+  { code: "cs", name: "Czech" }, { code: "sk", name: "Slovak" }, { code: "hu", name: "Hungarian" },
+  { code: "ro", name: "Romanian" }, { code: "bg", name: "Bulgarian" }, { code: "el", name: "Greek" },
+  { code: "sr", name: "Serbian" }, { code: "hr", name: "Croatian" }, { code: "sw", name: "Swahili" },
+  { code: "am", name: "Amharic" }, { code: "yo", name: "Yoruba" }, { code: "zu", name: "Zulu" },
+  { code: "af", name: "Afrikaans" }, { code: "ca", name: "Catalan" }, { code: "eu", name: "Basque" },
+].sort((a, b) => a.name.localeCompare(b.name));
+
+export const languageName = (code: string) =>
+  ORIGINAL_LANGUAGES.find((l) => l.code === code)?.name ?? code.toUpperCase();
 
 export const countryName = (code: string) =>
   COUNTRIES.find((c) => c.code === code)?.name ?? code;
@@ -180,51 +243,51 @@ export const trendingQuery = () =>
 // Trending This Week — refreshed weekly
 export const trendingWeekQuery = () =>
   queryOptions({
-    queryKey: ["tmdb", "trending", "week"],
-    queryFn: () => getCachedList({ data: { kind: "trending" } }) as Promise<LiveMovie[]>,
+    queryKey: ["tmdb", "trending", "week", contentLanguage()],
+    queryFn: () => getCachedList({ data: { kind: "trending", lang: contentLanguage() } }) as Promise<LiveMovie[]>,
     staleTime: 12 * 60 * 60 * 1000,
   });
 
 // This week's calendar-week releases
 export const thisWeekQuery = () =>
   queryOptions({
-    queryKey: ["tmdb", "this_week"],
-    queryFn: () => getCachedList({ data: { kind: "this_week" } }) as Promise<LiveMovie[]>,
+    queryKey: ["tmdb", "this_week", contentLanguage()],
+    queryFn: () => getCachedList({ data: { kind: "this_week", lang: contentLanguage() } }) as Promise<LiveMovie[]>,
     staleTime: 6 * 60 * 60 * 1000,
   });
 
 export const popularQuery = () =>
   queryOptions({
-    queryKey: ["tmdb", "popular"],
-    queryFn: () => getCachedList({ data: { kind: "popular" } }) as Promise<LiveMovie[]>,
+    queryKey: ["tmdb", "popular", contentLanguage()],
+    queryFn: () => getCachedList({ data: { kind: "popular", lang: contentLanguage() } }) as Promise<LiveMovie[]>,
     staleTime: 60 * 60 * 1000,
   });
 
 export const upcomingQuery = () =>
   queryOptions({
-    queryKey: ["tmdb", "upcoming"],
-    queryFn: () => getCachedList({ data: { kind: "upcoming" } }) as Promise<LiveMovie[]>,
+    queryKey: ["tmdb", "upcoming", contentLanguage()],
+    queryFn: () => getCachedList({ data: { kind: "upcoming", lang: contentLanguage() } }) as Promise<LiveMovie[]>,
     staleTime: 60 * 60 * 1000,
   });
 
 export const nowPlayingQuery = () =>
   queryOptions({
-    queryKey: ["tmdb", "now_playing"],
-    queryFn: () => getCachedList({ data: { kind: "now_playing" } }) as Promise<LiveMovie[]>,
+    queryKey: ["tmdb", "now_playing", contentLanguage()],
+    queryFn: () => getCachedList({ data: { kind: "now_playing", lang: contentLanguage() } }) as Promise<LiveMovie[]>,
     staleTime: 60 * 60 * 1000,
   });
 
 export const topRatedQuery = () =>
   queryOptions({
-    queryKey: ["tmdb", "top_rated"],
-    queryFn: () => getCachedList({ data: { kind: "top_rated" } }) as Promise<LiveMovie[]>,
+    queryKey: ["tmdb", "top_rated", contentLanguage()],
+    queryFn: () => getCachedList({ data: { kind: "top_rated", lang: contentLanguage() } }) as Promise<LiveMovie[]>,
     staleTime: 60 * 60 * 1000,
   });
 
 export const byGenreQuery = (genreSlug: string) =>
   queryOptions({
-    queryKey: ["tmdb", "genre", genreSlug],
-    queryFn: () => getCachedList({ data: { kind: "genre", genre: genreSlug } }) as Promise<LiveMovie[]>,
+    queryKey: ["tmdb", "genre", genreSlug, contentLanguage()],
+    queryFn: () => getCachedList({ data: { kind: "genre", genre: genreSlug, lang: contentLanguage() } }) as Promise<LiveMovie[]>,
     staleTime: 60 * 60 * 1000,
   });
 
@@ -288,10 +351,10 @@ export const WATCH_ONLINE_URL = "https://avouchlawsrethink.com/eqswqe6k?key=af21
 
 export const searchMoviesQuery = (query: string) =>
   queryOptions({
-    queryKey: ["tmdb", "search", query],
+    queryKey: ["tmdb", "search", query, contentLanguage()],
     queryFn: async () => {
       if (!query || query.trim().length < 2) return [] as LiveMovie[];
-      return (await getCachedSearch({ data: { query: query.trim() } })) as LiveMovie[];
+      return (await getCachedSearch({ data: { query: query.trim(), lang: contentLanguage() } })) as LiveMovie[];
     },
     staleTime: 5 * 60 * 1000,
   });

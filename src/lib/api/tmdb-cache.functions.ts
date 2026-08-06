@@ -26,6 +26,7 @@ export const getCachedList = createServerFn({ method: "GET" })
     z.object({
       kind: z.enum(["trending", "trending_day", "popular", "upcoming", "now_playing", "top_rated", "this_week", "genre"]),
       genre: z.string().optional(),
+      lang: z.string().max(10).optional(),
     }).parse(d)
   )
   .handler(async ({ data }): Promise<LiveMovie[]> => {
@@ -43,6 +44,9 @@ export const getCachedList = createServerFn({ method: "GET" })
     else if (data.kind === "now_playing") cacheKey = `list:now_playing:${dayKey}`;
     else if (data.kind === "upcoming") cacheKey = `list:upcoming:${dayKey}`;
     else cacheKey = `list:${data.kind}`;
+    const lang = data.lang && data.lang !== "en-US" ? data.lang : null;
+    if (lang) cacheKey = `${cacheKey}:${lang}`;
+    const langParam: Record<string, string> = lang ? { language: lang } : {};
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -60,7 +64,7 @@ export const getCachedList = createServerFn({ method: "GET" })
         const id = GENRE_NAME_TO_ID[(data.genre ?? "").toLowerCase()];
         if (id) {
           const r = await tmdbFetch<{ results: TMDBMovie[] }>("/discover/movie", {
-            with_genres: id, sort_by: "popularity.desc",
+            with_genres: id, sort_by: "popularity.desc", ...langParam,
           });
           items = r.results.map(adapt);
         }
@@ -77,21 +81,52 @@ export const getCachedList = createServerFn({ method: "GET" })
           sort_by: "popularity.desc",
           include_adult: "false",
           with_release_type: "2|3",
+          ...langParam,
         });
         items = r.results.filter((m) => m.release_date >= gte && m.release_date <= lte).map(adapt);
       } else if (data.kind === "upcoming") {
-        const r = await tmdbFetch<{ results: TMDBMovie[] }>(`/movie/upcoming`);
-        // Strictly filter: release date must be in the future, sort nearest first
-        items = r.results
-          .filter((m) => m.release_date && m.release_date > dayKey)
+        // Pull several pages so "Coming Soon" is a deep, indexable list rather
+        // than the ~20 rows a single TMDB page returns.
+        const pages = [1, 2, 3, 4, 5];
+        const results = await Promise.all(
+          pages.map((page) =>
+            tmdbFetch<{ results: TMDBMovie[] }>(`/movie/upcoming`, { page, ...langParam })
+              .catch(() => ({ results: [] as TMDBMovie[] })),
+          ),
+        );
+        // Discover fills in wide-release titles TMDB's /upcoming endpoint misses.
+        const horizon = new Date();
+        horizon.setUTCMonth(horizon.getUTCMonth() + 8);
+        const discover = await Promise.all(
+          [1, 2, 3].map((page) =>
+            tmdbFetch<{ results: TMDBMovie[] }>("/discover/movie", {
+              "primary_release_date.gte": dayKey,
+              "primary_release_date.lte": horizon.toISOString().slice(0, 10),
+              sort_by: "popularity.desc",
+              include_adult: "false",
+              with_release_type: "2|3",
+              page,
+              ...langParam,
+            }).catch(() => ({ results: [] as TMDBMovie[] })),
+          ),
+        );
+        const seen = new Set<number>();
+        items = [...results, ...discover]
+          .flatMap((r) => r.results)
+          .filter((m) => {
+            if (!m.release_date || m.release_date <= dayKey) return false;
+            if (seen.has(m.id)) return false;
+            seen.add(m.id);
+            return true;
+          })
           .sort((a, b) => a.release_date.localeCompare(b.release_date))
           .map(adapt);
       } else if (data.kind === "trending" || data.kind === "trending_day") {
         const window = data.kind === "trending_day" ? "day" : "week";
-        const r = await tmdbFetch<{ results: TMDBMovie[] }>(`/trending/movie/${window}`);
+        const r = await tmdbFetch<{ results: TMDBMovie[] }>(`/trending/movie/${window}`, langParam);
         items = r.results.map(adapt);
       } else {
-        const r = await tmdbFetch<{ results: TMDBMovie[] }>(`/movie/${data.kind}`);
+        const r = await tmdbFetch<{ results: TMDBMovie[] }>(`/movie/${data.kind}`, langParam);
         items = r.results.map(adapt);
       }
       await supabaseAdmin.from("tmdb_cache").upsert({
@@ -169,11 +204,12 @@ export const getCachedDiscoverByGenre = createServerFn({ method: "GET" })
   });
 
 export const getCachedSearch = createServerFn({ method: "GET" })
-  .inputValidator((d: unknown) => z.object({ query: z.string().min(1).max(120) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ query: z.string().min(1).max(120), lang: z.string().max(10).optional() }).parse(d))
   .handler(async ({ data }): Promise<LiveMovie[]> => {
     const q = data.query.trim().toLowerCase();
     if (q.length < 2) return [];
-    const cacheKey = `search:${q}`;
+    const searchLang = data.lang && data.lang !== "en-US" ? data.lang : null;
+    const cacheKey = searchLang ? `search:${q}:${searchLang}` : `search:${q}`;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: cached } = await supabaseAdmin
@@ -187,7 +223,7 @@ export const getCachedSearch = createServerFn({ method: "GET" })
     let items: LiveMovie[] = [];
     try {
       const r = await tmdbFetch<{ results: TMDBMovie[] }>("/search/movie", {
-        query: q, include_adult: "false",
+        query: q, include_adult: "false", ...(searchLang ? { language: searchLang } : {}),
       });
       items = r.results.slice(0, 8).map(adapt);
       await supabaseAdmin.from("tmdb_cache").upsert({
