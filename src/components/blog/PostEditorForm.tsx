@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { BlogEditor } from "./BlogEditor";
+import { ArticleBody } from "./ArticleBody";
+import { Eye, Pencil } from "lucide-react";
 import { listCategories, listTags } from "@/lib/api/blog.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -50,6 +52,7 @@ export function PostEditorForm({ initial, onSubmit }: { initial?: Initial; onSub
     html: initial?.content_html ?? "", json: initial?.content_json ?? {}, wordCount: 0,
   });
   const [saving, setSaving] = useState(false);
+  const [preview, setPreview] = useState(false);
 
   async function uploadFeatured(file: File) {
     const path = `featured/${Date.now()}-${file.name.replace(/[^a-z0-9.\-_]/gi, "_")}`;
@@ -87,9 +90,43 @@ export function PostEditorForm({ initial, onSubmit }: { initial?: Initial; onSub
   return (
     <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-6">
       <div className="space-y-4 min-w-0">
-        <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Post title" className="text-3xl h-auto py-3 font-black" />
-        <Input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} placeholder="Subtitle (optional)" className="text-lg" />
-        <BlogEditor initialHTML={initial?.content_html} initialJSON={initial?.content_json} onChange={setContent} />
+        <div className="flex items-center justify-between gap-3">
+          <div className="inline-flex rounded-full border border-border bg-card p-1">
+            <button type="button" onClick={() => setPreview(false)}
+              className={`inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-sm ${!preview ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+              <Pencil className="h-3.5 w-3.5" /> Edit
+            </button>
+            <button type="button" onClick={() => setPreview(true)}
+              className={`inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-sm ${preview ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+              <Eye className="h-3.5 w-3.5" /> Preview
+            </button>
+          </div>
+          <span className="text-xs text-muted-foreground">{content.wordCount} words</span>
+        </div>
+
+        {preview ? (
+          <article className="rounded-2xl border border-border bg-card p-6 md:p-10">
+            {categories.find((c) => c.id === categoryId) && (
+              <div className="text-xs font-semibold text-primary uppercase tracking-wider">
+                {categories.find((c) => c.id === categoryId)!.name}
+              </div>
+            )}
+            <h1 className="mt-3 text-3xl md:text-4xl font-black tracking-tight leading-tight">{title || "Untitled post"}</h1>
+            {subtitle && <p className="mt-4 text-xl text-muted-foreground">{subtitle}</p>}
+            <div className="mt-4 text-sm text-muted-foreground">
+              {new Date().toLocaleDateString("en-US", { dateStyle: "long" })} · {Math.max(1, Math.round(content.wordCount / 200))} min read
+            </div>
+            {featured && <img src={featured} alt={featuredAlt || title} className="mt-8 w-full aspect-[16/9] rounded-2xl object-cover" />}
+            {excerpt && <p className="mt-8 text-xl leading-relaxed text-foreground">{excerpt}</p>}
+            <ArticleBody html={content.html} withAds={false} />
+          </article>
+        ) : (
+          <>
+            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Post title" className="text-3xl h-auto py-3 font-black" />
+            <Input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} placeholder="Subtitle (optional)" className="text-lg" />
+            <BlogEditor initialHTML={initial?.content_html} initialJSON={initial?.content_json} onChange={setContent} />
+          </>
+        )}
       </div>
       <aside className="space-y-6">
         <div className="rounded-xl border border-border bg-card p-4 space-y-2">
