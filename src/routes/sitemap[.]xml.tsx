@@ -43,11 +43,13 @@ const staticPaths = [
   { path: "/movie-recommender", priority: "0.9", changefreq: "weekly" },
   { path: "/top-rated", priority: "0.8", changefreq: "weekly" },
   { path: "/blog", priority: "0.7", changefreq: "weekly" },
+  { path: "/author/urban-kenya", priority: "0.5", changefreq: "weekly" },
   { path: "/about", priority: "0.4", changefreq: "monthly" },
   { path: "/contact", priority: "0.4", changefreq: "monthly" },
   { path: "/privacy", priority: "0.2", changefreq: "yearly" },
   { path: "/terms", priority: "0.2", changefreq: "yearly" },
   { path: "/dmca", priority: "0.2", changefreq: "yearly" },
+  { path: "/cookies", priority: "0.2", changefreq: "yearly" },
 ];
 
 const categorySlugs = [
