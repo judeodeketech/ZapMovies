@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Twitter, Globe, ChevronRight } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
-import { getAuthorBySlug, listPublishedPosts } from "@/lib/api/blog.functions";
+import { getAuthorBySlug, listPublishedPosts, type BlogPostSummary } from "@/lib/api/blog.functions";
 
 const SITE = "https://zapmovies.lovable.app";
 
@@ -127,7 +127,7 @@ function AuthorPage() {
           <p className="mt-4 text-muted-foreground">No published articles yet.</p>
         ) : (
           <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {posts.map((p) => (
+            {posts.map((p: BlogPostSummary) => (
               <Link key={p.slug} to="/blog/$slug" params={{ slug: p.slug }} className="group block rounded-xl overflow-hidden bg-card border border-border card-hover">
                 <div className="aspect-[16/10] overflow-hidden bg-muted">
                   {p.featured_image_url && (
