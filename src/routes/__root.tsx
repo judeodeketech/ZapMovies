@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { CookieConsent } from "@/components/CookieConsent";
 import { AuthProvider } from "@/hooks/use-auth";
 import { LanguageProvider } from "@/lib/i18n";
 
