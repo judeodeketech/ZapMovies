@@ -139,11 +139,21 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        {/* Google tag (gtag.js) — must live in <head> for verification */}
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-LDXNGMJN12" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-LDXNGMJN12');",
+          }}
+        />
         <HeadContent />
       </head>
       <body>
         {children}
         <Scripts />
+        {/* Social bar ad */}
+        <script src="https://avouchlawsrethink.com/f2/a8/8d/f2a88d5480376fcdcafd1287a32b3d68.js" async />
       </body>
     </html>
   );
@@ -157,6 +167,7 @@ function RootComponent() {
       <LanguageProvider>
         <AuthProvider>
           <Outlet />
+          <CookieConsent />
           <Toaster theme="dark" position="bottom-right" richColors />
         </AuthProvider>
       </LanguageProvider>
