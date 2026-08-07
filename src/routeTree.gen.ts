@@ -20,6 +20,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as NewMovies2026RouteImport } from './routes/new-movies-2026'
 import { Route as MovieRecommenderRouteImport } from './routes/movie-recommender'
 import { Route as DmcaRouteImport } from './routes/dmca'
+import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AboutRouteImport } from './routes/about'
@@ -100,6 +101,11 @@ const MovieRecommenderRoute = MovieRecommenderRouteImport.update({
 const DmcaRoute = DmcaRouteImport.update({
   id: '/dmca',
   path: '/dmca',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -242,6 +248,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/dmca': typeof DmcaRoute
   '/movie-recommender': typeof MovieRecommenderRoute
   '/new-movies-2026': typeof NewMovies2026Route
@@ -280,6 +287,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/dmca': typeof DmcaRoute
   '/movie-recommender': typeof MovieRecommenderRoute
   '/new-movies-2026': typeof NewMovies2026Route
@@ -319,6 +327,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/dmca': typeof DmcaRoute
   '/movie-recommender': typeof MovieRecommenderRoute
   '/new-movies-2026': typeof NewMovies2026Route
@@ -359,6 +368,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/contact'
+    | '/cookies'
     | '/dmca'
     | '/movie-recommender'
     | '/new-movies-2026'
@@ -397,6 +407,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/contact'
+    | '/cookies'
     | '/dmca'
     | '/movie-recommender'
     | '/new-movies-2026'
@@ -435,6 +446,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/contact'
+    | '/cookies'
     | '/dmca'
     | '/movie-recommender'
     | '/new-movies-2026'
@@ -475,6 +487,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
+  CookiesRoute: typeof CookiesRoute
   DmcaRoute: typeof DmcaRoute
   MovieRecommenderRoute: typeof MovieRecommenderRoute
   NewMovies2026Route: typeof NewMovies2026Route
@@ -576,6 +589,13 @@ declare module '@tanstack/react-router' {
       path: '/dmca'
       fullPath: '/dmca'
       preLoaderRoute: typeof DmcaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -810,6 +830,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
+  CookiesRoute: CookiesRoute,
   DmcaRoute: DmcaRoute,
   MovieRecommenderRoute: MovieRecommenderRoute,
   NewMovies2026Route: NewMovies2026Route,
@@ -836,13 +857,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
