@@ -44,6 +44,7 @@ export function Footer() {
               <li><Link to="/privacy" className="hover:text-primary">Privacy Policy</Link></li>
               <li><Link to="/terms" className="hover:text-primary">Terms of Service</Link></li>
               <li><Link to="/dmca" className="hover:text-primary">DMCA</Link></li>
+              <li><Link to="/cookies" className="hover:text-primary">Cookie Policy</Link></li>
             </ul>
           </div>
 

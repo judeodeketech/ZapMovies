@@ -63,7 +63,7 @@ export const Route = createFileRoute("/blog/$slug")({
           keywords: (p.tags ?? []).map((t) => t.name).join(", ") || undefined,
           timeRequired: `PT${p.reading_time_minutes}M`,
           inLanguage: "en",
-          author: { "@type": "Person", name: p.author?.display_name || "ZapMovies" },
+          author: { "@type": "Person", name: p.author?.display_name || "ZapMovies", url: p.author?.slug ? `${SITE}/author/${p.author.slug}` : SITE },
           publisher: {
             "@type": "Organization",
             name: "ZapMovies",
@@ -143,7 +143,13 @@ function Post() {
         <h1 className="mt-3 text-3xl md:text-5xl font-black tracking-tight leading-tight">{p.title}</h1>
         {p.subtitle && <p className="mt-4 text-xl text-muted-foreground">{p.subtitle}</p>}
         <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-          <span>{p.author?.display_name || "ZapMovies"}</span>
+          {p.author?.slug ? (
+            <Link to="/author/$slug" params={{ slug: p.author.slug }} className="font-medium text-foreground hover:text-primary">
+              {p.author.display_name}
+            </Link>
+          ) : (
+            <span>{p.author?.display_name || "ZapMovies"}</span>
+          )}
           <span>·</span>
           <span>{p.published_at ? new Date(p.published_at).toLocaleDateString("en-US", { dateStyle: "long" }) : "Published"}</span>
           <span>·</span>
@@ -165,6 +171,28 @@ function Post() {
             <button onClick={() => share("copy")} className="h-9 w-9 grid place-items-center rounded-full hover:bg-primary hover:text-primary-foreground transition-colors" aria-label="Copy article link"><LinkIcon className="h-4 w-4" /></button>
           </div>
         </div>
+
+        {p.author?.slug && (
+          <aside className="mt-12 flex flex-col sm:flex-row items-start gap-4 rounded-2xl border border-border bg-card/40 p-5">
+            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-muted grid place-items-center">
+              {p.author.avatar_url ? (
+                <img src={p.author.avatar_url} alt={`${p.author.display_name} profile photo`} className="h-full w-full object-cover" />
+              ) : (
+                <span className="text-xl font-black text-muted-foreground">{p.author.display_name.charAt(0)}</span>
+              )}
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">Written by</p>
+              <Link to="/author/$slug" params={{ slug: p.author.slug }} className="text-lg font-bold hover:text-primary">
+                {p.author.display_name}
+              </Link>
+              {p.author.bio && <p className="mt-2 text-sm text-muted-foreground">{p.author.bio}</p>}
+              <Link to="/author/$slug" params={{ slug: p.author.slug }} className="mt-2 inline-block text-sm text-primary hover:underline">
+                View all articles by {p.author.display_name}
+              </Link>
+            </div>
+          </aside>
+        )}
       </article>
 
       {related.length > 0 && (
