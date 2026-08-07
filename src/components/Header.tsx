@@ -229,10 +229,10 @@ export function Header() {
         <>
           <button
             aria-label="Close menu"
-            className="lg:hidden fixed inset-0 top-16 z-40 bg-background/70 backdrop-blur-sm"
+            className="lg:hidden absolute inset-x-0 top-full z-40 h-screen bg-background/70"
             onClick={() => setOpen(false)}
           />
-          <div className="lg:hidden fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto overscroll-contain border-t border-border bg-background animate-fade-in">
+          <div className="lg:hidden absolute inset-x-0 top-full z-40 max-h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain border-t border-border bg-background animate-fade-in">
             <div className="container-page py-4 pb-16 space-y-4">
               <div className="relative">
                 <input
