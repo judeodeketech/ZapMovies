@@ -40,6 +40,7 @@ import { Route as ActorSlugRouteImport } from './routes/actor.$slug'
 import { Route as AuthenticatedWatchlistRouteImport } from './routes/_authenticated/watchlist'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
+import { Route as StreamingPlatformIndexRouteImport } from './routes/streaming.$platform.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as MoviesTmdbIdRouteImport } from './routes/movies.tmdb.$id'
 import { Route as AuthenticatedAdminTagsRouteImport } from './routes/_authenticated/admin/tags'
@@ -204,6 +205,11 @@ const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const StreamingPlatformIndexRoute = StreamingPlatformIndexRouteImport.update({
+  id: '/streaming/$platform/',
+  path: '/streaming/$platform/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -291,6 +297,7 @@ export interface FileRoutesByFullPath {
   '/admin/tags': typeof AuthenticatedAdminTagsRoute
   '/movies/tmdb/$id': typeof MoviesTmdbIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/streaming/$platform/': typeof StreamingPlatformIndexRoute
   '/admin/posts/$id': typeof AuthenticatedAdminPostsIdRoute
   '/admin/posts/new': typeof AuthenticatedAdminPostsNewRoute
   '/api/public/blog-image/$': typeof ApiPublicBlogImageSplatRoute
@@ -331,6 +338,7 @@ export interface FileRoutesByTo {
   '/admin/tags': typeof AuthenticatedAdminTagsRoute
   '/movies/tmdb/$id': typeof MoviesTmdbIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/streaming/$platform': typeof StreamingPlatformIndexRoute
   '/admin/posts/$id': typeof AuthenticatedAdminPostsIdRoute
   '/admin/posts/new': typeof AuthenticatedAdminPostsNewRoute
   '/api/public/blog-image/$': typeof ApiPublicBlogImageSplatRoute
@@ -374,6 +382,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/tags': typeof AuthenticatedAdminTagsRoute
   '/movies/tmdb/$id': typeof MoviesTmdbIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/streaming/$platform/': typeof StreamingPlatformIndexRoute
   '/_authenticated/admin/posts/$id': typeof AuthenticatedAdminPostsIdRoute
   '/_authenticated/admin/posts/new': typeof AuthenticatedAdminPostsNewRoute
   '/api/public/blog-image/$': typeof ApiPublicBlogImageSplatRoute
@@ -417,6 +426,7 @@ export interface FileRouteTypes {
     | '/admin/tags'
     | '/movies/tmdb/$id'
     | '/admin/'
+    | '/streaming/$platform/'
     | '/admin/posts/$id'
     | '/admin/posts/new'
     | '/api/public/blog-image/$'
@@ -457,6 +467,7 @@ export interface FileRouteTypes {
     | '/admin/tags'
     | '/movies/tmdb/$id'
     | '/admin'
+    | '/streaming/$platform'
     | '/admin/posts/$id'
     | '/admin/posts/new'
     | '/api/public/blog-image/$'
@@ -499,6 +510,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/tags'
     | '/movies/tmdb/$id'
     | '/_authenticated/admin/'
+    | '/streaming/$platform/'
     | '/_authenticated/admin/posts/$id'
     | '/_authenticated/admin/posts/new'
     | '/api/public/blog-image/$'
@@ -535,6 +547,7 @@ export interface RootRouteChildren {
   MoviesIndexRoute: typeof MoviesIndexRoute
   StreamingIndexRoute: typeof StreamingIndexRoute
   MoviesTmdbIdRoute: typeof MoviesTmdbIdRoute
+  StreamingPlatformIndexRoute: typeof StreamingPlatformIndexRoute
   ApiPublicBlogImageSplatRoute: typeof ApiPublicBlogImageSplatRoute
 }
 
@@ -757,6 +770,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/streaming/$platform/': {
+      id: '/streaming/$platform/'
+      path: '/streaming/$platform'
+      fullPath: '/streaming/$platform/'
+      preLoaderRoute: typeof StreamingPlatformIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/'
@@ -894,6 +914,7 @@ const rootRouteChildren: RootRouteChildren = {
   MoviesIndexRoute: MoviesIndexRoute,
   StreamingIndexRoute: StreamingIndexRoute,
   MoviesTmdbIdRoute: MoviesTmdbIdRoute,
+  StreamingPlatformIndexRoute: StreamingPlatformIndexRoute,
   ApiPublicBlogImageSplatRoute: ApiPublicBlogImageSplatRoute,
 }
 export const routeTree = rootRouteImport
