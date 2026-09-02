@@ -26,6 +26,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as StreamingIndexRouteImport } from './routes/streaming.index'
 import { Route as MoviesIndexRouteImport } from './routes/movies.index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as MoviesSlugRouteImport } from './routes/movies.$slug'
@@ -39,6 +40,7 @@ import { Route as ActorSlugRouteImport } from './routes/actor.$slug'
 import { Route as AuthenticatedWatchlistRouteImport } from './routes/_authenticated/watchlist'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
+import { Route as StreamingPlatformIndexRouteImport } from './routes/streaming.$platform.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as MoviesTmdbIdRouteImport } from './routes/movies.tmdb.$id'
 import { Route as AuthenticatedAdminTagsRouteImport } from './routes/_authenticated/admin/tags'
@@ -133,6 +135,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StreamingIndexRoute = StreamingIndexRouteImport.update({
+  id: '/streaming/',
+  path: '/streaming/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MoviesIndexRoute = MoviesIndexRouteImport.update({
   id: '/movies/',
   path: '/movies/',
@@ -197,6 +204,11 @@ const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const StreamingPlatformIndexRoute = StreamingPlatformIndexRouteImport.update({
+  id: '/streaming/$platform/',
+  path: '/streaming/$platform/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
@@ -279,11 +291,13 @@ export interface FileRoutesByFullPath {
   '/movies/$slug': typeof MoviesSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/movies/': typeof MoviesIndexRoute
+  '/streaming/': typeof StreamingIndexRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/admin/tags': typeof AuthenticatedAdminTagsRoute
   '/movies/tmdb/$id': typeof MoviesTmdbIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/streaming/$platform/': typeof StreamingPlatformIndexRoute
   '/admin/posts/$id': typeof AuthenticatedAdminPostsIdRoute
   '/admin/posts/new': typeof AuthenticatedAdminPostsNewRoute
   '/api/public/blog-image/$': typeof ApiPublicBlogImageSplatRoute
@@ -318,11 +332,13 @@ export interface FileRoutesByTo {
   '/movies/$slug': typeof MoviesSlugRoute
   '/blog': typeof BlogIndexRoute
   '/movies': typeof MoviesIndexRoute
+  '/streaming': typeof StreamingIndexRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/admin/tags': typeof AuthenticatedAdminTagsRoute
   '/movies/tmdb/$id': typeof MoviesTmdbIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/streaming/$platform': typeof StreamingPlatformIndexRoute
   '/admin/posts/$id': typeof AuthenticatedAdminPostsIdRoute
   '/admin/posts/new': typeof AuthenticatedAdminPostsNewRoute
   '/api/public/blog-image/$': typeof ApiPublicBlogImageSplatRoute
@@ -360,11 +376,13 @@ export interface FileRoutesById {
   '/movies/$slug': typeof MoviesSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/movies/': typeof MoviesIndexRoute
+  '/streaming/': typeof StreamingIndexRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/_authenticated/admin/tags': typeof AuthenticatedAdminTagsRoute
   '/movies/tmdb/$id': typeof MoviesTmdbIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/streaming/$platform/': typeof StreamingPlatformIndexRoute
   '/_authenticated/admin/posts/$id': typeof AuthenticatedAdminPostsIdRoute
   '/_authenticated/admin/posts/new': typeof AuthenticatedAdminPostsNewRoute
   '/api/public/blog-image/$': typeof ApiPublicBlogImageSplatRoute
@@ -402,11 +420,13 @@ export interface FileRouteTypes {
     | '/movies/$slug'
     | '/blog/'
     | '/movies/'
+    | '/streaming/'
     | '/admin/analytics'
     | '/admin/categories'
     | '/admin/tags'
     | '/movies/tmdb/$id'
     | '/admin/'
+    | '/streaming/$platform/'
     | '/admin/posts/$id'
     | '/admin/posts/new'
     | '/api/public/blog-image/$'
@@ -441,11 +461,13 @@ export interface FileRouteTypes {
     | '/movies/$slug'
     | '/blog'
     | '/movies'
+    | '/streaming'
     | '/admin/analytics'
     | '/admin/categories'
     | '/admin/tags'
     | '/movies/tmdb/$id'
     | '/admin'
+    | '/streaming/$platform'
     | '/admin/posts/$id'
     | '/admin/posts/new'
     | '/api/public/blog-image/$'
@@ -482,11 +504,13 @@ export interface FileRouteTypes {
     | '/movies/$slug'
     | '/blog/'
     | '/movies/'
+    | '/streaming/'
     | '/_authenticated/admin/analytics'
     | '/_authenticated/admin/categories'
     | '/_authenticated/admin/tags'
     | '/movies/tmdb/$id'
     | '/_authenticated/admin/'
+    | '/streaming/$platform/'
     | '/_authenticated/admin/posts/$id'
     | '/_authenticated/admin/posts/new'
     | '/api/public/blog-image/$'
@@ -521,7 +545,9 @@ export interface RootRouteChildren {
   MoviesSlugRoute: typeof MoviesSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   MoviesIndexRoute: typeof MoviesIndexRoute
+  StreamingIndexRoute: typeof StreamingIndexRoute
   MoviesTmdbIdRoute: typeof MoviesTmdbIdRoute
+  StreamingPlatformIndexRoute: typeof StreamingPlatformIndexRoute
   ApiPublicBlogImageSplatRoute: typeof ApiPublicBlogImageSplatRoute
 }
 
@@ -646,6 +672,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/streaming/': {
+      id: '/streaming/'
+      path: '/streaming'
+      fullPath: '/streaming/'
+      preLoaderRoute: typeof StreamingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/movies/': {
       id: '/movies/'
       path: '/movies'
@@ -736,6 +769,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/streaming/$platform/': {
+      id: '/streaming/$platform/'
+      path: '/streaming/$platform'
+      fullPath: '/streaming/$platform/'
+      preLoaderRoute: typeof StreamingPlatformIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
@@ -872,7 +912,9 @@ const rootRouteChildren: RootRouteChildren = {
   MoviesSlugRoute: MoviesSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   MoviesIndexRoute: MoviesIndexRoute,
+  StreamingIndexRoute: StreamingIndexRoute,
   MoviesTmdbIdRoute: MoviesTmdbIdRoute,
+  StreamingPlatformIndexRoute: StreamingPlatformIndexRoute,
   ApiPublicBlogImageSplatRoute: ApiPublicBlogImageSplatRoute,
 }
 export const routeTree = rootRouteImport
