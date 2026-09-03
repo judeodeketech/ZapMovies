@@ -283,8 +283,11 @@ function MoviePage() {
           </div>
         </div>
 
+        <WhereToWatch tmdbId={m.id} title={m.title} />
+
         {/* Ad — right before Cast */}
         <CastAd />
+
 
         {/* CAST — clickable grid with photos */}
         {m.castDetailed.length > 0 && (
