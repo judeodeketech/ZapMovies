@@ -27,6 +27,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as StreamingIndexRouteImport } from './routes/streaming.index'
+import { Route as SeriesIndexRouteImport } from './routes/series.index'
 import { Route as MoviesIndexRouteImport } from './routes/movies.index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as MoviesSlugRouteImport } from './routes/movies.$slug'
@@ -139,6 +140,11 @@ const IndexRoute = IndexRouteImport.update({
 const StreamingIndexRoute = StreamingIndexRouteImport.update({
   id: '/streaming/',
   path: '/streaming/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeriesIndexRoute = SeriesIndexRouteImport.update({
+  id: '/series/',
+  path: '/series/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MoviesIndexRoute = MoviesIndexRouteImport.update({
@@ -297,6 +303,7 @@ export interface FileRoutesByFullPath {
   '/movies/$slug': typeof MoviesSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/movies/': typeof MoviesIndexRoute
+  '/series/': typeof SeriesIndexRoute
   '/streaming/': typeof StreamingIndexRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
@@ -339,6 +346,7 @@ export interface FileRoutesByTo {
   '/movies/$slug': typeof MoviesSlugRoute
   '/blog': typeof BlogIndexRoute
   '/movies': typeof MoviesIndexRoute
+  '/series': typeof SeriesIndexRoute
   '/streaming': typeof StreamingIndexRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
@@ -384,6 +392,7 @@ export interface FileRoutesById {
   '/movies/$slug': typeof MoviesSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/movies/': typeof MoviesIndexRoute
+  '/series/': typeof SeriesIndexRoute
   '/streaming/': typeof StreamingIndexRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/admin/categories': typeof AuthenticatedAdminCategoriesRoute
@@ -429,6 +438,7 @@ export interface FileRouteTypes {
     | '/movies/$slug'
     | '/blog/'
     | '/movies/'
+    | '/series/'
     | '/streaming/'
     | '/admin/analytics'
     | '/admin/categories'
@@ -471,6 +481,7 @@ export interface FileRouteTypes {
     | '/movies/$slug'
     | '/blog'
     | '/movies'
+    | '/series'
     | '/streaming'
     | '/admin/analytics'
     | '/admin/categories'
@@ -515,6 +526,7 @@ export interface FileRouteTypes {
     | '/movies/$slug'
     | '/blog/'
     | '/movies/'
+    | '/series/'
     | '/streaming/'
     | '/_authenticated/admin/analytics'
     | '/_authenticated/admin/categories'
@@ -557,6 +569,7 @@ export interface RootRouteChildren {
   MoviesSlugRoute: typeof MoviesSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   MoviesIndexRoute: typeof MoviesIndexRoute
+  SeriesIndexRoute: typeof SeriesIndexRoute
   StreamingIndexRoute: typeof StreamingIndexRoute
   MoviesTmdbIdRoute: typeof MoviesTmdbIdRoute
   StreamingPlatformGenreRoute: typeof StreamingPlatformGenreRoute
@@ -690,6 +703,13 @@ declare module '@tanstack/react-router' {
       path: '/streaming'
       fullPath: '/streaming/'
       preLoaderRoute: typeof StreamingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/series/': {
+      id: '/series/'
+      path: '/series'
+      fullPath: '/series/'
+      preLoaderRoute: typeof SeriesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/movies/': {
@@ -932,6 +952,7 @@ const rootRouteChildren: RootRouteChildren = {
   MoviesSlugRoute: MoviesSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   MoviesIndexRoute: MoviesIndexRoute,
+  SeriesIndexRoute: SeriesIndexRoute,
   StreamingIndexRoute: StreamingIndexRoute,
   MoviesTmdbIdRoute: MoviesTmdbIdRoute,
   StreamingPlatformGenreRoute: StreamingPlatformGenreRoute,
