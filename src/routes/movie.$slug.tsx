@@ -10,6 +10,8 @@ import { WatchlistButton } from "@/components/WatchlistButton";
 import { ReviewsSection } from "@/components/ReviewsSection";
 import { AdBanner } from "@/components/AdBanner";
 import { CastAd } from "@/components/CastAd";
+import { WhereToWatch } from "@/components/WhereToWatch";
+
 import { Button } from "@/components/ui/button";
 import { movieBySlugQuery, byGenreQuery, GENRE_NAME_TO_ID } from "@/lib/api/movies-api";
 import { recordRecentlyViewed } from "@/lib/api/user.functions";
