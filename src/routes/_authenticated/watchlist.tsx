@@ -54,7 +54,7 @@ function WatchlistPage() {
                 <Link to="/movie/$slug" params={{ slug: m.movie_slug }}>
                   <div className="aspect-[2/3] bg-muted relative overflow-hidden">
                     {m.poster_path && (
-                      <img src={m.poster_path.startsWith("http") ? m.poster_path : `https://image.tmdb.org/t/p/w500${m.poster_path}`} alt={m.title} loading="lazy" className="h-full w-full object-cover group-hover:scale-105 transition-transform" />
+                      <img src={m.poster_path.startsWith("http") ? m.poster_path : `https://zapmovies.lovable.app/api/public/img/w500${m.poster_path}`} alt={m.title} loading="lazy" className="h-full w-full object-cover group-hover:scale-105 transition-transform" />
                     )}
                     {m.rating != null && (
                       <div className="absolute top-2 left-2 flex items-center gap-1 rounded-md bg-black/60 backdrop-blur px-2 py-1 text-xs font-semibold">

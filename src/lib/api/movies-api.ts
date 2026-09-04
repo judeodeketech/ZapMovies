@@ -1,9 +1,18 @@
 import { queryOptions } from "@tanstack/react-query";
 
-const IMG = "https://image.tmdb.org/t/p";
+const SITE_IMG = "https://zapmovies.lovable.app/api/public/img";
+
+/** Build a poster/backdrop URL served from our own domain (see routes/api/public/img.$). */
+export const tmdbImageUrl = (path: string | null | undefined, size = "w500") => {
+  if (!path) return "";
+  if (path.startsWith("http")) return path;
+  const file = path.replace(/^\//, "");
+  return `${SITE_IMG}/${size}/${file}`;
+};
+
 
 export const tmdbImg = (path: string | null | undefined, size: "w200" | "w300" | "w500" | "w780" | "w1280" | "original" = "w500") =>
-  path ? `${IMG}/${size}${path}` : "";
+  tmdbImageUrl(path, size);
 
 export type TMDBMovie = {
   id: number;

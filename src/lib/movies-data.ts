@@ -19,8 +19,8 @@ export type Movie = {
 };
 
 // Posters from TMDB (public CDN). Using w500 size.
-const tmdb = (p: string) => `https://image.tmdb.org/t/p/w500${p}`;
-const tmdbBg = (p: string) => `https://image.tmdb.org/t/p/w1280${p}`;
+const tmdb = (p: string) => `https://zapmovies.lovable.app/api/public/img/w500${p}`;
+const tmdbBg = (p: string) => `https://zapmovies.lovable.app/api/public/img/w1280${p}`;
 
 export const movies: Movie[] = [
   {

@@ -20,7 +20,7 @@ export type StreamingPlatform = {
   seoDescription: string;
 };
 
-const img = (p: string) => `https://image.tmdb.org/t/p/original${p}`;
+const img = (p: string) => `https://zapmovies.lovable.app/api/public/img/original${p}`;
 
 export const streamingPlatforms: StreamingPlatform[] = [
   {
