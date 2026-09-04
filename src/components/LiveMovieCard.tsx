@@ -19,6 +19,10 @@ export function LiveMovieCard({ movie }: { movie: LiveMovie }) {
             alt={altText}
             loading="lazy"
             decoding="async"
+            onError={(e) => {
+              const el = e.currentTarget;
+              el.style.display = "none";
+            }}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
           />
         ) : (

@@ -135,7 +135,7 @@ function MovieGrid({ items }: { items: Array<{ id: string; tmdb_id: number; movi
         <Link key={m.id} to="/movie/$slug" params={{ slug: m.movie_slug }} className="group rounded-xl overflow-hidden bg-card border border-border">
           <div className="aspect-[2/3] bg-muted relative overflow-hidden">
             {m.poster_path && (
-              <img src={m.poster_path.startsWith("http") ? m.poster_path : `https://image.tmdb.org/t/p/w500${m.poster_path}`} alt={m.title} loading="lazy" className="h-full w-full object-cover group-hover:scale-105 transition-transform" />
+              <img src={m.poster_path.startsWith("http") ? m.poster_path : `https://zapmovies.lovable.app/api/public/img/w500${m.poster_path}`} alt={m.title} loading="lazy" className="h-full w-full object-cover group-hover:scale-105 transition-transform" />
             )}
           </div>
           <div className="p-3">

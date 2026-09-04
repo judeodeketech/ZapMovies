@@ -174,7 +174,7 @@ export function botGuard(request: Request): GuardResult {
   const url = new URL(request.url);
   const path = url.pathname;
 
-  if (ALWAYS_OPEN.includes(path) || path.startsWith("/assets/") || path.startsWith("/_build/")) {
+  if (ALWAYS_OPEN.includes(path) || path.startsWith("/api/public/img/") || path.startsWith("/assets/") || path.startsWith("/_build/")) {
     return null;
   }
 

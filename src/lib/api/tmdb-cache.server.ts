@@ -5,7 +5,16 @@
 const TMDB_KEY = "87f56df86185e5f758dbbceba2c174e5";
 const OMDB_KEY = "c73d768a";
 const TMDB = "https://api.themoviedb.org/3";
-const IMG = "https://image.tmdb.org/t/p";
+const SITE_IMG = "https://zapmovies.lovable.app/api/public/img";
+
+/** Build a poster/backdrop URL served from our own domain (see routes/api/public/img.$). */
+export const tmdbImageUrl = (path: string | null | undefined, size = "w500") => {
+  if (!path) return "";
+  if (path.startsWith("http")) return path;
+  const file = path.replace(/^\//, "");
+  return `${SITE_IMG}/${size}/${file}`;
+};
+
 
 export type LiveMovie = {
   id: number;
@@ -123,7 +132,7 @@ const GENRE_ID_TO_NAME: Record<number, string> = Object.fromEntries(
 );
 
 export const tmdbImg = (path: string | null | undefined, size = "w500") =>
-  path ? `${IMG}/${size}${path}` : "";
+  tmdbImageUrl(path, size);
 
 export function slugify(text: string): string {
   return text.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
