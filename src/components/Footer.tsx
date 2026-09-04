@@ -35,6 +35,8 @@ export function Footer() {
               <li><Link to="/blog" className="hover:text-primary">Blog</Link></li>
               <li><Link to="/new-movies-2026" className="hover:text-primary">2026 Release Calendar</Link></li>
               <li><Link to="/movie-recommender" className="hover:text-primary">Movie Recommender</Link></li>
+              <li><Link to="/streaming" className="hover:text-primary">Streaming Platforms</Link></li>
+              <li><Link to="/series" className="hover:text-primary">TV Series</Link></li>
             </ul>
           </div>
 

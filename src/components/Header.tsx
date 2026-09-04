@@ -18,7 +18,7 @@ function useDebounced<T>(value: T, delay = 300) {
   return v;
 }
 
-type NavItem = { to: string; key: TKey; desc: string };
+type NavItem = { to: string; key?: TKey; label?: string; desc: string };
 
 const PRIMARY: NavItem[] = [
   { to: "/", key: "home", desc: "Latest trailers and trending films" },
@@ -30,6 +30,8 @@ const DISCOVER: NavItem[] = [
   { to: "/upcoming", key: "upcoming", desc: "Trailers for films releasing soon" },
   { to: "/top-rated", key: "topRated", desc: "The highest rated films of all time" },
   { to: "/new-movies-2026", key: "calendar", desc: "Month-by-month 2026 release schedule" },
+  { to: "/streaming", label: "Streaming", desc: "What's on Netflix, Prime Video, Max and more" },
+  { to: "/series", label: "TV Series", desc: "Browse series by genre with trailers" },
 ];
 
 const TOOLS: NavItem[] = [
@@ -46,6 +48,7 @@ export function Header() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const debounced = useDebounced(query, 250);
   const { t } = useI18n();
+  const navLabel = (i: NavItem) => i.label ?? (i.key ? t(i.key) : "");
 
   useEffect(() => {
     document.documentElement.classList.toggle("light", theme === "light");
@@ -106,7 +109,7 @@ export function Header() {
               to={i.to}
               className="block rounded-lg px-3 py-2 hover:bg-accent transition-colors"
             >
-              <div className="text-sm font-semibold">{t(i.key)}</div>
+              <div className="text-sm font-semibold">{navLabel(i)}</div>
               <div className="text-xs text-muted-foreground">{i.desc}</div>
             </Link>
           ))}
@@ -136,7 +139,7 @@ export function Header() {
               activeProps={{ className: `${linkClass} text-foreground bg-accent/60` }}
               activeOptions={{ exact: l.to === "/" }}
             >
-              {t(l.key)}
+              {navLabel(l)}
             </Link>
           ))}
           <Dropdown label={t("discover")} items={DISCOVER} />
@@ -269,7 +272,7 @@ export function Header() {
                         onClick={() => setOpen(false)}
                         className="block px-4 py-3 text-sm font-medium hover:bg-accent"
                       >
-                        {t(l.key)}
+                        {navLabel(l)}
                       </Link>
                     ))}
                   </div>
