@@ -41,6 +41,8 @@ const staticPaths = [
   { path: "/upcoming", priority: "0.9", changefreq: "daily" },
   { path: "/new-movies-2026", priority: "0.9", changefreq: "daily" },
   { path: "/movie-recommender", priority: "0.9", changefreq: "weekly" },
+  { path: "/streaming", priority: "0.8", changefreq: "daily" },
+  { path: "/series", priority: "0.8", changefreq: "daily" },
   { path: "/top-rated", priority: "0.8", changefreq: "weekly" },
   { path: "/blog", priority: "0.7", changefreq: "weekly" },
   { path: "/author/urban-kenya", priority: "0.5", changefreq: "weekly" },
@@ -140,7 +142,32 @@ export const Route = createFileRoute("/sitemap.xml")({
           /* blog entries are optional */
         }
 
+        // Streaming platform + series genre pages
+        const { activePlatforms, STREAMING_GENRES } = await import("@/lib/streaming-platforms");
+        const { TV_GENRES } = await import("@/lib/tv-genres");
+
         const urls: string[] = [];
+        for (const pf of activePlatforms()) {
+          urls.push(`  <url>
+    <loc>${BASE_URL}/streaming/${pf.slug}</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>`);
+          for (const g of STREAMING_GENRES) {
+            urls.push(`  <url>
+    <loc>${BASE_URL}/streaming/${pf.slug}/${g.slug}</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>`);
+          }
+        }
+        for (const g of TV_GENRES) {
+          urls.push(`  <url>
+    <loc>${BASE_URL}/series/${g.slug}</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>`);
+        }
         for (const p of staticPaths) {
           urls.push(`  <url>
     <loc>${BASE_URL}${p.path}</loc>

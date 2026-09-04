@@ -4,6 +4,7 @@ import { ChevronRight, Calendar, MapPin, Star } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { LiveMovieCard } from "@/components/LiveMovieCard";
 import { Button } from "@/components/ui/button";
+import { AdBanner } from "@/components/AdBanner";
 import { personBySlugQuery } from "@/lib/api/movies-api";
 
 const SITE = "https://zapmovies.lovable.app";
@@ -66,6 +67,8 @@ function ActorPage() {
           <ChevronRight className="h-3.5 w-3.5" />
           <span className="text-foreground truncate">{p.name}</span>
         </nav>
+
+        <AdBanner className="mb-8" />
 
         <div className="grid md:grid-cols-[280px_minmax(0,1fr)] gap-8">
           <div className="mx-auto md:mx-0 w-full max-w-[280px]">
