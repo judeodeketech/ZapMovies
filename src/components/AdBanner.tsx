@@ -1,33 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { canLoadThirdPartyAds } from "@/lib/ads";
 
 /**
- * Lazy-loaded 320x50 main banner ad. Reserves space to avoid CLS,
- * injects the ad provider script only when in viewport.
+ * 320x50 main banner ad. Injected immediately on mount (no lazy/viewport gating)
+ * while still reserving its exact box so it never shifts layout (CLS-safe).
  */
 export function AdBanner({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    if (loaded || !ref.current || typeof window === "undefined") return;
-    const el = ref.current;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setLoaded(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "200px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [loaded]);
-
-  useEffect(() => {
-    if (!loaded || !ref.current) return;
     const container = ref.current;
+    if (!container || container.dataset.loaded === "1") return;
+    container.dataset.loaded = "1";
     container.innerHTML = "";
 
     let cancelled = false;
@@ -50,7 +34,7 @@ export function AdBanner({ className = "" }: { className?: string }) {
     });
 
     return () => { cancelled = true; };
-  }, [loaded]);
+  }, []);
 
   return (
     <div className={`my-10 flex justify-center ${className}`}>
