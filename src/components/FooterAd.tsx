@@ -1,32 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { canLoadThirdPartyAds } from "@/lib/ads";
 
 /**
  * Native banner ad for site-wide footer placement.
- * Loads only when scrolled into view to preserve page speed.
+ * Injected immediately on mount (no viewport gating) with reserved height.
  */
 export function FooterAd() {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    if (loaded || !ref.current || typeof window === "undefined") return;
-    const el = ref.current;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setLoaded(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "300px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [loaded]);
-
-  useEffect(() => {
-    if (!loaded || typeof document === "undefined") return;
+    if (typeof document === "undefined") return;
     if (document.querySelector('script[data-zap-native="true"]')) return;
 
     let cancelled = false;
@@ -43,7 +26,7 @@ export function FooterAd() {
     });
 
     return () => { cancelled = true; };
-  }, [loaded]);
+  }, []);
 
   return (
     <div className="my-6 w-full">
