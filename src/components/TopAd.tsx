@@ -1,17 +1,34 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { canLoadThirdPartyAds } from "@/lib/ads";
 
 /**
- * 468x60 banner ad shown above trailer sections.
- * Injected immediately on mount; the box is pre-reserved so there is no CLS.
+ * Lazy-loaded 468x60 banner ad shown above trailer sections.
+ * Reserves space to avoid CLS and only injects the provider scripts
+ * when the slot scrolls into view.
  */
 export function TopAd({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    if (loaded || !ref.current || typeof window === "undefined") return;
+    const el = ref.current;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setLoaded(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "200px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [loaded]);
+
+  useEffect(() => {
+    if (!loaded || !ref.current) return;
     const container = ref.current;
-    if (!container || container.dataset.loaded === "1") return;
-    container.dataset.loaded = "1";
     container.innerHTML = "";
 
     let cancelled = false;
@@ -34,7 +51,7 @@ export function TopAd({ className = "" }: { className?: string }) {
     });
 
     return () => { cancelled = true; };
-  }, []);
+  }, [loaded]);
 
   return (
     <div className={`container-page mt-10 flex justify-center ${className}`}>
