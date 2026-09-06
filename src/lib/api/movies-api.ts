@@ -356,7 +356,7 @@ export const movieDetailQuery = (id: string | number) =>
     staleTime: 6 * 60 * 60 * 1000,
   });
 
-export const WATCH_ONLINE_URL = "https://avouchlawsrethink.com/eqswqe6k?key=af213d34484d28ef20b1d344801a0de1";
+export const WATCH_ONLINE_URL = "https://omg10.com/4/11742002";
 
 export const searchMoviesQuery = (query: string) =>
   queryOptions({
