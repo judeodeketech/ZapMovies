@@ -29,7 +29,7 @@ export const Route = createFileRoute("/rss.xml")({
       <title>${esc(p.title)}</title>
       <link>${link}</link>
       <guid isPermaLink="true">${link}</guid>
-      ${p.published_at ? `<pubDate>${new Date(p.published_at).toUTCString()}</pubDate>` : ""}
+      ${rfc822(p.published_at) ? `<pubDate>${rfc822(p.published_at)}</pubDate>` : ""}
       <description>${esc(p.excerpt ?? "")}</description>
       ${img ? `<enclosure url="${esc(img)}" type="image/jpeg" />` : ""}
     </item>`;
