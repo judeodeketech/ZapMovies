@@ -163,7 +163,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             .limit(1000);
           for (const r of rows ?? []) {
             const stamp = r.updated_at ?? r.published_at;
-            blogEntries.push({ slug: r.slug, lastmod: stamp ? new Date(stamp).toISOString().slice(0, 10) : undefined });
+            blogEntries.push({ slug: r.slug, lastmod: isoDateTime(stamp) });
           }
         } catch {
           /* blog entries are optional */
