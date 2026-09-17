@@ -59,7 +59,7 @@ export const Route = createFileRoute("/movie/$slug")({
             name: m.title,
             description: m.overview,
             image: m.poster,
-            datePublished: m.releaseDate,
+            datePublished: isoDate(m.releaseDate),
             director: { "@type": "Person", name: m.director },
             actor: m.cast.map((c) => ({ "@type": "Person", name: c })),
             genre: m.genreList,
