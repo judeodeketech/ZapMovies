@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { rfc822 } from "@/lib/seo-dates";
 
 const BASE_URL = "https://zapmovies.lovable.app";
 
