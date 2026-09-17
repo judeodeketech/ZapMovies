@@ -19,20 +19,21 @@ function movieSlug(title: string, releaseDate: string | undefined | null) {
   return year ? `${base}-${year}` : base;
 }
 
-/**
- * Returns a valid ISO-8601 date (YYYY-MM-DD) or undefined.
- * Guards against TMDB returning empty strings, partial dates,
- * or otherwise unparseable values that Google rejects as "Invalid date".
- */
-function toIsoDate(value: string | undefined | null): string | undefined {
-  if (!value || typeof value !== "string") return undefined;
-  const trimmed = value.trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return undefined;
-  const d = new Date(`${trimmed}T00:00:00Z`);
-  if (Number.isNaN(d.getTime())) return undefined;
-  const year = d.getUTCFullYear();
-  if (year < 1900 || year > 2100) return undefined;
-  return trimmed;
+/** Genre ids used to sweep the full catalogue via TMDB discover. */
+const DISCOVER_GENRES: Record<string, number> = {
+  action: 28, adventure: 12, animation: 16, comedy: 35, crime: 80,
+  documentary: 99, drama: 18, family: 10751, fantasy: 14, history: 36,
+  horror: 27, music: 10402, mystery: 9648, romance: 10749, "sci-fi": 878,
+  thriller: 53, war: 10752, western: 37, "tv-movie": 10770,
+};
+
+/** Runs fetches in bounded batches so the worker never opens hundreds of sockets at once. */
+async function inBatches<T>(tasks: (() => Promise<T>)[], size = 20): Promise<T[]> {
+  const out: T[] = [];
+  for (let i = 0; i < tasks.length; i += size) {
+    out.push(...(await Promise.all(tasks.slice(i, i + size).map((t) => t()))));
+  }
+  return out;
 }
 
 const staticPaths = [
