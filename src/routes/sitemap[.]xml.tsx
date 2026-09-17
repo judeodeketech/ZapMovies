@@ -219,8 +219,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         }
         for (const m of movieEntries) {
           urls.push(`  <url>
-    <loc>${BASE_URL}/movie/${m.slug}</loc>${m.lastmod ? `
-    <lastmod>${m.lastmod}</lastmod>` : ""}
+    <loc>${BASE_URL}/movie/${m.slug}</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>`);
