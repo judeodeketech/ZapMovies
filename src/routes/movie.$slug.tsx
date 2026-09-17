@@ -15,6 +15,7 @@ import { WhereToWatch } from "@/components/WhereToWatch";
 import { Button } from "@/components/ui/button";
 import { movieBySlugQuery, byGenreQuery, GENRE_NAME_TO_ID } from "@/lib/api/movies-api";
 import { recordRecentlyViewed } from "@/lib/api/user.functions";
+import { isoDate, isoDateTime } from "@/lib/seo-dates";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 
@@ -59,7 +60,7 @@ export const Route = createFileRoute("/movie/$slug")({
             name: m.title,
             description: m.overview,
             image: m.poster,
-            datePublished: m.releaseDate,
+            datePublished: isoDate(m.releaseDate),
             director: { "@type": "Person", name: m.director },
             actor: m.cast.map((c) => ({ "@type": "Person", name: c })),
             genre: m.genreList,
@@ -73,7 +74,7 @@ export const Route = createFileRoute("/movie/$slug")({
                   name: `${m.title} Official Trailer`,
                   description: `Official trailer for ${m.title}`,
                   thumbnailUrl: m.backdrop || m.poster,
-                  uploadDate: m.releaseDate || new Date().toISOString(),
+                  uploadDate: isoDateTime(m.releaseDate) ?? isoDateTime(new Date()),
                   embedUrl: `https://www.youtube.com/embed/${m.youtubeId}`,
                   contentUrl: `https://www.youtube.com/watch?v=${m.youtubeId}`,
                 }

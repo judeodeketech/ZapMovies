@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { rfc822 } from "@/lib/seo-dates";
 
 const BASE_URL = "https://zapmovies.lovable.app";
 
@@ -32,7 +33,7 @@ export const Route = createFileRoute("/releases.xml")({
       <title>${esc(m.title)} — releasing ${m.releaseDate}</title>
       <link>${link}</link>
       <guid isPermaLink="true">${link}</guid>
-      <pubDate>${new Date(`${m.releaseDate}T00:00:00Z`).toUTCString()}</pubDate>
+      ${rfc822(m.releaseDate) ? `<pubDate>${rfc822(m.releaseDate)}</pubDate>` : ""}
       <category>${esc(m.genres?.[0] ?? "Movies")}</category>
       <description>${esc(desc.slice(0, 500))}</description>
       ${m.poster ? `<enclosure url="${esc(m.poster)}" type="image/jpeg" />` : ""}

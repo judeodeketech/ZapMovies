@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { isoDateTime } from "@/lib/seo-dates";
 
 const BASE_URL = "https://zapmovies.lovable.app";
 
@@ -19,20 +20,21 @@ function movieSlug(title: string, releaseDate: string | undefined | null) {
   return year ? `${base}-${year}` : base;
 }
 
-/**
- * Returns a valid ISO-8601 date (YYYY-MM-DD) or undefined.
- * Guards against TMDB returning empty strings, partial dates,
- * or otherwise unparseable values that Google rejects as "Invalid date".
- */
-function toIsoDate(value: string | undefined | null): string | undefined {
-  if (!value || typeof value !== "string") return undefined;
-  const trimmed = value.trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return undefined;
-  const d = new Date(`${trimmed}T00:00:00Z`);
-  if (Number.isNaN(d.getTime())) return undefined;
-  const year = d.getUTCFullYear();
-  if (year < 1900 || year > 2100) return undefined;
-  return trimmed;
+/** Genre ids used to sweep the full catalogue via TMDB discover. */
+const DISCOVER_GENRES: Record<string, number> = {
+  action: 28, adventure: 12, animation: 16, comedy: 35, crime: 80,
+  documentary: 99, drama: 18, family: 10751, fantasy: 14, history: 36,
+  horror: 27, music: 10402, mystery: 9648, romance: 10749, "sci-fi": 878,
+  thriller: 53, war: 10752, western: 37, "tv-movie": 10770,
+};
+
+/** Runs fetches in bounded batches so the worker never opens hundreds of sockets at once. */
+async function inBatches<T>(tasks: (() => Promise<T>)[], size = 20): Promise<T[]> {
+  const out: T[] = [];
+  for (let i = 0; i < tasks.length; i += size) {
+    out.push(...(await Promise.all(tasks.slice(i, i + size).map((t) => t()))));
+  }
+  return out;
 }
 
 const staticPaths = [
@@ -65,24 +67,50 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const TMDB_KEY = "87f56df86185e5f758dbbceba2c174e5";
-        const lists = ["popular", "top_rated", "upcoming", "now_playing"];
-        const pages = [1, 2, 3, 4, 5];
-        const movieEntries: { slug: string; lastmod?: string }[] = [];
+        const TMDB = "https://api.themoviedb.org/3";
+        type Result = { id: number; title?: string; release_date?: string };
+        const getJson = (url: string) => () =>
+          fetch(url)
+            .then((r) => r.json() as Promise<{ results?: Result[] }>)
+            .catch(() => ({ results: [] as Result[] }));
+
+        const movieEntries: { slug: string }[] = [];
         try {
-          const reqs: Promise<{ results: { id: number; title: string; release_date?: string }[] }>[] = [];
-          for (const l of lists) for (const p of pages) {
-            reqs.push(
-              fetch(`https://api.themoviedb.org/3/movie/${l}?api_key=${TMDB_KEY}&page=${p}`)
-                .then((r) => r.json())
-                .catch(() => ({ results: [] }))
+          const urls: string[] = [];
+          // Curated lists — deep pagination
+          for (const l of ["popular", "top_rated", "upcoming", "now_playing"]) {
+            for (let p = 1; p <= 15; p++) urls.push(`${TMDB}/movie/${l}?api_key=${TMDB_KEY}&page=${p}`);
+          }
+          // Trending (day + week)
+          for (let p = 1; p <= 3; p++) {
+            urls.push(`${TMDB}/trending/movie/week?api_key=${TMDB_KEY}&page=${p}`);
+            urls.push(`${TMDB}/trending/movie/day?api_key=${TMDB_KEY}&page=${p}`);
+          }
+          // Every genre the site exposes — this is what makes the sitemap exhaustive
+          for (const id of Object.values(DISCOVER_GENRES)) {
+            for (let p = 1; p <= 12; p++) {
+              urls.push(
+                `${TMDB}/discover/movie?api_key=${TMDB_KEY}&with_genres=${id}&sort_by=popularity.desc&include_adult=false&page=${p}`,
+              );
+            }
+          }
+          // K-Drama / Korean catalogue surfaced under /category/k-drama
+          for (let p = 1; p <= 10; p++) {
+            urls.push(
+              `${TMDB}/discover/movie?api_key=${TMDB_KEY}&with_original_language=ko&sort_by=popularity.desc&include_adult=false&page=${p}`,
             );
           }
-          // Also include weekly trending
-          reqs.push(
-            fetch(`https://api.themoviedb.org/3/trending/movie/week?api_key=${TMDB_KEY}&page=1`)
-              .then((r) => r.json()).catch(() => ({ results: [] }))
-          );
-          const data = await Promise.all(reqs);
+          // Recent + upcoming release years, so nothing new is ever missing
+          const thisYear = new Date().getUTCFullYear();
+          for (const y of [thisYear - 2, thisYear - 1, thisYear, thisYear + 1, thisYear + 2]) {
+            for (let p = 1; p <= 10; p++) {
+              urls.push(
+                `${TMDB}/discover/movie?api_key=${TMDB_KEY}&primary_release_year=${y}&sort_by=popularity.desc&include_adult=false&page=${p}`,
+              );
+            }
+          }
+
+          const data = await inBatches(urls.map(getJson), 25);
           const seen = new Set<string>();
           for (const d of data) {
             for (const m of d.results ?? []) {
@@ -90,7 +118,7 @@ export const Route = createFileRoute("/sitemap.xml")({
               const slug = movieSlug(m.title, m.release_date);
               if (!slug || seen.has(slug)) continue;
               seen.add(slug);
-              movieEntries.push({ slug, lastmod: toIsoDate(m.release_date) });
+              movieEntries.push({ slug });
             }
           }
         } catch {
@@ -136,7 +164,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             .limit(1000);
           for (const r of rows ?? []) {
             const stamp = r.updated_at ?? r.published_at;
-            blogEntries.push({ slug: r.slug, lastmod: stamp ? new Date(stamp).toISOString().slice(0, 10) : undefined });
+            blogEntries.push({ slug: r.slug, lastmod: isoDateTime(stamp) });
           }
         } catch {
           /* blog entries are optional */
@@ -192,8 +220,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         }
         for (const m of movieEntries) {
           urls.push(`  <url>
-    <loc>${BASE_URL}/movie/${m.slug}</loc>${m.lastmod ? `
-    <lastmod>${m.lastmod}</lastmod>` : ""}
+    <loc>${BASE_URL}/movie/${m.slug}</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>`);
