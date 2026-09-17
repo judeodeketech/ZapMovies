@@ -73,7 +73,7 @@ export const Route = createFileRoute("/movie/$slug")({
                   name: `${m.title} Official Trailer`,
                   description: `Official trailer for ${m.title}`,
                   thumbnailUrl: m.backdrop || m.poster,
-                  uploadDate: m.releaseDate || new Date().toISOString(),
+                  uploadDate: isoDateTime(m.releaseDate) ?? isoDateTime(new Date()),
                   embedUrl: `https://www.youtube.com/embed/${m.youtubeId}`,
                   contentUrl: `https://www.youtube.com/watch?v=${m.youtubeId}`,
                 }
