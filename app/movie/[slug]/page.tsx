@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { Building2, CalendarDays, Clock, Film, Globe2, Play, Star, Tv, Users } from "lucide-react"
 import { MoviePlayer } from "@/components/movie-player"
+import { AdSlot } from "@/components/ad-slot"
 import { WatchButtons } from "@/components/watch-buttons"
 import { MovieRow } from "@/components/movie-row"
 import { QualityBadge } from "@/components/quality-badge"
@@ -104,12 +105,13 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
         <section className="mt-8 rounded-2xl border border-border bg-card/30 p-3 sm:p-5">
           <h2 className="mb-4 text-lg font-bold text-foreground sm:text-xl">Play the full movie</h2>
           <MoviePlayer tmdbId={movie.tmdb_id ?? movie.tmdbId} vidsrcBaseUrl={process.env.VIDSRC_BASE_URL} />
+          <AdSlot size="banner" adKey={process.env.adstera468 || process.env.key_2 || process.env.key} />
           <div className="mt-5"><WatchButtons movie={movie} only="actions" /></div>
         </section>
 
         {(movie.whereToWatch?.length ?? 0) > 0 && <section className="mt-8 rounded-xl border border-border bg-card/40 p-5"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-sm font-bold"><Tv className="size-4 text-primary" />Where to Watch {movie.title}</h2><span className="flex items-center gap-1 text-[10px] text-muted-foreground"><Globe2 className="size-3" />United States</span></div><p className="mt-1 text-[11px] text-muted-foreground">Streaming availability may vary by region.</p><div className="mt-4 flex flex-wrap gap-2">{movie.whereToWatch?.map((provider) => <span key={provider} className="rounded-md border border-border bg-background px-3 py-2 text-xs font-medium">{provider}</span>)}</div></section>}
 
-        {people.length > 0 && <section className="mt-10"><h2 className="flex items-center gap-2 text-base font-bold"><Users className="size-4 text-primary" />Cast</h2><div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9">{people.map((person) => <div key={person.name} className="min-w-0"><div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-muted">{person.image ? <Image src={person.image} alt={person.name} fill sizes="120px" className="object-cover" /> : <div className="flex h-full items-center justify-center text-[10px] text-muted-foreground">No photo</div>}</div><p className="mt-2 truncate text-[10px] font-semibold">{person.name}</p><p className="truncate text-[9px] text-muted-foreground">Cast member</p></div>)}</div></section>}
+        {people.length > 0 && <section className="mt-10"><h2 className="flex items-center gap-2 text-base font-bold"><Users className="size-4 text-primary" />Cast</h2><div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9">{people.map((person) => <a key={person.name} href={person.id ? `/person/${person.id}` : `/movies?query=${encodeURIComponent(person.name)}`} className="group min-w-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"><div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-muted"><Image src={person.image || "/placeholder.svg"} alt={`${person.name} profile`} fill sizes="120px" className="object-cover transition duration-200 group-hover:scale-105" /></div><p className="mt-2 truncate text-[10px] font-semibold group-hover:text-primary">{person.name}</p><p className="truncate text-[9px] text-muted-foreground">View cast details</p></a>)}</div></section>}
 
         {(movie.productionCompanies?.length ?? 0) > 0 && <section className="mt-10"><h2 className="flex items-center gap-2 text-base font-bold"><Building2 className="size-4 text-primary" />Production Companies</h2><div className="mt-4 flex flex-wrap gap-3">{movie.productionCompanies?.map((company) => <span key={company} className="rounded-lg border border-border bg-card px-4 py-3 text-xs font-medium">{company}</span>)}</div></section>}
 

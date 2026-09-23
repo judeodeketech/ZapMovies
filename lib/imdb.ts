@@ -354,7 +354,7 @@ export async function getMovieDetail(id: string): Promise<Movie | null> {
       genres?: { name: string }[]
       production_companies?: { name: string }[]
       credits?: {
-        cast?: { name: string; profile_path?: string | null }[]
+        cast?: { id: number; name: string; profile_path?: string | null }[]
         crew?: { job: string; name: string }[]
       }
       videos?: { results?: { key: string; site: string; type: string; official?: boolean }[] }
@@ -367,6 +367,7 @@ export async function getMovieDetail(id: string): Promise<Movie | null> {
     const director = data.credits?.crew?.find((person) => person.job === "Director" || person.job === "Executive Producer")?.name ?? ""
     const trailer = data.videos?.results?.find((video) => video.site === "YouTube" && video.type === "Trailer" && video.official) ?? data.videos?.results?.find((video) => video.site === "YouTube" && video.type === "Trailer")
     const castImages = data.credits?.cast?.slice(0, 8).map((person) => ({
+      id: person.id,
       name: person.name,
       image: person.profile_path ? `${TMDB_PROFILE_IMAGE_BASE}${person.profile_path}` : "",
     })) ?? []
@@ -426,6 +427,31 @@ export async function getCatalogPage(type: "movie" | "tv", page = 1, upcoming = 
   const path = upcoming ? `/${type}/upcoming` : `/${type}/${type === "movie" ? "popular" : "popular"}`
   const data = await tmdbFetch<TmdbResponse & { total_pages?: number }>(`${path}?page=${Math.max(1, page)}`)
   const movies = (data?.results ?? []).map((item, index) => toTmdbMedia(item, index, type, upcoming)).filter(Boolean) as Movie[]
+  return { movies, totalPages: data?.total_pages ?? 1, page }
+}
+
+export type PersonDetail = {
+  id: number
+  name: string
+  biography: string
+  profileImage: string
+  birthday?: string
+  placeOfBirth?: string
+  knownForDepartment?: string
+  credits: Movie[]
+}
+
+export async function getPersonDetail(id: string): Promise<PersonDetail | null> {
+  if (!/^\d+$/.test(id)) return null
+  const data = await tmdbFetch<{ id: number; name: string; biography?: string; profile_path?: string | null; birthday?: string; place_of_birth?: string; known_for_department?: string; combined_credits?: { cast?: Array<{ id: number; media_type: "movie" | "tv"; title?: string; name?: string; overview?: string; poster_path?: string | null; backdrop_path?: string | null; release_date?: string; first_air_date?: string; vote_average?: number; genre_ids?: number[] }> } }>(`/person/${id}?append_to_response=combined_credits`)
+  if (!data?.id || !data.name) return null
+  const credits = (data.combined_credits?.cast ?? []).filter((item) => item.poster_path).slice(0, 24).map((item, index) => toTmdbMedia(item, index, item.media_type)).filter(Boolean) as Movie[]
+  return { id: data.id, name: data.name, biography: data.biography ?? "", profileImage: data.profile_path ? `${TMDB_PROFILE_IMAGE_BASE}${data.profile_path}` : "", birthday: data.birthday, placeOfBirth: data.place_of_birth, knownForDepartment: data.known_for_department, credits }
+}
+
+export async function getLatestMovies(page = 1): Promise<CatalogPage> {
+  const data = await tmdbFetch<TmdbResponse & { total_pages?: number }>(`/discover/movie?include_adult=false&sort_by=primary_release_date.desc&page=${Math.max(1, page)}`)
+  const movies = (data?.results ?? []).map((item, index) => toTmdbMedia(item, index, "movie")).filter(Boolean) as Movie[]
   return { movies, totalPages: data?.total_pages ?? 1, page }
 }
 

@@ -1,6 +1,8 @@
 import { Hero } from "@/components/hero"
 import { HomeSeoSections } from "@/components/home-seo-sections"
-import { getMoviePool } from "@/lib/imdb"
+import { getCatalogPage, getMoviePool } from "@/lib/imdb"
+import { MovieRow } from "@/components/movie-row"
+import { Zap } from "lucide-react"
 import { pickFeatured } from "@/lib/movies"
 
 export const revalidate = 3600
@@ -11,7 +13,7 @@ export const metadata = {
 }
 
 export default async function HomePage() {
-  const pool = await getMoviePool()
+  const [pool, upcoming] = await Promise.all([getMoviePool(), getCatalogPage("movie", 1, true)])
   const featured = pickFeatured(pool)
 
   if (!featured) {
@@ -34,6 +36,7 @@ export default async function HomePage() {
           <p className="mx-auto mt-3 max-w-3xl leading-7 text-muted-foreground">Discover movies online, watch movies online, and find TV series worth watching. Explore popular films, free movies online, new releases, and movies to watch online across every genre.</p>
         </section>
         <HomeSeoSections movies={pool.filter((movie) => movie.mediaType !== "tv")} series={pool.filter((movie) => movie.mediaType === "tv")} />
+        <MovieRow title="Upcoming Movies" href="/movies/new" icon={<Zap className="size-5" />} movies={upcoming.movies} />
         <section className="mx-auto mt-10 max-w-4xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
           <div className="mt-4 space-y-3">

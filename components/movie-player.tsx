@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Check, Maximize, RefreshCw } from "lucide-react"
-import { DEFAULT_VIDEO_SERVER, getVideoServer, VIDEO_SERVERS, type VideoServer } from "@/lib/video-servers"
+import { Maximize, RefreshCw } from "lucide-react"
+import { DEFAULT_VIDEO_SERVER, getVideoServer, type VideoServer } from "@/lib/video-servers"
 
 interface MoviePlayerProps {
   tmdbId?: number | null
@@ -78,12 +78,7 @@ export function MoviePlayer({ tmdbId, vidsrcBaseUrl = "https://vidsrc.sbs" }: Mo
         )}
         <button type="button" onClick={toggleFullscreen} aria-label="Enter fullscreen landscape mode" className="absolute bottom-3 right-3 z-40 grid size-10 place-items-center rounded-full bg-black/70 text-white transition hover:bg-black" title="Fullscreen"><Maximize className="size-5" /></button>
       </div>
-      <section aria-labelledby="video-servers-title" className="rounded-xl border border-border bg-card/40 p-4">
-        <h3 id="video-servers-title" className="text-sm font-bold text-foreground">Video Servers</h3>
-        <div className="mt-3 flex max-w-full flex-wrap gap-2">
-          {VIDEO_SERVERS.map((item) => <button key={item.id} type="button" disabled={serverId === item.id && !loaded && !failed} onClick={() => setServerId(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${serverId === item.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-foreground hover:border-primary/60"}`}><span>{item.name}</span>{item.recommended && <span className={serverId === item.id ? "text-primary-foreground/80" : "text-primary"}>Recommended</span>}{serverId === item.id && <Check className="size-4" />}</button>)}
-        </div>
-      </section>
+
     </div>
   )
 }

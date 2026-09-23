@@ -32,7 +32,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <TrailerProvider>
           <SiteHeader />
           <main>{children}</main>
-          <AdSlot size="banner" adKey={process.env.adstera468 || process.env.key_2 || process.env.key} />
           <SiteFooter />
           <AdSlot size="sticky" adKey={process.env.adsterra320 || process.env.key} />
   </TrailerProvider>
