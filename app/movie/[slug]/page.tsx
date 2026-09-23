@@ -103,7 +103,7 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
         </section>
 
         <section className="mt-8 rounded-2xl border border-border bg-card/30 p-3 sm:p-5">
-          <h2 className="mb-4 text-lg font-bold text-foreground sm:text-xl">Play the full movie</h2>
+          <h2 className="mb-4 text-lg font-bold text-foreground sm:text-xl">Double tap on the play button to start movie</h2>
           <MoviePlayer tmdbId={movie.tmdb_id ?? movie.tmdbId} vidsrcBaseUrl={process.env.VIDSRC_BASE_URL} />
           <AdSlot size="banner" adKey={process.env.adstera468 || process.env.key_2 || process.env.key} />
           <div className="mt-5"><WatchButtons movie={movie} only="actions" /></div>
