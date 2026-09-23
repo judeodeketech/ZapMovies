@@ -1,0 +1,46 @@
+import { Hero } from "@/components/hero"
+import { HomeSeoSections } from "@/components/home-seo-sections"
+import { getMoviePool } from "@/lib/imdb"
+import { pickFeatured } from "@/lib/movies"
+
+export const revalidate = 3600
+
+export const metadata = {
+  title: "ZapMovies – Watch Movies Online & Discover TV Series",
+  description: "Watch movies online and discover TV series on ZapMovies. Explore popular movies, new releases, action, comedy, horror, romance, sci-fi, drama and more.",
+}
+
+export default async function HomePage() {
+  const pool = await getMoviePool()
+  const featured = pickFeatured(pool)
+
+  if (!featured) {
+    return (
+      <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 px-4 text-center">
+        <h1 className="font-serif text-3xl font-bold text-foreground">Catalog unavailable</h1>
+        <p className="max-w-md text-muted-foreground">
+          We couldn&apos;t reach the movie service right now. Please refresh in a moment.
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <Hero movie={featured} trending={pool.filter((item) => item.isTrending && item.backdrop).slice(0, 10)} />
+      <div className="relative z-10 -mt-8 pb-10">
+        <section className="mx-auto max-w-5xl px-4 pb-4 pt-8 text-center sm:px-6 lg:px-8">
+          <h1 className="text-3xl font-bold text-foreground sm:text-4xl">Watch Movies Online &amp; Discover TV Series</h1>
+          <p className="mx-auto mt-3 max-w-3xl leading-7 text-muted-foreground">Discover movies online, watch movies online, and find TV series worth watching. Explore popular films, free movies online, new releases, and movies to watch online across every genre.</p>
+        </section>
+        <HomeSeoSections movies={pool.filter((movie) => movie.mediaType !== "tv")} series={pool.filter((movie) => movie.mediaType === "tv")} />
+        <section className="mx-auto mt-10 max-w-4xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
+          <div className="mt-4 space-y-3">
+            {[['What movies can I watch online on ZapMovies?', 'Browse the Movies section to explore popular, latest, new, and genre-based titles.'], ['How can I find popular movies?', 'Use the Popular Movies link or browse the homepage recommendations sorted by popularity.'], ['Where can I find the latest movies?', 'Open Latest Movies to see recently released titles from the catalog.'], ['What genres of movies are available?', 'ZapMovies includes action, comedy, horror, romance, sci-fi, drama, and more when titles are available.'], ['Can I browse movies by genre?', 'Yes. Use the genre links on the Movies page or the homepage category sections.'], ['Where can I find TV series?', 'Visit Popular TV Series or open the TV Series section to browse shows and episodes.'], ['How do I find movies to watch online?', 'Search by title, browse recommendations, or explore a genre to find your next movie.']].map(([question, answer]) => <details key={question} className="rounded-lg border border-border bg-card/40 px-4 py-3"><summary className="cursor-pointer font-medium">{question}</summary><p className="mt-2 text-sm leading-6 text-muted-foreground">{answer}</p></details>)}
+          </div>
+        </section>
+      </div>
+    </>
+  )
+}
