@@ -429,6 +429,20 @@ export async function getCatalogPage(type: "movie" | "tv", page = 1, upcoming = 
   return { movies, totalPages: data?.total_pages ?? 1, page }
 }
 
+export async function getSitemapCatalog(pageCount = 25): Promise<Movie[]> {
+  const pages = Array.from({ length: pageCount }, (_, index) => index + 1)
+  const results = await Promise.all([
+    ...pages.map((page) => getCatalogPage("movie", page)),
+    ...pages.map((page) => getCatalogPage("tv", page)),
+  ])
+  const unique = new Map<string, Movie>()
+  for (const movie of results.flatMap((result) => result.movies)) {
+    const key = `${movie.mediaType ?? "movie"}:${movie.tmdb_id ?? movie.imdbId}:${movie.slug}`
+    if (!unique.has(key)) unique.set(key, movie)
+  }
+  return Array.from(unique.values())
+}
+
 export async function searchTmdb(query: string): Promise<Movie[]> {
   const data = await tmdbFetch<TmdbResponse & { total_results?: number }>(`/search/multi?query=${encodeURIComponent(query.trim())}&page=1&include_adult=false`)
   return (data?.results ?? [])
