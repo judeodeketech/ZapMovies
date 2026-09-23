@@ -27,7 +27,7 @@ export type Movie = {
   backdrop?: string
   mediaType?: "movie" | "tv"
   isUpcoming?: boolean
-  castImages?: { name: string; image: string }[]
+  castImages?: { id?: number; name: string; image: string }[]
   productionCompanies?: string[]
   whereToWatch?: string[]
 }
