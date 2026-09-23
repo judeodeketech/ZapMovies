@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Maximize, RefreshCw } from "lucide-react"
-import { DEFAULT_VIDEO_SERVER, getVideoServer, type VideoServer } from "@/lib/video-servers"
+import { DEFAULT_VIDEO_SERVER, getVideoServer, VIDEO_SERVERS, type VideoServer } from "@/lib/video-servers"
 
 interface MoviePlayerProps {
   tmdbId?: number | null
