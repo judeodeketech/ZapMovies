@@ -442,7 +442,7 @@ export type PersonDetail = {
 }
 
 export async function getPersonDetail(id: string): Promise<PersonDetail | null> {
-  if (!/^\\d+$/.test(id)) return null
+  if (!/^\d+$/.test(id)) return null
   const data = await tmdbFetch<{ id: number; name: string; biography?: string; profile_path?: string | null; birthday?: string; place_of_birth?: string; known_for_department?: string; combined_credits?: { cast?: Array<{ id: number; media_type: "movie" | "tv"; title?: string; name?: string; overview?: string; poster_path?: string | null; backdrop_path?: string | null; release_date?: string; first_air_date?: string; vote_average?: number; genre_ids?: number[] }> } }>(`/person/${id}?append_to_response=combined_credits`)
   if (!data?.id || !data.name) return null
   const credits = (data.combined_credits?.cast ?? []).filter((item) => item.poster_path).slice(0, 24).map((item, index) => toTmdbMedia(item, index, item.media_type)).filter(Boolean) as Movie[]
