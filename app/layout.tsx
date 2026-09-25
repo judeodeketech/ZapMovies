@@ -12,9 +12,13 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", weight: ["500", "600", "700", "800", "900"], display: "swap" })
 
 export const metadata: Metadata = {
-  title: "ZapMovies | Free Movies Online, Movies & TV Series",
-  description: "ZapMovies is your destination to discover movies and TV series online. Explore a wide selection of popular movies, new releases, classic films, action movies, comedy movies, horror movies, thrillers, romance, sci-fi, drama, adventure and more. Find movies to watch online, explore trending titles, discover popular films, and browse TV series by genre.\nWhether you're looking for free movies online, movies online, online movies, or something new to watch, ZapMovies makes it easy to discover movies and series in one place. Browse movie details, cast information, genres, release dates, trailers and more to find your next movie or series.\nDiscover movies online, explore TV series, and find something worth watching on ZapMovies.",
-  keywords: ["movies", "trailers", "streaming", "4K", "cinema", "film"],
+  metadataBase: new URL("https://zapmovie.vercel.app"),
+  title: { default: "ZapMovies | Movies & TV Series", template: "%s | ZapMovies" },
+  description: "Discover movies and TV series by genre, release date, cast, ratings, and popularity on ZapMovies.",
+  keywords: ["movies", "TV series", "movie genres", "new releases", "movie trailers"],
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: "ZapMovies", title: "ZapMovies | Movies & TV Series", description: "Discover movies and TV series by genre, release date, cast, ratings, and popularity on ZapMovies", url: "/", images: [{ url: "/opengraph-image" }] },
+  twitter: { card: "summary_large_image", title: "ZapMovies | Movies & TV Series", description: "Discover movies and TV series on ZapMovies.", images: ["/opengraph-image"] },
   verification: {
     google: "9mkbAnQhpWOzrxd3-iE-BbSzceBxiDk-hFtYaverzM4",
     other: {

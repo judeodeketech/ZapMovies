@@ -11,7 +11,7 @@ type Props = { params: Promise<{ id: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const person = await getPersonDetail(id)
-  return person ? { title: `${person.name} – Movies & TV Series | ZapMovies`, description: `Explore movies and TV series featuring ${person.name} on ZapMovies.` } : { title: "Cast Member | ZapMovies" }
+  return person ? { title: `${person.name} – Movies & TV Series`, description: `Explore movies and TV series featuring ${person.name} on ZapMovies.`, alternates: { canonical: `/person/${person.id}` }, openGraph: { type: "profile", title: `${person.name} – ZapMovies`, description: `Explore movies and TV series featuring ${person.name} on ZapMovies.`, images: person.profileImage ? [person.profileImage] : ["/opengraph-image"] }, twitter: { card: "summary_large_image", title: `${person.name} – ZapMovies`, images: person.profileImage ? [person.profileImage] : ["/opengraph-image"] } } : { title: "Cast Member", description: "Explore cast and crew details on ZapMovies.", robots: { index: false, follow: true } }
 }
 
 export default async function PersonPage({ params }: Props) {

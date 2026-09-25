@@ -21,12 +21,12 @@ export function MovieSeoContent({ movie, relatedCount }: { movie: Movie; related
 }
 
 export function MovieJsonLd({ movie, url }: { movie: Movie; url: string }) {
-  const data = { "@context": "https://schema.org", "@type": "Movie", name: movie.title, image: movie.poster ? [movie.poster] : undefined, description: movie.description, dateCreated: movie.year ? `${movie.year}-01-01` : undefined, genre: movie.genres, duration: movie.runtime ? `PT${movie.runtime}M` : undefined, director: movie.director ? { "@type": "Person", name: movie.director } : undefined, actor: movie.cast.slice(0, 10).map((name) => ({ "@type": "Person", name })), aggregateRating: movie.rating > 0 ? { "@type": "AggregateRating", ratingValue: movie.rating, bestRating: 10 } : undefined, url }
+  const data = { "@context": "https://schema.org", "@type": "Movie", name: movie.title, image: movie.poster ? [movie.poster] : undefined, description: movie.description, dateCreated: movie.year ? `${movie.year}-01-01` : undefined, genre: movie.genres, duration: movie.runtime ? `PT${movie.runtime}M` : undefined, director: movie.director ? { "@type": "Person", name: movie.director } : undefined, actor: movie.cast.slice(0, 10).map((name) => ({ "@type": "Person", name })), aggregateRating: movie.rating > 0 ? { "@type": "AggregateRating", ratingValue: movie.rating, bestRating: 10, worstRating: 0, ratingCount: 1 } : undefined, url }
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
 }
 
 export function SeriesJsonLd({ series, url }: { series: Movie; url: string }) {
-  const data = { "@context": "https://schema.org", "@type": "TVSeries", name: series.title, image: series.poster ? [series.poster] : undefined, description: series.description, genre: series.genres, dateCreated: series.year ? `${series.year}-01-01` : undefined, actor: series.cast.slice(0, 10).map((name) => ({ "@type": "Person", name })), aggregateRating: series.rating > 0 ? { "@type": "AggregateRating", ratingValue: series.rating, bestRating: 10 } : undefined, url }
+  const data = { "@context": "https://schema.org", "@type": "TVSeries", name: series.title, image: series.poster ? [series.poster] : undefined, description: series.description, genre: series.genres, dateCreated: series.year ? `${series.year}-01-01` : undefined, actor: series.cast.slice(0, 10).map((name) => ({ "@type": "Person", name })), aggregateRating: series.rating > 0 ? { "@type": "AggregateRating", ratingValue: series.rating, bestRating: 10, worstRating: 0, ratingCount: 1 } : undefined, url }
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
 }
 
