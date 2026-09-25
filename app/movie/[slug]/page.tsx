@@ -8,7 +8,7 @@ import { WatchButtons } from "@/components/watch-buttons"
 import { MovieRow } from "@/components/movie-row"
 import { QualityBadge } from "@/components/quality-badge"
 import { BreadcrumbJsonLd, Breadcrumbs, MovieJsonLd, MovieSeoContent } from "@/components/seo-content"
-import { getMovieBySlug, getMovieDetail, getMoviePool } from "@/lib/imdb"
+import { getMovieBySlug, getMovieDetail, getMoviePool, getSimilarTitles } from "@/lib/imdb"
 import { formatRuntime, getRelated, type Movie } from "@/lib/movies"
 
 export const revalidate = 3600
@@ -51,7 +51,7 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
   if (!resolved) notFound()
   const { movie, pool } = resolved
   if (movie.mediaType === "tv") redirect(`/series/${movie.slug}`)
-  const related = getRelated(pool, movie)
+  const related = movie.tmdb_id ? await getSimilarTitles(movie.tmdb_id, movie.mediaType === "tv" ? "tv" : "movie") : getRelated(pool, movie)
   const people = movie.castImages?.length ? movie.castImages : movie.cast.map((name) => ({ name, image: "" }))
 
   const siteUrl = "https://zapmovie.vercel.app"

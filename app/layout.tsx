@@ -6,6 +6,7 @@ import { TrailerProvider } from "@/components/trailer-provider"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import { AdSlot } from "@/components/ad-slot"
+import { InstallPrompt } from "@/components/install-prompt"
 import "./globals.css"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" })
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main>{children}</main>
           <SiteFooter />
           <AdSlot size="sticky" adKey={process.env.adsterra320 || process.env.key} />
+          <InstallPrompt />
   </TrailerProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "ZapMovies", url: "https://zapmovie.vercel.app", description: "Watch movies online and discover TV series on ZapMovies." }) }} />
         <Analytics />
