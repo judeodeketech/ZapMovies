@@ -333,6 +333,11 @@ export async function getMoviePool(): Promise<Movie[]> {
 }
 
 /** Full details for one title, using the matching provider for the catalog id. */
+export async function getSimilarTitles(id: number, type: "movie" | "tv", page = 1): Promise<Movie[]> {
+  const data = await tmdbFetch<TmdbResponse>(`/${type}/${id}/similar?page=${Math.max(1, page)}`)
+  return (data?.results ?? []).map((item, index) => toTmdbMedia(item, index, type)).filter(Boolean) as Movie[]
+}
+
 export async function getMovieDetail(id: string): Promise<Movie | null> {
   if (id.startsWith("tmdb-")) {
     const [, mediaType, rawId] = id.split("-")
