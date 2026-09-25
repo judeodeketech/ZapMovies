@@ -14,6 +14,11 @@ const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfa
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://zapmovie.vercel.app"),
+  icons: {
+    icon: [{ url: "/favicon.png", type: "image/png" }],
+    shortcut: ["/favicon.png"],
+    apple: [{ url: "/favicon.png", type: "image/png" }],
+  },
   title: { default: "ZapMovies | Movies & TV Series", template: "%s | ZapMovies" },
   description: "Discover movies and TV series by genre, release date, cast, ratings, and popularity on ZapMovies.",
   keywords: ["movies", "TV series", "movie genres", "new releases", "movie trailers"],
