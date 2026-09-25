@@ -30,6 +30,6 @@ export default async function SeriesDetailPage({ params }: { params: Promise<{ s
     </section>
     <section className="mt-8 max-w-3xl"><h2 className="text-xl font-bold">Overview</h2><p className="mt-3 leading-7 text-muted-foreground">Watch {series.title} online and explore its story, genres, rating, and seasons.</p></section>
     <h2 className="mt-8 text-xl font-bold">Seasons &amp; Episodes</h2>
-    {seasons.length > 0 ? <SeriesWatchClient series={series} seasons={seasons} vidsrcBaseUrl={process.env.VIDSRC_BASE_URL} /> : <div className="mt-8 rounded-xl border border-border bg-card p-6 text-muted-foreground">Episodes unavailable for this series.</div>}
+    {seasons.length > 0 ? <SeriesWatchClient series={series} seasons={seasons} vidsrcBaseUrl={process.env.VIDSRC_BASE_URL} adKey={process.env.adstera468 || process.env.key_2 || process.env.key} /> : <div className="mt-8 rounded-xl border border-border bg-card p-6 text-muted-foreground">Episodes unavailable for this series.</div>}
   </main>
 }
