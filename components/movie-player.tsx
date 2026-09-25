@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Maximize, RefreshCw } from "lucide-react"
-import { DEFAULT_VIDEO_SERVER, getVideoServer, VIDEO_SERVERS, type VideoServer } from "@/lib/video-servers"
+import { DEFAULT_VIDEO_SERVER, getVideoServer, type VideoServer } from "@/lib/video-servers"
 
 interface MoviePlayerProps {
   tmdbId?: number | null
@@ -87,9 +87,6 @@ export function MoviePlayer({ tmdbId, vidsrcBaseUrl = "https://vidsrc.sbs" }: Mo
           <iframe key={`${server.id}-${tmdbId}`} src={server.id === "vidsrc" ? `${vidsrcBaseUrl.replace(/\/$/, "")}/embed/movie/${tmdbId}` : server.movieUrl(tmdbId)} title={`${server.name} movie player`} className="absolute inset-0 size-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="origin" onLoad={() => setLoaded(true)} onError={() => setFailed(true)} />
         )}
         <button type="button" onClick={toggleFullscreen} aria-label="Enter fullscreen landscape mode" className="absolute bottom-3 right-3 z-40 grid size-10 place-items-center rounded-full bg-black/70 text-white transition hover:bg-black" title="Fullscreen"><Maximize className="size-5" /></button>
-      </div>
-      <div className="flex flex-wrap items-center gap-2" aria-label="Video servers">
-        {VIDEO_SERVERS.map((item) => <button key={item.id} type="button" onClick={() => setServerId(item.id)} aria-pressed={serverId === item.id} className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${serverId === item.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:border-primary/60"}`}>{item.name}</button>)}
       </div>
     </div>
   )

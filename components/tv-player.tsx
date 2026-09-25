@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { Maximize, RefreshCw } from "lucide-react"
 
 interface TVPlayerProps {
   tmdbId?: number | null
@@ -11,46 +12,66 @@ interface TVPlayerProps {
 
 export function TVPlayer({ tmdbId, seasonNumber, episodeNumber, vidsrcBaseUrl = "https://vidsrc.sbs" }: TVPlayerProps) {
   const [loaded, setLoaded] = useState(false)
-  const [shieldEnabled, setShieldEnabled] = useState(true)
-  const shieldTimerRef = useRef<number | null>(null)
-  const shieldClickCountRef = useRef(0)
+  const [failed, setFailed] = useState(false)
+  const playerRef = useRef<HTMLDivElement>(null)
+  const restoreTimerRef = useRef<number | null>(null)
   const valid = tmdbId && Number.isInteger(tmdbId) && tmdbId > 0 && Number.isInteger(seasonNumber) && seasonNumber > 0 && Number.isInteger(episodeNumber) && episodeNumber > 0
 
-  useEffect(() => () => { if (shieldTimerRef.current) window.clearTimeout(shieldTimerRef.current) }, [])
+  useEffect(() => {
+    setLoaded(false)
+    setFailed(false)
+  }, [tmdbId, seasonNumber, episodeNumber])
 
-  function passClickToPlayer() {
+  useEffect(() => {
+    const wrapper = playerRef.current
+    if (!wrapper) return
     const originalOpen = window.open
-    window.open = (() => null) as typeof window.open
-    shieldClickCountRef.current += 1
-    setShieldEnabled(false)
-    if (shieldTimerRef.current) window.clearTimeout(shieldTimerRef.current)
-    const timeout = shieldClickCountRef.current <= 3 ? 400 : 200
-    shieldTimerRef.current = window.setTimeout(() => { window.open = originalOpen; setShieldEnabled(true) }, timeout)
+    const originalCreateElement = document.createElement
+    const createElement = originalCreateElement.bind(document)
+    const handleCapturedClick = () => {
+      window.open = (() => null) as typeof window.open
+      document.createElement = ((tagName: string, options?: ElementCreationOptions) => {
+        const element = createElement(tagName, options)
+        if (tagName.toLowerCase() === "a") element.setAttribute("target", "_self")
+        return element
+      }) as typeof document.createElement
+      if (restoreTimerRef.current) window.clearTimeout(restoreTimerRef.current)
+      restoreTimerRef.current = window.setTimeout(() => {
+        window.open = originalOpen
+        document.createElement = originalCreateElement
+      }, 150)
+    }
+    wrapper.addEventListener("click", handleCapturedClick, { capture: true })
+    return () => {
+      wrapper.removeEventListener("click", handleCapturedClick, { capture: true })
+      if (restoreTimerRef.current) window.clearTimeout(restoreTimerRef.current)
+      window.open = originalOpen
+      document.createElement = originalCreateElement
+    }
+  }, [])
+
+  async function toggleFullscreen() {
+    const element = playerRef.current
+    if (!element) return
+    try {
+      if (!document.fullscreenElement) {
+        await element.requestFullscreen?.()
+        const orientation = screen.orientation as ScreenOrientation & { lock?: (mode: OrientationLockType) => Promise<void> }
+        try { await orientation?.lock?.("landscape") } catch {}
+      } else {
+        await document.exitFullscreen?.()
+        try { screen.orientation?.unlock?.() } catch {}
+      }
+    } catch {}
   }
 
-  if (!valid) {
-    return (
-      <div className="flex aspect-video w-full items-center justify-center rounded-xl border border-border bg-card text-sm text-muted-foreground">
-        Video unavailable
-      </div>
-    )
-  }
+  if (!valid) return <div className="flex aspect-video w-full items-center justify-center rounded-xl border border-border bg-card text-sm text-muted-foreground">Video unavailable</div>
 
   return (
-    <div className="space-y-3">
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border bg-slate-950 shadow-2xl">
-        <div aria-hidden="true" onClick={passClickToPlayer} className={`absolute inset-x-0 top-0 z-30 h-[85%] cursor-pointer bg-transparent ${shieldEnabled ? "pointer-events-auto" : "pointer-events-none"}`} />
-      {!loaded && <div className="absolute inset-0 animate-pulse bg-muted/20" aria-label="Loading video" />}
-      <iframe
-        src={`${vidsrcBaseUrl.replace(/\/$/, "")}/embed/tv/${tmdbId}/${seasonNumber}/${episodeNumber}`}
-        title={`TV episode ${seasonNumber} episode ${episodeNumber}`}
-        className="absolute inset-0 size-full border-0"
-        allow="autoplay; fullscreen; picture-in-picture"
-        allowFullScreen
-        referrerPolicy="origin"
-        onLoad={() => setLoaded(true)}
-      />
-      </div>
+    <div ref={playerRef} className="relative aspect-video w-full overflow-hidden rounded-xl border border-border bg-slate-950 shadow-2xl">
+      {!loaded && !failed && <div className="absolute inset-0 z-10 animate-pulse bg-muted/20" aria-label="Loading video" />}
+      {failed ? <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center text-sm text-muted-foreground"><p>Unable to load this episode.</p><button type="button" onClick={() => { setFailed(false); setLoaded(false) }} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-semibold text-foreground hover:bg-secondary"><RefreshCw className="size-4" />Retry</button></div> : <iframe key={`${tmdbId}-${seasonNumber}-${episodeNumber}`} src={`${vidsrcBaseUrl.replace(/\/$/, "")}/embed/tv/${tmdbId}/${seasonNumber}/${episodeNumber}`} title={`TV episode ${seasonNumber} episode ${episodeNumber}`} className="absolute inset-0 size-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="origin" onLoad={() => setLoaded(true)} onError={() => setFailed(true)} />}
+      <button type="button" onClick={toggleFullscreen} aria-label="Enter fullscreen landscape mode" className="absolute bottom-3 right-3 z-40 grid size-10 place-items-center rounded-full bg-black/70 text-white transition hover:bg-black" title="Fullscreen"><Maximize className="size-5" /></button>
     </div>
   )
 }
