@@ -1,6 +1,6 @@
 "use client"
 
-import { ExternalLink, Play, Plus, Share2 } from "lucide-react"
+import { ExternalLink, Play, Plus } from "lucide-react"
 import type { Movie } from "@/lib/movies"
 import { useTrailer } from "@/components/trailer-provider"
 
@@ -35,15 +35,6 @@ export function WatchButtons({ movie, only }: { movie: Movie; only?: "trailer" |
         <ExternalLink className="size-4" />
         Watch Online
       </a>
-      <button
-        className="flex size-12 items-center justify-center rounded-full border border-border bg-background/50 text-foreground backdrop-blur transition hover:bg-secondary"
-        onClick={async () => {
-          const url = window.location.href
-          if (navigator.share) await navigator.share({ title: movie.title, url })
-          else await navigator.clipboard.writeText(url)
-        }}
-        aria-label="Share movie"
-      />
       </>}
     </div>
   )
