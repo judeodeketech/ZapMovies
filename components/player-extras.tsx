@@ -46,7 +46,7 @@ export function PlayerExtras({ id, type, title, season, episode }: PlayerExtrasP
           <p className="mt-1 text-sm text-muted-foreground">Download the video file directly. Select a quality below.</p>
         </div>
         <div className="flex flex-wrap gap-2" aria-label="Video quality">
-          {qualities.map((quality) => <a key={quality} href={`https://yt2save.com/vidsrc?quality=${quality.replace("p", "")}`} target="_blank" rel="noopener noreferrer" onClick={() => setSelectedQuality(quality)} aria-label={`Download ${quality} version`} className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${selectedQuality === quality ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground hover:bg-secondary/80"}`}><Gauge className="mr-1 inline size-4" />{quality}</a>)}
+          {qualities.map((quality) => <button key={quality} type="button" onClick={() => setSelectedQuality(quality)} aria-pressed={selectedQuality === quality} aria-label={`Select ${quality} quality`} className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${selectedQuality === quality ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground hover:bg-secondary/80"}`}><Gauge className="mr-1 inline size-4" />{quality}</button>)}
         </div>
         <p className="text-xs text-muted-foreground">{title}{episodeLabel}</p>
       </section>
