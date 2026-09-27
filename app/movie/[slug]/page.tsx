@@ -103,7 +103,7 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
           </div>
         </section>
 
-        <section className="mt-8 rounded-2xl border border-border bg-card/30 p-3 sm:p-5">
+        <section className="mt-8 w-full rounded-2xl border border-border bg-card/30 p-1 sm:p-2">
           <MoviePlayer tmdbId={movie.tmdb_id ?? movie.tmdbId} vidsrcBaseUrl={process.env.VIDSRC_BASE_URL} />
           <AdSlot size="banner" adKey={process.env.adstera468 || process.env.key_2 || process.env.key} />
           <ShareBar title={movie.title} />

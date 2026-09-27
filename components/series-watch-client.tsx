@@ -21,7 +21,7 @@ export function SeriesWatchClient({ series, seasons, vidsrcBaseUrl, adKey }: { s
     if (next) setEpisodeNumber(next.episodeNumber)
   }
 
-  return <section className="mt-8 space-y-5">
+  return <section className="mt-8 w-full space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="font-serif text-2xl font-bold text-foreground">Watch {series.title}</h2>
       <label className="relative flex items-center gap-2 text-sm text-muted-foreground">
