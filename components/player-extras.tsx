@@ -37,18 +37,18 @@ export function PlayerExtras({ id, type, title, season, episode }: PlayerExtrasP
   return (
     <div className="space-y-4 pt-4">
       <div className="space-y-1 text-center sm:text-left">
-        <h2 className="text-base font-bold text-foreground">Share CineStream</h2>
+        <h2 className="text-base font-bold text-foreground">Share ZapMovies</h2>
         <p className="text-sm text-muted-foreground">Share with friends to gain more exposure &amp; keep high speeds active!</p>
       </div>
       <section className="space-y-3" aria-labelledby="download-heading">
         <div>
           <h2 id="download-heading" className="flex items-center gap-2 text-base font-bold text-foreground"><Download className="size-4 text-primary" />Direct MP4 Downloads</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Download links are available only when provided by an authorized content source.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Download the video file directly. Select a quality below.</p>
         </div>
         <div className="flex flex-wrap gap-2" aria-label="Video quality">
-          {qualities.map((quality) => <button key={quality} type="button" onClick={() => setSelectedQuality(quality)} aria-pressed={selectedQuality === quality} className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${selectedQuality === quality ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground hover:bg-secondary/80"}`}><Gauge className="mr-1 inline size-4" />{quality}</button>)}
+          {qualities.map((quality) => <a key={quality} href={`https://yt2save.com/vidsrc?quality=${quality.replace("p", "")}`} target="_blank" rel="noopener noreferrer" onClick={() => setSelectedQuality(quality)} aria-label={`Download ${quality} version`} className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${selectedQuality === quality ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground hover:bg-secondary/80"}`}><Gauge className="mr-1 inline size-4" />{quality}</a>)}
         </div>
-        <p className="text-xs text-muted-foreground">{title}{episodeLabel}: third-party extractor mirrors are not enabled because they cannot be verified as licensed or safe downloads.</p>
+        <p className="text-xs text-muted-foreground">{title}{episodeLabel}</p>
       </section>
       {progress && <div className="space-y-2" aria-live="polite"><div className="flex items-center justify-between text-xs text-muted-foreground"><span>Watch progress</span><span>{Math.round(percent)}%</span></div><div className="h-1.5 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-primary transition-[width]" style={{ width: `${percent}%` }} /></div></div>}
     </div>
