@@ -76,7 +76,7 @@ export function MoviePlayer({ tmdbId, vidsrcBaseUrl = "https://vidsrc.sbs" }: Mo
 
   return (
     <div className="space-y-4">
-      <div ref={playerRef} className="relative aspect-video min-w-0 w-full overflow-hidden rounded-xl border border-border bg-slate-950 shadow-2xl">
+      <div ref={playerRef} className="relative aspect-[16/9] min-w-0 w-full overflow-hidden bg-slate-950 shadow-2xl">
         {!loaded && !failed && <div className="absolute inset-0 z-10 animate-pulse bg-muted/20" aria-label="Loading video" />}
         {failed ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center text-sm text-muted-foreground">

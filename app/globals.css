@@ -142,10 +142,15 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-transparent outline-ring/50;
   }
   html {
     overflow-x: clip;
+  }
+  .border-border,
+  .border-sidebar-border,
+  .border-input {
+    border-color: transparent !important;
   }
   body {
     @apply bg-background text-foreground;
