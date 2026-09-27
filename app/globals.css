@@ -147,6 +147,11 @@
   html {
     overflow-x: clip;
   }
+  .border-border,
+  .border-sidebar-border,
+  .border-input {
+    border-color: transparent !important;
+  }
   body {
     @apply bg-background text-foreground;
     min-width: 0;
