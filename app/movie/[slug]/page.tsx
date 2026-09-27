@@ -5,6 +5,7 @@ import { Building2, CalendarDays, Clock, Film, Globe2, Play, Star, Tv, Users } f
 import { MoviePlayer } from "@/components/movie-player"
 import { AdSlot } from "@/components/ad-slot"
 import { ShareBar } from "@/components/share-bar"
+import { PlayerExtras } from "@/components/player-extras"
 import { WatchButtons } from "@/components/watch-buttons"
 import { MovieRow } from "@/components/movie-row"
 import { QualityBadge } from "@/components/quality-badge"
@@ -107,6 +108,7 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
           <MoviePlayer tmdbId={movie.tmdb_id ?? movie.tmdbId} vidsrcBaseUrl={process.env.VIDSRC_BASE_URL} />
           <AdSlot size="banner" adKey={process.env.adstera468 || process.env.key_2 || process.env.key} />
           <ShareBar title={movie.title} />
+          <PlayerExtras id={movie.tmdb_id ?? movie.tmdbId ?? 0} type="movie" title={movie.title} />
           <div className="mt-5"><WatchButtons movie={movie} only="actions" /></div>
         </section>
 

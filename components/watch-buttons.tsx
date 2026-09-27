@@ -1,6 +1,6 @@
 "use client"
 
-import { ExternalLink, Play, Plus } from "lucide-react"
+import { Play, Plus } from "lucide-react"
 import type { Movie } from "@/lib/movies"
 import { useTrailer } from "@/components/trailer-provider"
 
@@ -26,15 +26,6 @@ export function WatchButtons({ movie, only }: { movie: Movie; only?: "trailer" |
         <Plus className="size-5" />
         {isWatchlisted(movie) ? "In Watchlist" : "Watchlist"}
       </button>
-      <a
-        href={`https://www.imdb.com/title/${movie.imdbId}/`}
-        target="_blank"
-        rel="noreferrer"
-        className="flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_rgba(245,165,36,0.3)] transition hover:brightness-110"
-      >
-        <ExternalLink className="size-4" />
-        Watch Online
-      </a>
       </>}
     </div>
   )
