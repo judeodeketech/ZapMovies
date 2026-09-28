@@ -1,5 +1,5 @@
 export type VideoServer = {
-  id: "cinesrc" | "vidsrc"
+  id: "cinesrc" | "vidsrc" | "vidlink"
   name: string
   recommended?: boolean
   movieUrl: (tmdbId: number) => string
@@ -16,6 +16,11 @@ export const VIDEO_SERVERS: VideoServer[] = [
     name: "VidSrc",
     recommended: true,
     movieUrl: (tmdbId) => `${process.env.VIDSRC_BASE_URL ?? "https://vidsrc.sbs"}/embed/movie/${tmdbId}`,
+  },
+  {
+    id: "vidlink",
+    name: "VidLink",
+    movieUrl: (tmdbId) => `https://vidlink.pro/movie/${tmdbId}`,
   },
 ]
 
