@@ -4,6 +4,7 @@ import { getCatalogPage, getMoviePool } from "@/lib/imdb"
 import { MovieRow } from "@/components/movie-row"
 import { Zap } from "lucide-react"
 import { pickFeatured } from "@/lib/movies"
+import { AdSlot } from "@/components/ad-slot"
 
 export const revalidate = 3600
 
@@ -35,8 +36,11 @@ export default async function HomePage() {
           <h1 className="text-3xl font-bold text-foreground sm:text-4xl">Watch Movies Online &amp; Discover TV Series</h1>
           <p className="mx-auto mt-3 max-w-3xl leading-7 text-muted-foreground">Discover movies online, watch movies online, and find TV series worth watching. Explore popular films, free movies online, new releases, and movies to watch online across every genre.</p>
         </section>
+        <AdSlot size="banner" adKey={process.env.adstera468 || process.env.key_2 || process.env.key} />
         <HomeSeoSections movies={pool.filter((movie) => movie.mediaType !== "tv")} series={pool.filter((movie) => movie.mediaType === "tv")} />
+        <AdSlot size="banner" adKey={process.env.adstera468 || process.env.key_2 || process.env.key} />
         <MovieRow title="Upcoming Movies" href="/movies/new" icon={<Zap className="size-5" />} movies={upcoming.movies} />
+        <AdSlot size="compact" adKey={process.env.adsterra320 || process.env.key} />
         <section className="mx-auto mt-10 max-w-4xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
           <div className="mt-4 space-y-3">

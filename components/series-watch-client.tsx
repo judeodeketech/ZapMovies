@@ -7,6 +7,7 @@ import { TVPlayer } from "@/components/tv-player"
 import { AdSlot } from "@/components/ad-slot"
 import { ShareBar } from "@/components/share-bar"
 import { PlayerExtras } from "@/components/player-extras"
+import { ViewCounter } from "@/components/view-counter"
 import type { Movie } from "@/lib/movies"
 import type { SeriesSeason } from "@/lib/imdb"
 
@@ -33,7 +34,7 @@ export function SeriesWatchClient({ series, seasons, vidsrcBaseUrl, adKey }: { s
         <ChevronDown className="pointer-events-none absolute right-2 size-4" />
       </label>
     </div>
-    {episode ? <><TVPlayer tmdbId={series.tmdb_id ?? series.tmdbId} seasonNumber={episode.seasonNumber} episodeNumber={episode.episodeNumber} vidsrcBaseUrl={vidsrcBaseUrl} /><AdSlot size="banner" adKey={adKey} /><ShareBar title={`${series.title} Episode ${episode.episodeNumber}`} /><PlayerExtras id={series.tmdb_id ?? series.tmdbId ?? 0} type="tv" title={series.title} season={episode.seasonNumber} episode={episode.episodeNumber} /></> : <div className="flex aspect-video items-center justify-center rounded-xl border border-border bg-card text-sm text-muted-foreground">Episode unavailable</div>}
+    {episode ? <><TVPlayer tmdbId={series.tmdb_id ?? series.tmdbId} seasonNumber={episode.seasonNumber} episodeNumber={episode.episodeNumber} vidsrcBaseUrl={vidsrcBaseUrl} /><ViewCounter mediaKey={`series-${series.tmdb_id ?? series.tmdbId ?? series.slug}-s${episode.seasonNumber}-e${episode.episodeNumber}`} /><AdSlot size="banner" adKey={adKey} /><ShareBar title={`${series.title} Episode ${episode.episodeNumber}`} /><PlayerExtras id={series.tmdb_id ?? series.tmdbId ?? 0} type="tv" title={series.title} season={episode.seasonNumber} episode={episode.episodeNumber} /></> : <div className="flex aspect-video items-center justify-center rounded-xl border border-border bg-card text-sm text-muted-foreground">Episode unavailable</div>}
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0"><p className="text-sm font-semibold leading-5 text-foreground">Episode {episode?.episodeNumber}: {episode?.title ?? "Episode unavailable"}</p><p className="mt-1 max-w-2xl text-sm text-muted-foreground">{episode?.overview}</p></div>
       <div className="flex flex-wrap gap-2"><button type="button" onClick={() => moveEpisode(-1)} disabled={index <= 0} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-sm text-foreground disabled:opacity-40"><ChevronLeft className="size-4" /> Previous</button><button type="button" onClick={() => moveEpisode(1)} disabled={!season || index < 0 || index >= season.episodes.length - 1} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-sm text-foreground disabled:opacity-40">Next <ChevronRight className="size-4" /></button></div>

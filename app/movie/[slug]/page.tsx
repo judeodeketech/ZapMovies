@@ -6,6 +6,7 @@ import { MoviePlayer } from "@/components/movie-player"
 import { AdSlot } from "@/components/ad-slot"
 import { ShareBar } from "@/components/share-bar"
 import { PlayerExtras } from "@/components/player-extras"
+import { ViewCounter } from "@/components/view-counter"
 import { WatchButtons } from "@/components/watch-buttons"
 import { MovieRow } from "@/components/movie-row"
 import { QualityBadge } from "@/components/quality-badge"
@@ -106,6 +107,7 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
 
         <section className="mt-8 w-full rounded-2xl border border-border bg-card/30 p-1 sm:p-2">
           <MoviePlayer tmdbId={movie.tmdb_id ?? movie.tmdbId} vidsrcBaseUrl={process.env.VIDSRC_BASE_URL} />
+          <ViewCounter mediaKey={`movie-${movie.tmdb_id ?? movie.tmdbId ?? movie.slug}`} />
           <AdSlot size="banner" adKey={process.env.adstera468 || process.env.key_2 || process.env.key} />
           <ShareBar title={movie.title} />
           <PlayerExtras id={movie.tmdb_id ?? movie.tmdbId ?? 0} type="movie" title={movie.title} />

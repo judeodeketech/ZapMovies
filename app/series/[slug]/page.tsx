@@ -3,7 +3,8 @@ import Image from "next/image"
 import { notFound } from "next/navigation"
 import { SeriesWatchClient } from "@/components/series-watch-client"
 import { BreadcrumbJsonLd, Breadcrumbs, SeriesJsonLd } from "@/components/seo-content"
-import { getSeriesBySlug } from "@/lib/imdb"
+import { getSeriesBySlug, getSimilarTitles } from "@/lib/imdb"
+import { MovieRow } from "@/components/movie-row"
 
 export const revalidate = 3600
 
@@ -19,6 +20,7 @@ export default async function SeriesDetailPage({ params }: { params: Promise<{ s
   const data = await getSeriesBySlug(slug)
   if (!data) notFound()
   const { series, seasons } = data
+  const related = series.tmdb_id ? await getSimilarTitles(series.tmdb_id, "tv") : []
   const siteUrl = "https://zapmovie.vercel.app"
   return <main className="mx-auto w-full max-w-6xl px-3 pb-12 pt-24 sm:px-5 sm:pb-16 lg:px-8">
     <BreadcrumbJsonLd items={[{ name: "Home", url: siteUrl }, { name: "TV Series", url: `${siteUrl}/series` }, { name: series.title, url: `${siteUrl}/series/${series.slug}` }]} />
@@ -31,5 +33,6 @@ export default async function SeriesDetailPage({ params }: { params: Promise<{ s
     <section className="mt-8 max-w-3xl"><h2 className="text-xl font-bold">Overview</h2><p className="mt-3 leading-7 text-muted-foreground">Watch {series.title} online and explore its story, genres, rating, and seasons.</p></section>
     <h2 className="mt-8 text-xl font-bold">Seasons &amp; Episodes</h2>
     {seasons.length > 0 ? <SeriesWatchClient series={series} seasons={seasons} vidsrcBaseUrl={process.env.VIDSRC_BASE_URL} adKey={process.env.adstera468 || process.env.key_2 || process.env.key} /> : <div className="mt-8 rounded-xl border border-border bg-card p-6 text-muted-foreground">Episodes unavailable for this series.</div>}
+    {related.length > 0 && <MovieRow title="More Series Like This" href="/series" movies={related} />}
   </main>
 }

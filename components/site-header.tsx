@@ -3,7 +3,8 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
-import { Clapperboard, Compass, Film, Globe, Home, Menu, Search, Tv, X } from "lucide-react"
+import Image from "next/image"
+import { Compass, Download, Film, Globe, Home, Menu, Search, Tv, X } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { cn } from "@/lib/utils"
 
@@ -12,6 +13,8 @@ const NAV = [
   { label: "Movies", href: "/movies", icon: Film },
   { label: "Series", href: "/series", icon: Tv },
   { label: "Explore", href: "/movies", icon: Compass },
+  { label: "Watchlist", href: "/watchlist", icon: Home },
+  { label: "Downloads", href: "/downloads", icon: Download },
 ]
 
 export function SiteHeader() {
@@ -42,8 +45,8 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-10">
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-[0_0_20px_rgba(245,165,36,0.35)]">
-              <Clapperboard className="size-5" />
+            <span className="relative flex size-9 items-center justify-center overflow-hidden rounded-lg bg-primary shadow-[0_0_20px_rgba(245,165,36,0.35)]">
+              <Image src="/zapmovies-logo.png" alt="ZapMovies" fill sizes="36px" className="object-cover" />
             </span>
             <span className="text-lg font-bold tracking-tight">
               <span className="text-foreground">ZAP</span>
