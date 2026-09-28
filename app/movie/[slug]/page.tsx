@@ -77,7 +77,7 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
       <div className="relative z-10 mx-auto w-full max-w-6xl px-3 pb-12 sm:px-5 sm:pb-16 lg:px-8">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Movies", href: "/movies" }, ...movie.genres.slice(0, 1).map((genre) => ({ label: genre, href: `/movies/genre/${genre.toLowerCase().replace(/\\s+/g, "-")}` })), { label: movie.title }]} />
         <section className="grid gap-7 border-b border-border pb-8 lg:grid-cols-[190px_minmax(0,1fr)]">
-          <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-muted shadow-2xl">
+          <div className="relative mx-auto aspect-[2/3] w-48 overflow-hidden rounded-xl bg-muted shadow-2xl lg:mx-0 lg:w-full">
             <Image src={movie.poster || "/placeholder.svg"} alt={`${movie.title} poster`} fill priority sizes="190px" className="object-cover" />
           </div>
           <div className="min-w-0">

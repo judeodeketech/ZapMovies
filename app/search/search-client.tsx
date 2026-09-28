@@ -49,6 +49,11 @@ export function SearchClient({ movies }: { movies: Movie[] }) {
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) {
+                e.currentTarget.blur()
+              }
+            }}
             placeholder="Search movies, genres, directors, cast..."
             className="w-full rounded-full border border-border bg-card py-4 pl-14 pr-14 text-base text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-ring"
           />
