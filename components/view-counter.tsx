@@ -1,5 +1,6 @@
 "use client"
 
+import { Eye } from "lucide-react"
 import { useEffect, useState } from "react"
 
 const STARTING_VIEWS = 875_000
@@ -15,5 +16,7 @@ export function ViewCounter({ mediaKey }: { mediaKey: string }) {
     setViews(next)
   }, [mediaKey])
 
-  return <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground" aria-label={`${views.toLocaleString()} views`}><span className="size-1.5 rounded-full bg-primary" />{views.toLocaleString()} views</div>
+  const formattedViews = `${Math.floor(views / 1000)}k`
+
+  return <div className="mt-4 flex items-center gap-2 text-lg font-semibold tracking-tight text-foreground" aria-label={`${views.toLocaleString()} views`}><Eye className="size-5 text-primary" aria-hidden="true" />{formattedViews} Views</div>
 }
