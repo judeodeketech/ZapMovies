@@ -40,6 +40,7 @@ export default async function HomePage() {
         <HomeSeoSections movies={pool.filter((movie) => movie.mediaType !== "tv")} series={pool.filter((movie) => movie.mediaType === "tv")} />
         <AdSlot size="banner" adKey={process.env.adstera468 || process.env.key_2 || process.env.key} />
         <MovieRow title="Upcoming Movies" href="/movies/new" icon={<Zap className="size-5" />} movies={upcoming.movies} />
+        <AdSlot size="compact" adKey={process.env.adsterra320 || process.env.key} />
         <section className="mx-auto mt-10 max-w-4xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold text-foreground">Frequently Asked Questions</h2>
           <div className="mt-4 space-y-3">

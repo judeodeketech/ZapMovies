@@ -106,7 +106,7 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
 
         <section className="mt-8 w-full rounded-2xl border border-border bg-card/30 p-1 sm:p-2">
           <MoviePlayer tmdbId={movie.tmdb_id ?? movie.tmdbId} vidsrcBaseUrl={process.env.VIDSRC_BASE_URL} />
-  <p className="mt-3 text-xs text-muted-foreground">Views are provided by the playback service.</p>
+          <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground"><span className="size-1.5 rounded-full bg-primary" />TMDB popularity {Math.round(movie.popularity).toLocaleString()}</div>
           <AdSlot size="banner" adKey={process.env.adstera468 || process.env.key_2 || process.env.key} />
           <ShareBar title={movie.title} />
           <PlayerExtras id={movie.tmdb_id ?? movie.tmdbId ?? 0} type="movie" title={movie.title} />

@@ -1,5 +1,6 @@
 import { Film, Tv, Sparkles } from "lucide-react"
 import { MovieRow } from "@/components/movie-row"
+import { AdSlot } from "@/components/ad-slot"
 import type { Movie } from "@/lib/movies"
 
 const icon = <Film className="size-5" />
@@ -22,6 +23,6 @@ export function HomeSeoSections({ movies, series }: { movies: Movie[]; series: M
     ["Drama Movies Online", "/movies/genre/drama", genre("Drama")],
   ] as const
   return <>
-    {sections.filter(([, , items]) => items.length > 0).map(([title, href, items], index) => <MovieRow key={title} title={title} href={href} icon={index === 4 ? <Tv className="size-5" /> : index > 4 ? <Sparkles className="size-5" /> : icon} movies={items.slice(0, 18)} />)}
+    {sections.filter(([, , items]) => items.length > 0).map(([title, href, items], index) => <div key={title}><MovieRow title={title} href={href} icon={index === 4 ? <Tv className="size-5" /> : index > 4 ? <Sparkles className="size-5" /> : icon} movies={items.slice(0, 18)} /><AdSlot size="compact" adKey={process.env.adsterra320 || process.env.key} /></div>)}
   </>
 }
