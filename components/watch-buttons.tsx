@@ -13,7 +13,7 @@ export function WatchButtons({ movie, only }: { movie: Movie; only?: "trailer" |
     <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
       {showTrailer && <button
         onClick={() => open(movie)}
-        className="flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_rgba(245,165,36,0.3)] transition hover:brightness-110"
+        className="flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_rgba(245,165,36,0.3)] transition hover:brightness-110 sm:px-7 sm:py-3.5"
       >
         <Play className="size-5 fill-current" />
         Watch Trailer

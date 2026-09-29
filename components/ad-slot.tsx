@@ -20,7 +20,7 @@ export function AdSlot({ size, adKey }: AdSlotProps) {
     config.text = `window.atOptions = ${JSON.stringify({ key, format: "iframe", height, width, params: {} })};`
     const script = document.createElement("script")
     script.src = source
-    script.async = true
+    script.async = false
     frameRef.current.replaceChildren(config, script)
     return () => frameRef.current?.replaceChildren()
   }, [source, visible])
