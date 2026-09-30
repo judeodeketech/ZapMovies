@@ -4,7 +4,7 @@ import { getMoviePool, getSitemapCatalog } from "@/lib/imdb"
 const baseUrl = "https://zapmovie.vercel.app"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [pool, catalog] = await Promise.all([getMoviePool(), getSitemapCatalog(25)])
+  const [pool, catalog] = await Promise.all([getMoviePool(), getSitemapCatalog(50)])
   const allTitles = [...pool, ...catalog]
   const entries = Array.from(new Map(allTitles.map((item) => [`${item.mediaType === "tv" ? "series" : "movie"}/${item.slug}`, item])).values()).map((item) => ({ url: `${baseUrl}/${item.mediaType === "tv" ? "series" : "movie"}/${item.slug}`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.7 }))
   const movieCategories = ["popular", "latest", "new"].map((category) => ({ url: `${baseUrl}/movies/${category}`, lastModified: new Date(), changeFrequency: "daily" as const, priority: 0.8 }))
