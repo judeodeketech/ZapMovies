@@ -87,7 +87,7 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
               {movie.genres.slice(0, 3).map((genre) => <span key={genre} className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">{genre}</span>)}
               <QualityBadge quality={movie.quality} className="px-2.5 py-1 text-[10px]" />
             </div>
-            <h1 className="mt-3 max-w-3xl text-balance text-3xl font-black tracking-tight text-foreground sm:text-4xl">Watch {movie.title} ({movie.year}) Official Trailer</h1>
+            <h1 className="mt-3 max-w-3xl text-balance text-3xl font-black tracking-tight text-foreground sm:text-4xl">Watch {movie.title} ({movie.year}) Full Movie Online</h1>
             {movie.tagline && <p className="mt-1 text-xs italic text-muted-foreground">{movie.tagline}</p>}
             <div className="mt-3 flex flex-wrap items-center gap-4 text-[10px] text-muted-foreground">
               <span className="flex items-center gap-1 font-bold text-primary"><Star className="size-3 fill-current" /> {movie.rating.toFixed(1)} IMDb</span>

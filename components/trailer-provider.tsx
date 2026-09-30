@@ -63,7 +63,7 @@ export function TrailerProvider({ children }: { children: React.ReactNode }) {
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium uppercase tracking-widest text-primary">
-                  Official Trailer
+                  Full Movie Online
                 </p>
                 <h2 className="font-serif text-xl font-bold text-foreground sm:text-2xl">
                   {movie.title}
