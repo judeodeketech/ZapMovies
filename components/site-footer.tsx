@@ -1,5 +1,7 @@
 import Link from "next/link"
-import { Clapperboard } from "lucide-react"
+import { Clapperboard, Download, Smartphone } from "lucide-react"
+
+const APK_URL = "https://github.com/judeodeketech/zapmoviesapk/releases/download/version2/zapmoviesapk4-release.apk"
 
 const COLUMNS = [
   {
@@ -29,6 +31,20 @@ export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-border bg-card/40">
       <div className="mx-auto w-full max-w-[1600px] px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
+        <div className="mb-10 flex flex-col gap-4 rounded-2xl border border-primary/25 bg-primary/10 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex items-start gap-4">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+              <Smartphone className="size-5" />
+            </span>
+            <div>
+              <h2 className="font-semibold text-foreground">Download the ZapMovies app</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Stream in HD and get faster access from your Android home screen.</p>
+            </div>
+          </div>
+          <a href={APK_URL} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition hover:brightness-110">
+            <Download className="size-4" /> Download app
+          </a>
+        </div>
         <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div>
             <Link href="/" className="flex items-center gap-2.5">
