@@ -4,7 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import Image from "next/image"
-import { Compass, Download, Film, Globe, Home, Menu, Search, Tv, X } from "lucide-react"
+import { Compass, Download, Film, Globe, Home, Menu, Search, Smartphone, Tv, X } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { cn } from "@/lib/utils"
 
@@ -15,6 +15,7 @@ const NAV = [
   { label: "Explore", href: "/movies", icon: Compass },
   { label: "Watchlist", href: "/watchlist", icon: Home },
   { label: "Downloads", href: "/downloads", icon: Download },
+  { label: "Get the App", href: "/download-app", icon: Smartphone },
 ]
 
 export function SiteHeader() {

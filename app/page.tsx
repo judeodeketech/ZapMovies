@@ -5,6 +5,9 @@ import { MovieRow } from "@/components/movie-row"
 import { Zap } from "lucide-react"
 import { pickFeatured } from "@/lib/movies"
 import { AdSlot } from "@/components/ad-slot"
+import { Download, Smartphone } from "lucide-react"
+
+const APK_URL = "https://github.com/judeodeketech/zapmoviesapk/releases/download/version2/zapmoviesapk4-release.apk"
 
 export const revalidate = 3600
 
@@ -37,6 +40,12 @@ export default async function HomePage() {
           <p className="mx-auto mt-3 max-w-3xl leading-7 text-muted-foreground">Discover movies online, watch movies online, and find TV series worth watching. Explore popular films, free movies online, new releases, and movies to watch online across every genre.</p>
         </section>
         <AdSlot size="banner" adKey={process.env.adstera468 || process.env.key_2 || process.env.key} />
+        <section className="mx-auto my-8 max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-5 rounded-2xl border border-primary/25 bg-primary/10 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="flex items-start gap-4"><div className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><Smartphone className="size-5" /></div><div><h2 className="font-semibold text-foreground">Take ZapMovies with you</h2><p className="mt-1 text-sm text-muted-foreground">Get seamless HD streaming and faster access on Android.</p></div></div>
+            <a href={APK_URL} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition hover:brightness-110"><Download className="size-4" /> Download app</a>
+          </div>
+        </section>
         <HomeSeoSections movies={pool.filter((movie) => movie.mediaType !== "tv")} series={pool.filter((movie) => movie.mediaType === "tv")} />
         <AdSlot size="banner" adKey={process.env.adstera468 || process.env.key_2 || process.env.key} />
         <MovieRow title="Upcoming Movies" href="/movies/new" icon={<Zap className="size-5" />} movies={upcoming.movies} />
