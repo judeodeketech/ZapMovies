@@ -1,0 +1,31 @@
+import Link from "next/link"
+import { Download, Film, Gauge, PlayCircle, ShieldCheck } from "lucide-react"
+
+const APK_URL = "https://github.com/judeodeketech/zapmoviesapk/releases/download/version2/zapmoviesapk4-release.apk"
+
+export const metadata = {
+  title: "Download the ZapMovies Android App",
+  description: "Download the ZapMovies Android app for seamless HD streaming, movie downloads, and faster access to your favorite films and series.",
+}
+
+export default function DownloadAppPage() {
+  return (
+    <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-28 sm:px-6 lg:px-10">
+      <section className="overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/15 via-card to-card p-6 shadow-2xl sm:p-10 lg:p-14">
+        <div className="max-w-3xl">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-primary"><Download className="size-3.5" /> Android app</span>
+          <h1 className="mt-5 font-serif text-4xl font-bold tracking-tight text-foreground sm:text-6xl">ZapMovies, wherever you watch.</h1>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">Download the ZapMovies app for seamless HD streaming, faster discovery, and convenient movie downloads from your Android device.</p>
+          <a href={APK_URL} className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-bold text-primary-foreground shadow-[0_0_28px_rgba(245,165,36,0.28)] transition hover:brightness-110"><Download className="size-5" /> Download ZapMovies APK</a>
+          <p className="mt-3 text-xs text-muted-foreground">Android APK · Free download · Version 2</p>
+        </div>
+      </section>
+      <section className="grid gap-4 py-12 sm:grid-cols-3">
+        {[{ icon: PlayCircle, title: "Stream in HD", text: "Enjoy a focused viewing experience built for smooth playback." }, { icon: Film, title: "Find more to watch", text: "Browse movies and series quickly from the app." }, { icon: Gauge, title: "Made for mobile", text: "Get faster access to ZapMovies from your Android home screen." }].map(({ icon: Icon, title, text }) => <article key={title} className="rounded-2xl border border-border bg-card/60 p-5"><Icon className="size-6 text-primary" /><h2 className="mt-4 font-semibold text-foreground">{title}</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">{text}</p></article>)}
+      </section>
+      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card/40 p-5 text-sm text-muted-foreground"><ShieldCheck className="size-5 text-primary" /> Download the APK from the official ZapMovies release link.<Link href="/" className="font-semibold text-primary hover:underline">Back to ZapMovies</Link></div>
+    </main>
+  )
+}
+
+export { APK_URL }
