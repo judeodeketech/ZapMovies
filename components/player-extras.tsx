@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Download, Gauge } from "lucide-react"
+import { Download, Gauge, Loader2 } from "lucide-react"
 
 interface PlayerExtrasProps {
   id: number
@@ -16,6 +16,8 @@ const qualities = ["360p", "720p", "1080p"] as const
 export function PlayerExtras({ id, type, title, season, episode }: PlayerExtrasProps) {
   const [progress, setProgress] = useState<{ watched: number; duration: number } | null>(null)
   const [selectedQuality, setSelectedQuality] = useState<(typeof qualities)[number]>("720p")
+  const [downloadState, setDownloadState] = useState<"idle" | "loading" | "error">("idle")
+  const [downloadUrl, setDownloadUrl] = useState<string | null>(null)
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -34,6 +36,20 @@ export function PlayerExtras({ id, type, title, season, episode }: PlayerExtrasP
   const percent = progress?.duration ? Math.min(100, (progress.watched / progress.duration) * 100) : 0
   const episodeLabel = type === "tv" && season && episode ? ` · S${season}E${episode}` : ""
 
+  async function prepareDownload() {
+    setDownloadState("loading")
+    setDownloadUrl(null)
+    try {
+      const params = new URLSearchParams({ title, type })
+      if (type === "tv") { params.set("season", String(season ?? 0)); params.set("episode", String(episode ?? 0)) }
+      const response = await fetch(`/api/download-source?${params}`)
+      const result = await response.json() as { url?: string }
+      if (!response.ok || !result.url) throw new Error("Download unavailable")
+      setDownloadUrl(result.url)
+      setDownloadState("idle")
+    } catch { setDownloadState("error") }
+  }
+
   return (
     <div className="space-y-4 pt-4">
       <div className="space-y-1 text-center sm:text-left">
@@ -49,6 +65,8 @@ export function PlayerExtras({ id, type, title, season, episode }: PlayerExtrasP
           {qualities.map((quality) => <button key={quality} type="button" onClick={() => setSelectedQuality(quality)} aria-pressed={selectedQuality === quality} aria-label={`Select ${quality} quality`} className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${selectedQuality === quality ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground hover:bg-secondary/80"}`}><Gauge className="mr-1 inline size-4" />{quality}</button>)}
         </div>
         <p className="text-xs text-muted-foreground">{title}{episodeLabel}</p>
+        {downloadUrl ? <a href={downloadUrl} download className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"><Download className="size-4" />Download {selectedQuality}</a> : <button type="button" onClick={prepareDownload} disabled={downloadState === "loading"} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60">{downloadState === "loading" ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}{downloadState === "error" ? "Try again" : `Get ${selectedQuality} download`}</button>}
+        {downloadState === "error" && <p className="text-xs text-destructive" role="alert">No downloadable source is available right now.</p>}
       </section>
       {progress && <div className="space-y-2" aria-live="polite"><div className="flex items-center justify-between text-xs text-muted-foreground"><span>Watch progress</span><span>{Math.round(percent)}%</span></div><div className="h-1.5 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-primary transition-[width]" style={{ width: `${percent}%` }} /></div></div>}
     </div>
