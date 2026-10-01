@@ -15,7 +15,7 @@ export default async function SeriesGenrePage({ params }: { params: Promise<{ ge
   const { genre } = await params
   const data = await getCatalogPage("tv", 1)
   const label = genre.replace(/-/g, " ").replace(/\b\w/g, (char) => char.toUpperCase())
-  const actual = data?.genres?.find((item) => item.toLowerCase() === label.toLowerCase())
+  const actual = data?.genres?.find((item: string) => item.toLowerCase() === label.toLowerCase())
   if (!actual) notFound()
   const movies = (data.movies ?? []).filter((movie) => movie.genres.some((item) => item.toLowerCase() === actual.toLowerCase()))
   return <main className="mx-auto w-full max-w-[1600px] px-3 pb-12 pt-24 sm:px-6 sm:pb-16 lg:px-10"><SeriesBrowseClient movies={movies} genres={data.genres ?? []} initialGenre={actual} heading={`${actual} TV Series Online`} /></main>

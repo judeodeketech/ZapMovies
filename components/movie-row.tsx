@@ -13,8 +13,8 @@ export function MovieRow({
   movies,
 }: {
   title: string
-  href: string
-  icon: React.ReactNode
+  href?: string
+  icon?: React.ReactNode
   movies: Movie[]
 }) {
   const scroller = useRef<HTMLDivElement>(null)
@@ -29,18 +29,20 @@ export function MovieRow({
     <section className="group/row py-5">
       <div className="mb-4 flex items-center justify-between px-4 sm:px-6 lg:px-10">
         <h2 className="flex items-center gap-2.5 text-xl font-bold text-foreground sm:text-2xl">
-          <span className="text-primary">{icon}</span>
+          {icon && <span className="text-primary">{icon}</span>}
           {title}
         </h2>
-        <div className="flex items-center gap-2">
-          <Link
-            href={href}
-            className="flex items-center gap-1 text-sm font-medium text-primary transition hover:brightness-110"
-          >
-            View All
-            <ChevronRight className="size-4" />
-          </Link>
-        </div>
+        {href && (
+          <div className="flex items-center gap-2">
+            <Link
+              href={href}
+              className="flex items-center gap-1 text-sm font-medium text-primary transition hover:brightness-110"
+            >
+              View All
+              <ChevronRight className="size-4" />
+            </Link>
+          </div>
+        )}
       </div>
 
       <div className="relative">

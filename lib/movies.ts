@@ -76,8 +76,7 @@ export function pickFeatured(pool: Movie[]): Movie | undefined {
 export function getHomeRows(pool: Movie[]): MovieRowConfig[] {
   const trending = [...pool].filter((m) => m.isTrending).sort(byTrend)
   const recent = [...pool].filter((m) => m.year > 0).sort(byYear)
-
-  return [
+  const rows: MovieRowConfig[] = [
     {
       key: "trending",
       title: "Trending Now",
@@ -126,7 +125,8 @@ export function getHomeRows(pool: Movie[]): MovieRowConfig[] {
       href: "/movies?genre=Thriller",
       movies: pool.filter((m) => inGenre(m, "Horror", "Thriller", "Mystery")).sort(byPopularity).slice(0, ROW_SIZE),
     },
-  ].filter((row) => row.movies.length > 0)
+  ]
+  return rows.filter((row) => row.movies.length > 0)
 }
 
 export function getRelated(pool: Movie[], movie: Movie, count = 6): Movie[] {

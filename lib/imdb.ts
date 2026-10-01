@@ -432,7 +432,7 @@ export async function getCatalogPage(type: "movie" | "tv", page = 1, upcoming = 
   const path = upcoming ? `/${type}/upcoming` : `/${type}/${type === "movie" ? "popular" : "popular"}`
   const data = await tmdbFetch<TmdbResponse & { total_pages?: number }>(`${path}?page=${Math.max(1, page)}`)
   const movies = (data?.results ?? []).map((item, index) => toTmdbMedia(item, index, type, upcoming)).filter(Boolean) as Movie[]
-  return { movies, totalPages: data?.total_pages ?? 1, page }
+  return { movies, genres: Array.from(new Set(movies.flatMap((movie) => movie.genres))).sort(), totalPages: data?.total_pages ?? 1, page }
 }
 
 export type PersonDetail = {
@@ -457,7 +457,7 @@ export async function getPersonDetail(id: string): Promise<PersonDetail | null> 
 export async function getLatestMovies(page = 1): Promise<CatalogPage> {
   const data = await tmdbFetch<TmdbResponse & { total_pages?: number }>(`/discover/movie?include_adult=false&sort_by=primary_release_date.desc&page=${Math.max(1, page)}`)
   const movies = (data?.results ?? []).map((item, index) => toTmdbMedia(item, index, "movie")).filter(Boolean) as Movie[]
-  return { movies, totalPages: data?.total_pages ?? 1, page }
+  return { movies, genres: Array.from(new Set(movies.flatMap((movie) => movie.genres))).sort(), totalPages: data?.total_pages ?? 1, page }
 }
 
 export async function getSitemapCatalog(pageCount = 25): Promise<Movie[]> {
