@@ -97,7 +97,7 @@ async function tmdbFetch<T = TmdbResponse>(path: string): Promise<T | null> {
       console.log(`[v0] TMDB API ${res.status} on ${path}`)
       return null
     }
-    return (await res.json()) as TmdbResponse
+    return (await res.json()) as T
   } catch (err) {
     console.log(`[v0] TMDB fetch failed on ${path}:`, (err as Error).message)
     return null
@@ -408,7 +408,7 @@ export async function getMovieDetail(id: string): Promise<Movie | null> {
   return data ? toMovie(data) : null
 }
 
-export type CatalogPage = { movies: Movie[]; totalPages: number; page: number }
+export type CatalogPage = { movies: Movie[]; genres: string[]; totalPages: number; page: number }
 
 function toTmdbMedia(item: TmdbItem, index: number, mediaType: "movie" | "tv", upcoming = false): Movie | null {
   const title = item.title || item.name || item.original_title || item.original_name
@@ -432,7 +432,7 @@ export async function getCatalogPage(type: "movie" | "tv", page = 1, upcoming = 
   const path = upcoming ? `/${type}/upcoming` : `/${type}/${type === "movie" ? "popular" : "popular"}`
   const data = await tmdbFetch<TmdbResponse & { total_pages?: number }>(`${path}?page=${Math.max(1, page)}`)
   const movies = (data?.results ?? []).map((item, index) => toTmdbMedia(item, index, type, upcoming)).filter(Boolean) as Movie[]
-  return { movies, totalPages: data?.total_pages ?? 1, page }
+  return { movies, genres: Array.from(new Set(movies.flatMap((movie) => movie.genres))).sort(), totalPages: data?.total_pages ?? 1, page }
 }
 
 export type PersonDetail = {
@@ -457,7 +457,7 @@ export async function getPersonDetail(id: string): Promise<PersonDetail | null> 
 export async function getLatestMovies(page = 1): Promise<CatalogPage> {
   const data = await tmdbFetch<TmdbResponse & { total_pages?: number }>(`/discover/movie?include_adult=false&sort_by=primary_release_date.desc&page=${Math.max(1, page)}`)
   const movies = (data?.results ?? []).map((item, index) => toTmdbMedia(item, index, "movie")).filter(Boolean) as Movie[]
-  return { movies, totalPages: data?.total_pages ?? 1, page }
+  return { movies, genres: Array.from(new Set(movies.flatMap((movie) => movie.genres))).sort(), totalPages: data?.total_pages ?? 1, page }
 }
 
 export async function getSitemapCatalog(pageCount = 25): Promise<Movie[]> {

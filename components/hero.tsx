@@ -3,7 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { ChevronDown, Clock, Info, Play, Plus, Star } from "lucide-react"
+import { ChevronDown, Clock, Info, Play, Plus, Smartphone, Star } from "lucide-react"
 import type { Movie } from "@/lib/movies"
 import { useTrailer } from "@/components/trailer-provider"
 import { formatRuntime } from "@/lib/movies"
@@ -95,6 +95,13 @@ export function Hero({ movie, trending = [] }: { movie: Movie; trending?: Movie[
             >
               <Info className="size-5" />
               More Info
+            </Link>
+            <Link
+              href="/download-app"
+              className="flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-6 py-3.5 text-sm font-semibold text-primary backdrop-blur transition hover:bg-primary/20"
+            >
+              <Smartphone className="size-5" />
+              Get the App
             </Link>
             <button
               className="flex size-12 items-center justify-center rounded-full border border-border bg-background/50 text-foreground backdrop-blur transition hover:bg-secondary"

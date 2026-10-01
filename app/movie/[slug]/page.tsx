@@ -54,8 +54,8 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
   if (!resolved) notFound()
   const { movie, pool } = resolved
   if (movie.mediaType === "tv") redirect(`/series/${movie.slug}`)
-  const related = movie.tmdb_id ? await getSimilarTitles(movie.tmdb_id, movie.mediaType === "tv" ? "tv" : "movie") : getRelated(pool, movie)
-  const people = movie.castImages?.length ? movie.castImages : movie.cast.map((name) => ({ name, image: "" }))
+  const related = movie.tmdb_id ? await getSimilarTitles(movie.tmdb_id, "movie") : getRelated(pool, movie)
+  const people: { id?: number; name: string; image: string }[] = movie.castImages?.length ? movie.castImages : movie.cast.map((name) => ({ name, image: "" }))
 
   const siteUrl = "https://zapmovie.vercel.app"
   return (

@@ -11,8 +11,8 @@ const SERIES_GENRES = [
   "Romance", "Science Fiction", "Thriller", "War", "Western",
 ]
 
-export function SeriesBrowseClient({ movies = [], genres = [] }: { movies?: Movie[]; genres?: string[] }) {
-  const [genre, setGenre] = useState("All")
+export function SeriesBrowseClient({ movies = [], genres = [], initialGenre = "All", heading }: { movies?: Movie[]; genres?: string[]; initialGenre?: string; heading?: string }) {
+  const [genre, setGenre] = useState(initialGenre)
   const options = ["All", ...Array.from(new Set([...SERIES_GENRES, ...genres]))]
   const filtered = useMemo(() => genre === "All" ? movies : movies.filter((movie) => movie.genres.includes(genre)), [genre, movies])
 
