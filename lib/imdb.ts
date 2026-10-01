@@ -97,7 +97,7 @@ async function tmdbFetch<T = TmdbResponse>(path: string): Promise<T | null> {
       console.log(`[v0] TMDB API ${res.status} on ${path}`)
       return null
     }
-    return (await res.json()) as TmdbResponse
+    return (await res.json()) as T
   } catch (err) {
     console.log(`[v0] TMDB fetch failed on ${path}:`, (err as Error).message)
     return null
@@ -408,7 +408,7 @@ export async function getMovieDetail(id: string): Promise<Movie | null> {
   return data ? toMovie(data) : null
 }
 
-export type CatalogPage = { movies: Movie[]; totalPages: number; page: number }
+export type CatalogPage = { movies: Movie[]; genres: string[]; totalPages: number; page: number }
 
 function toTmdbMedia(item: TmdbItem, index: number, mediaType: "movie" | "tv", upcoming = false): Movie | null {
   const title = item.title || item.name || item.original_title || item.original_name
