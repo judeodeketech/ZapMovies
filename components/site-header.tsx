@@ -64,7 +64,7 @@ export function SiteHeader() {
                   key={item.label}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition",
+                    "flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition",
                     active
                       ? "bg-secondary text-primary"
                       : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
