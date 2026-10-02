@@ -25,7 +25,7 @@ export function AppDownloadPopup() {
   }
 
   return (
-    <aside aria-label="Download the ZapMovies app" className="fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-sm border border-primary/30 bg-card p-5 shadow-2xl sm:bottom-6 sm:left-auto sm:right-6 sm:mx-0">
+    <aside aria-label="Download the ZapMovies app" className="fixed bottom-24 left-4 right-4 z-40 mx-auto max-w-sm border border-primary/30 bg-card p-5 shadow-2xl sm:bottom-24 sm:left-auto sm:right-6 sm:mx-0">
       <Button variant="ghost" size="icon" onClick={dismiss} aria-label="Dismiss app download" className="absolute right-2 top-2 text-muted-foreground">
         <X className="size-4" />
       </Button>
