@@ -1,4 +1,4 @@
 - [x] Replace the header Sign In links with Android app download links.
 - [x] Update the app download page and homepage copy for streaming and downloads.
 - [x] Show a dismissible homepage app-download popup linking to the official APK.
-- [ ] Verify links, layout, and popup behavior.
+- [x] Verify links, layout, and popup behavior.
