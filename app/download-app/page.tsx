@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Download, Film, Gauge, PlayCircle, ShieldCheck } from "lucide-react"
+import { Download, Film, PlayCircle, ShieldCheck } from "lucide-react"
 
 const APK_URL = "https://github.com/judeodeketech/zapmoviesapk/releases/download/version2/zapmoviesapk4-release.apk"
 
