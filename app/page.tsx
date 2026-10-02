@@ -6,6 +6,7 @@ import { Zap } from "lucide-react"
 import { pickFeatured } from "@/lib/movies"
 import { AdSlot } from "@/components/ad-slot"
 import { Download, Smartphone } from "lucide-react"
+import { AppDownloadPopup } from "@/components/app-download-popup"
 
 const APK_URL = "https://github.com/judeodeketech/zapmoviesapk/releases/download/version2/zapmoviesapk4-release.apk"
 
@@ -22,17 +23,21 @@ export default async function HomePage() {
 
   if (!featured) {
     return (
+      <>
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 px-4 text-center">
         <h1 className="font-serif text-3xl font-bold text-foreground">Catalog unavailable</h1>
         <p className="max-w-md text-muted-foreground">
           We couldn&apos;t reach the movie service right now. Please refresh in a moment.
         </p>
       </div>
+      <AppDownloadPopup />
+      </>
     )
   }
 
   return (
     <>
+      <AppDownloadPopup />
       <Hero movie={featured} trending={pool.filter((item) => item.isTrending && item.backdrop).slice(0, 10)} />
       <div className="relative z-10 -mt-8 pb-10">
         <section className="mx-auto max-w-5xl px-4 pb-4 pt-8 text-center sm:px-6 lg:px-8">
@@ -42,7 +47,7 @@ export default async function HomePage() {
         <AdSlot size="banner" adKey={process.env.adstera468 || process.env.key_2 || process.env.key} />
         <section className="mx-auto my-8 max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-5 rounded-2xl border border-primary/25 bg-primary/10 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-            <div className="flex items-start gap-4"><div className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><Smartphone className="size-5" /></div><div><h2 className="font-semibold text-foreground">Take ZapMovies with you</h2><p className="mt-1 text-sm text-muted-foreground">Get seamless HD streaming and faster access on Android.</p></div></div>
+            <div className="flex items-start gap-4"><div className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><Smartphone className="size-5" /></div><div><h2 className="font-semibold text-foreground">Take ZapMovies with you</h2><p className="mt-1 text-sm text-muted-foreground">Stream movies and download available titles on Android.</p></div></div>
             <a href={APK_URL} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition hover:brightness-110"><Download className="size-4" /> Download app</a>
           </div>
         </section>
