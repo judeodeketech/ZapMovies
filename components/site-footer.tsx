@@ -38,7 +38,7 @@ export function SiteFooter() {
             </span>
             <div>
               <h2 className="font-semibold text-foreground">Download the ZapMovies app</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Stream in HD and get faster access from your Android home screen.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Stream movies and download available titles on Android.</p>
             </div>
           </div>
           <a href={APK_URL} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition hover:brightness-110">

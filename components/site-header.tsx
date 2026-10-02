@@ -8,6 +8,8 @@ import { Compass, Download, Film, Globe, Home, Menu, Search, Smartphone, Tv, X }
 import { ThemeToggle } from "@/components/theme-toggle"
 import { cn } from "@/lib/utils"
 
+const APK_URL = "https://github.com/judeodeketech/zapmoviesapk/releases/download/version2/zapmoviesapk4-release.apk"
+
 const NAV = [
   { label: "Home", href: "/", icon: Home },
   { label: "Movies", href: "/movies", icon: Film },
@@ -94,12 +96,9 @@ export function SiteHeader() {
             <Globe className="size-4" />
             EN
           </button>
-          <Link
-            href="/search"
-            className="ml-1 hidden rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition hover:brightness-110 sm:block"
-          >
-            Sign In
-          </Link>
+          <a href={APK_URL} className="ml-1 hidden items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition hover:brightness-110 sm:flex">
+            <Download className="size-4" /> Download app
+          </a>
           <button
             className="flex size-9 items-center justify-center rounded-full text-foreground lg:hidden"
             onClick={() => setMenuOpen((o) => !o)}
@@ -126,12 +125,9 @@ export function SiteHeader() {
               </Link>
             )
           })}
-          <Link
-            href="/search"
-            className="mt-2 block rounded-full bg-primary px-5 py-2.5 text-center text-sm font-semibold text-primary-foreground"
-          >
-            Sign In
-          </Link>
+          <a href={APK_URL} className="mt-2 flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-center text-sm font-semibold text-primary-foreground">
+            <Download className="size-4" /> Download app
+          </a>
         </nav>
       )}
     </header>
