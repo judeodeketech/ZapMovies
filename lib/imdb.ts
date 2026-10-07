@@ -109,7 +109,9 @@ function toTmdbMovie(item: TmdbItem, index: number, trending = false): Movie | n
   const year = item.release_date ? Number(item.release_date.slice(0, 4)) : new Date().getFullYear()
   if (!item.id || !title || !item.poster_path) return null
   return {
-    imdbId: `tmdb-${item.id}`,
+    imdbId: `tmdb-movie-${item.id}`,
+    tmdbId: item.id,
+    tmdb_id: item.id,
     slug: slugify(title),
     title,
     year,
