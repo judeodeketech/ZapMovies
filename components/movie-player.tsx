@@ -5,11 +5,14 @@ import { Maximize, RefreshCw } from "lucide-react"
 import { DEFAULT_VIDEO_SERVER, getVideoServer, type VideoServer } from "@/lib/video-servers"
 
 interface MoviePlayerProps {
+  imdbId?: string | null
   tmdbId?: number | null
   vidsrcBaseUrl?: string
 }
 
-export function MoviePlayer({ tmdbId, vidsrcBaseUrl = "https://vidsrc.sbs" }: MoviePlayerProps) {
+export function MoviePlayer({ imdbId, tmdbId, vidsrcBaseUrl = "https://vidsrc.sh" }: MoviePlayerProps) {
+  const contentId = imdbId?.startsWith("tt") ? imdbId : tmdbId
+  const embedUrl = contentId ? `${vidsrcBaseUrl}/embed/movie/${contentId}` : null
   const [serverId, setServerId] = useState<VideoServer["id"]>(DEFAULT_VIDEO_SERVER.id)
   const fallbackAttempted = useRef(false)
   const [loaded, setLoaded] = useState(false)
@@ -71,7 +74,7 @@ export function MoviePlayer({ tmdbId, vidsrcBaseUrl = "https://vidsrc.sbs" }: Mo
     }
   }
 
-  if (!tmdbId || !Number.isInteger(tmdbId) || tmdbId < 1) {
+  if (!embedUrl) {
     return <div className="flex aspect-video w-full items-center justify-center rounded-xl border border-border bg-card text-sm text-muted-foreground">Video unavailable</div>
   }
 
@@ -85,7 +88,7 @@ export function MoviePlayer({ tmdbId, vidsrcBaseUrl = "https://vidsrc.sbs" }: Mo
             <button type="button" onClick={() => { setFailed(false); setLoaded(false) }} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-semibold text-foreground hover:bg-secondary"><RefreshCw className="size-4" />Retry</button>
           </div>
         ) : (
-          <iframe key={`${server.id}-${tmdbId}`} src={server.id === "vidsrc" ? `${vidsrcBaseUrl.replace(/\/$/, "")}/embed/movie/${tmdbId}` : server.movieUrl(tmdbId)} title={`${server.name} movie player`} className="absolute inset-0 size-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="origin" onLoad={() => setLoaded(true)} onError={() => { if (!fallbackAttempted.current && serverId === "vidsrc") { fallbackAttempted.current = true; setServerId("vidlink") } else setFailed(true) }} />
+          <iframe key={`${server.id}-${embedUrl}`} src={server.id === "vidsrc" ? embedUrl : tmdbId ? `/embed/vidlink/movie/${tmdbId}` : embedUrl} title={`${server.name} movie player`} className="absolute inset-0 size-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="origin" onLoad={() => setLoaded(true)} onError={() => { if (!fallbackAttempted.current && serverId === "vidsrc") { fallbackAttempted.current = true; setServerId("vidlink") } else setFailed(true) }} />
         )}
         <button type="button" onClick={toggleFullscreen} aria-label="Enter fullscreen landscape mode" className="absolute bottom-3 right-3 z-40 grid size-10 place-items-center rounded-full bg-black/70 text-white transition hover:bg-black" title="Fullscreen"><Maximize className="size-5" /></button>
       </div>
