@@ -13,7 +13,7 @@ interface TVPlayerProps {
 
 export function TVPlayer({ imdbId, tmdbId, seasonNumber, episodeNumber, vidsrcBaseUrl = "https://vidsrc.sh" }: TVPlayerProps) {
   const contentId = imdbId?.startsWith("tt") ? imdbId : tmdbId
-  const embedBaseUrl = contentId ? `${vidsrcBaseUrl.replace(/\/$/, "")}/embed/tv/${contentId}/${seasonNumber}/${episodeNumber}` : null
+  const embedBaseUrl = contentId ? `/embed/tv/${contentId}/${seasonNumber}/${episodeNumber}` : null
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
   const [fallback, setFallback] = useState(false)
@@ -74,7 +74,7 @@ export function TVPlayer({ imdbId, tmdbId, seasonNumber, episodeNumber, vidsrcBa
   return (
     <div ref={playerRef} className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950 shadow-2xl">
       {!loaded && !failed && <div className="absolute inset-0 z-10 animate-pulse bg-muted/20" aria-label="Loading video" />}
-      {failed ? <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center text-sm text-muted-foreground"><p>Unable to load this episode.</p><button type="button" onClick={() => { setFailed(false); setLoaded(false) }} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-semibold text-foreground hover:bg-secondary"><RefreshCw className="size-4" />Retry</button></div> : <iframe key={`${contentId}-${seasonNumber}-${episodeNumber}-${fallback}`} src={fallback ? `https://vidlink.pro/tv/${tmdbId ?? contentId}/${seasonNumber}/${episodeNumber}` : embedBaseUrl} title={`TV episode ${seasonNumber} episode ${episodeNumber}`} className="absolute inset-0 size-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="origin" onLoad={() => setLoaded(true)} onError={() => { if (!fallback) { setFallback(true); setLoaded(false) } else setFailed(true) }} />}
+      {failed ? <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center text-sm text-muted-foreground"><p>Unable to load this episode.</p><button type="button" onClick={() => { setFailed(false); setLoaded(false) }} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-semibold text-foreground hover:bg-secondary"><RefreshCw className="size-4" />Retry</button></div> : <iframe key={`${contentId}-${seasonNumber}-${episodeNumber}-${fallback}`} src={fallback ? `/embed/vidlink/tv/${tmdbId ?? contentId}/${seasonNumber}/${episodeNumber}` : embedBaseUrl} title={`TV episode ${seasonNumber} episode ${episodeNumber}`} className="absolute inset-0 size-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="origin" onLoad={() => setLoaded(true)} onError={() => { if (!fallback) { setFallback(true); setLoaded(false) } else setFailed(true) }} />}
       <button type="button" onClick={toggleFullscreen} aria-label="Enter fullscreen landscape mode" className="absolute bottom-3 right-3 z-40 grid size-10 place-items-center rounded-full bg-black/70 text-white transition hover:bg-black" title="Fullscreen"><Maximize className="size-5" /></button>
     </div>
   )

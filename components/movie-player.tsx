@@ -12,7 +12,7 @@ interface MoviePlayerProps {
 
 export function MoviePlayer({ imdbId, tmdbId, vidsrcBaseUrl = "https://vidsrc.sh" }: MoviePlayerProps) {
   const contentId = imdbId?.startsWith("tt") ? imdbId : tmdbId
-  const embedUrl = contentId ? `${vidsrcBaseUrl.replace(/\/$/, "")}/embed/movie/${contentId}` : null
+  const embedUrl = contentId ? `/embed/movie/${contentId}` : null
   const [serverId, setServerId] = useState<VideoServer["id"]>(DEFAULT_VIDEO_SERVER.id)
   const fallbackAttempted = useRef(false)
   const [loaded, setLoaded] = useState(false)
@@ -88,7 +88,7 @@ export function MoviePlayer({ imdbId, tmdbId, vidsrcBaseUrl = "https://vidsrc.sh
             <button type="button" onClick={() => { setFailed(false); setLoaded(false) }} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 font-semibold text-foreground hover:bg-secondary"><RefreshCw className="size-4" />Retry</button>
           </div>
         ) : (
-          <iframe key={`${server.id}-${embedUrl}`} src={server.id === "vidsrc" ? embedUrl : tmdbId ? server.movieUrl(tmdbId) : embedUrl} title={`${server.name} movie player`} className="absolute inset-0 size-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="origin" onLoad={() => setLoaded(true)} onError={() => { if (!fallbackAttempted.current && serverId === "vidsrc") { fallbackAttempted.current = true; setServerId("vidlink") } else setFailed(true) }} />
+          <iframe key={`${server.id}-${embedUrl}`} src={server.id === "vidsrc" ? embedUrl : tmdbId ? `/embed/vidlink/movie/${tmdbId}` : embedUrl} title={`${server.name} movie player`} className="absolute inset-0 size-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="origin" onLoad={() => setLoaded(true)} onError={() => { if (!fallbackAttempted.current && serverId === "vidsrc") { fallbackAttempted.current = true; setServerId("vidlink") } else setFailed(true) }} />
         )}
         <button type="button" onClick={toggleFullscreen} aria-label="Enter fullscreen landscape mode" className="absolute bottom-3 right-3 z-40 grid size-10 place-items-center rounded-full bg-black/70 text-white transition hover:bg-black" title="Fullscreen"><Maximize className="size-5" /></button>
       </div>
