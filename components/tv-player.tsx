@@ -13,7 +13,7 @@ interface TVPlayerProps {
 
 export function TVPlayer({ imdbId, tmdbId, seasonNumber, episodeNumber, vidsrcBaseUrl = "https://vidsrc.sh" }: TVPlayerProps) {
   const contentId = imdbId?.startsWith("tt") ? imdbId : tmdbId
-  const embedBaseUrl = contentId ? `/embed/tv/${contentId}/${seasonNumber}/${episodeNumber}` : null
+  const embedBaseUrl = contentId ? `${vidsrcBaseUrl}/embed/tv/${contentId}/${seasonNumber}/${episodeNumber}` : null
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
   const [fallback, setFallback] = useState(false)

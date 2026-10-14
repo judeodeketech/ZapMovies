@@ -12,7 +12,7 @@ interface MoviePlayerProps {
 
 export function MoviePlayer({ imdbId, tmdbId, vidsrcBaseUrl = "https://vidsrc.sh" }: MoviePlayerProps) {
   const contentId = imdbId?.startsWith("tt") ? imdbId : tmdbId
-  const embedUrl = contentId ? `/embed/movie/${contentId}` : null
+  const embedUrl = contentId ? `${vidsrcBaseUrl}/embed/movie/${contentId}` : null
   const [serverId, setServerId] = useState<VideoServer["id"]>(DEFAULT_VIDEO_SERVER.id)
   const fallbackAttempted = useRef(false)
   const [loaded, setLoaded] = useState(false)
