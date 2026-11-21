@@ -67,15 +67,26 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
     <main className="relative min-h-screen overflow-hidden bg-transparent pt-24">
       <BreadcrumbJsonLd items={[{ name: "Home", url: siteUrl }, { name: "Movies", url: `${siteUrl}/movies` }, { name: movie.title, url: `${siteUrl}/movie/${movie.slug}` }]} />
       <MovieJsonLd movie={movie} url={`${siteUrl}/movie/${movie.slug}`} />
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[760px] md:h-[820px]">
-        <Image
-          src={movie.backdrop || movie.poster || "/placeholder.svg"}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-top opacity-55"
-        />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[760px] overflow-hidden bg-black md:h-[820px]">
+        {movie.trailerId ? (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(movie.trailerId)}?autoplay=1&mute=1&controls=0&loop=1&playlist=${encodeURIComponent(movie.trailerId)}&playsinline=1&rel=0&modestbranding=1`}
+            title=""
+            aria-hidden="true"
+            tabIndex={-1}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0 opacity-55"
+          />
+        ) : (
+          <Image
+            src={movie.backdrop || movie.poster || "/placeholder.svg"}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-top opacity-55"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-background/60 to-background" />
         <div className="absolute inset-0 bg-gradient-to-r from-background/60 via-background/45 to-background/90" />
         <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-background" />
