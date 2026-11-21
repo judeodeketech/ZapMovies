@@ -17,6 +17,7 @@ export function SeriesBrowseClient({ movies = [], genres = [], initialGenre = "A
   const filtered = useMemo(() => genre === "All" ? movies : movies.filter((movie) => movie.genres.includes(genre)), [genre, movies])
 
   return <>
+    {heading && <h1 className="mb-6 font-serif text-3xl font-black text-foreground sm:text-4xl">{heading}</h1>}
     <section aria-labelledby="series-genres-heading" className="mb-8 rounded-2xl border border-border bg-card/30 p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>

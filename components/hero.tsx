@@ -22,14 +22,27 @@ export function Hero({ movie, trending = [] }: { movie: Movie; trending?: Movie[
 
   return (
     <section className="relative flex min-h-[92vh] items-end overflow-hidden">
-      <Image
-        src={activeMovie.backdrop || activeMovie.poster}
-        alt={`${activeMovie.title} backdrop`}
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-center"
-      />
+      {activeMovie.trailerId ? (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden bg-black" aria-hidden="true">
+          <iframe
+            key={activeMovie.trailerId}
+            src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(activeMovie.trailerId)}?autoplay=1&mute=1&controls=0&loop=1&playlist=${encodeURIComponent(activeMovie.trailerId)}&playsinline=1&rel=0&modestbranding=1`}
+            title=""
+            tabIndex={-1}
+            className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0"
+            allow="autoplay; encrypted-media; picture-in-picture"
+          />
+        </div>
+      ) : (
+        <Image
+          src={activeMovie.backdrop || activeMovie.poster}
+          alt={`${activeMovie.title} backdrop`}
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+      )}
       <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/20" />
       <div className="absolute inset-0 bg-gradient-to-r from-background via-background/40 to-transparent" />
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Downloads",
+  title: "My Downloads | ZapMovies",
   description: "Manage your ZapMovies downloads.",
   robots: { index: false, follow: true },
 }

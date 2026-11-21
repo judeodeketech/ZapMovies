@@ -1,11 +1,15 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { Download, Film, PlayCircle, ShieldCheck } from "lucide-react"
+import { socialMetadata } from "@/lib/seo"
 
 const APK_URL = "https://github.com/judeodeketech/zapmoviesapk/releases/download/version2/zapmoviesapk4-release.apk"
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Download the ZapMovies Android App",
-  description: "Download the ZapMovies Android app for seamless HD streaming, movie downloads, and faster access to your favorite films and series.",
+  description: "Get the ZapMovies Android app for a convenient way to browse movies and TV series on your device.",
+  alternates: { canonical: "/download-app" },
+  ...socialMetadata("Download the ZapMovies Android App", "Get the ZapMovies Android app for a convenient way to browse movies and TV series on your device.", "/download-app"),
 }
 
 export default function DownloadAppPage() {

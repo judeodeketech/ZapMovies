@@ -5,14 +5,28 @@ import { SeriesWatchClient } from "@/components/series-watch-client"
 import { BreadcrumbJsonLd, Breadcrumbs, SeriesJsonLd } from "@/components/seo-content"
 import { getSeriesBySlug, getSimilarTitles } from "@/lib/imdb"
 import { MovieRow } from "@/components/movie-row"
+import { socialMetadata } from "@/lib/seo"
 
 export const revalidate = 3600
+
+function genreSlug(value: string) {
+  return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const data = await getSeriesBySlug(slug)
-  if (!data) return { title: "Series not found — ZapMovies" }
-  return { title: `${data.series.title} — Watch TV Series Online | ZapMovies`, description: `${data.series.title} is a ${data.series.genres.slice(0, 2).join(" and ")} TV series. Explore its story, seasons, episodes, cast, and viewing information on ZapMovies.`, alternates: { canonical: `/series/${data.series.slug}` }, openGraph: { title: `${data.series.title} — ZapMovies`, description: data.series.description, images: data.series.backdrop ? [data.series.backdrop] : undefined } }
+  if (!data) return { title: "Series not found — ZapMovies", robots: { index: false, follow: true } }
+  const title = `${data.series.title} — Watch TV Series Online | ZapMovies`
+  const description = `${data.series.title} is a ${data.series.genres.slice(0, 2).join(" and ")} TV series. Explore its story, seasons, episodes, cast, and viewing information on ZapMovies.`
+  const path = `/series/${data.series.slug}`
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    ...socialMetadata(title, description, path),
+    openGraph: { type: "website", siteName: "ZapMovies", title: `${data.series.title} — ZapMovies`, description: data.series.description, url: path, images: data.series.backdrop ? [data.series.backdrop] : ["/opengraph-image"] },
+  }
 }
 
 export default async function SeriesDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -25,7 +39,7 @@ export default async function SeriesDetailPage({ params }: { params: Promise<{ s
   return <main className="mx-auto w-full max-w-6xl px-3 pb-12 pt-24 sm:px-5 sm:pb-16 lg:px-8">
     <BreadcrumbJsonLd items={[{ name: "Home", url: siteUrl }, { name: "TV Series", url: `${siteUrl}/series` }, { name: series.title, url: `${siteUrl}/series/${series.slug}` }]} />
     <SeriesJsonLd series={series} url={`${siteUrl}/series/${series.slug}`} />
-    <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "TV Series", href: "/series" }, ...series.genres.slice(0, 1).map((genre) => ({ label: genre, href: `/series/genre/${genre.toLowerCase().replace(/\\s+/g, "-")}` })), { label: series.title }]} />
+    <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "TV Series", href: "/series" }, ...series.genres.slice(0, 1).map((genre) => ({ label: genre, href: `/series/genre/${genreSlug(genre)}` })), { label: series.title }]} />
     <section className="grid gap-7 border-b border-border pb-8 lg:grid-cols-[190px_minmax(0,1fr)]">
       <div className="relative mx-auto aspect-[2/3] w-48 overflow-hidden rounded-xl border border-border bg-card lg:mx-0 lg:w-full">{series.poster && <Image src={series.poster} alt={`${series.title} poster`} fill sizes="190px" className="object-cover" priority />}</div>
       <div className="self-center"><p className="text-sm font-medium uppercase tracking-widest text-primary">TV Series</p><h1 className="mt-2 text-balance font-serif text-4xl font-black text-foreground sm:text-6xl">{series.title}</h1><p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">{series.description}</p><div className="mt-4 flex flex-wrap gap-2">{series.genres.map((genre) => <span key={genre} className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">{genre}</span>)}</div></div>
