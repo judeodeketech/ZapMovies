@@ -13,12 +13,13 @@ import { QualityBadge } from "@/components/quality-badge"
 import { BreadcrumbJsonLd, Breadcrumbs, MovieJsonLd, MovieSeoContent } from "@/components/seo-content"
 import { getMovieBySlug, getMovieDetail, getMoviePool, getSimilarTitles } from "@/lib/imdb"
 import { formatRuntime, getRelated, type Movie } from "@/lib/movies"
+import { socialMetadata } from "@/lib/seo"
 
 export const revalidate = 3600
 
 async function resolveMovie(slug: string): Promise<{ movie: Movie; pool: Movie[] } | null> {
   const pool = await getMoviePool()
-  const fromPool = pool.find((m) => m.slug === slug)
+  const fromPool = pool.find((m) => m.slug === slug && m.mediaType !== "tv")
   if (!fromPool) {
     const searched = await getMovieBySlug(slug)
     return searched ? { movie: searched, pool: [...pool, searched] } : null
@@ -30,12 +31,16 @@ async function resolveMovie(slug: string): Promise<{ movie: Movie; pool: Movie[]
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const resolved = await resolveMovie(slug)
-  if (!resolved) return { title: "Movie not found — ZapMovies" }
+  if (!resolved) return { title: "Movie not found — ZapMovies", robots: { index: false, follow: true } }
+  const title = `${resolved.movie.title} (${resolved.movie.year}) — Watch Online | ZapMovies`
+  const description = `Explore ${resolved.movie.title}, the ${resolved.movie.year} ${resolved.movie.genres.slice(0, 2).join(" and ")} movie. Read the story, cast, runtime, and where to watch information on ZapMovies.`
+  const path = `/movie/${resolved.movie.slug}`
   return {
-    title: `${resolved.movie.title} (${resolved.movie.year}) — Watch Online | ZapMovies`,
-    description: `Explore ${resolved.movie.title}, the ${resolved.movie.year} ${resolved.movie.genres.slice(0, 2).join(" and ")} movie. Read the story, cast, runtime, and where to watch information on ZapMovies.`,
-    alternates: { canonical: `/movie/${resolved.movie.slug}` },
-    openGraph: { title: `${resolved.movie.title} — ZapMovies`, description: resolved.movie.description, images: resolved.movie.backdrop ? [resolved.movie.backdrop] : undefined },
+    title,
+    description,
+    alternates: { canonical: path },
+    ...socialMetadata(title, description, path),
+    openGraph: { type: "website", siteName: "ZapMovies", title: `${resolved.movie.title} — ZapMovies`, description: resolved.movie.description, url: path, images: resolved.movie.backdrop ? [resolved.movie.backdrop] : ["/opengraph-image"] },
   }
 }
 

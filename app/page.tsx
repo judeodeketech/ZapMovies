@@ -7,6 +7,7 @@ import { pickFeatured } from "@/lib/movies"
 import { AdSlot } from "@/components/ad-slot"
 import { Download, Smartphone } from "lucide-react"
 import { AppDownloadPopup } from "@/components/app-download-popup"
+import { socialMetadata } from "@/lib/seo"
 
 const APK_URL = "https://github.com/judeodeketech/zapmoviesapk/releases/download/version2/zapmoviesapk4-release.apk"
 
@@ -14,7 +15,13 @@ export const revalidate = 3600
 
 export const metadata = {
   title: "ZapMovies – Watch Movies Online & Discover TV Series",
-  description: "Watch movies online and discover TV series on ZapMovies. Explore popular movies, new releases, action, comedy, horror, romance, sci-fi, drama and more.",
+  description: "Discover popular movies, new releases, and TV series by genre. Explore cast, ratings, trailers, and viewing details to find your next watch.",
+  alternates: { canonical: "/" },
+  ...socialMetadata(
+    "ZapMovies – Watch Movies Online & Discover TV Series",
+    "Discover popular movies, new releases, and TV series by genre. Explore cast, ratings, trailers, and viewing details to find your next watch.",
+    "/",
+  ),
 }
 
 export default async function HomePage() {
@@ -42,7 +49,7 @@ export default async function HomePage() {
       <div className="relative z-10 -mt-8 pb-10">
         <section className="mx-auto max-w-5xl px-4 pb-4 pt-8 text-center sm:px-6 lg:px-8">
           <h1 className="text-3xl font-bold text-foreground sm:text-4xl">Watch Movies Online &amp; Discover TV Series</h1>
-          <p className="mx-auto mt-3 max-w-3xl leading-7 text-muted-foreground">Discover movies online, watch movies online, and find TV series worth watching. Explore popular films, free movies online, new releases, and movies to watch online across every genre.</p>
+          <p className="mx-auto mt-3 max-w-3xl leading-7 text-muted-foreground">Browse popular films, recent releases, and TV series by genre, with cast, ratings, trailers, and viewing details to help you choose what to watch.</p>
         </section>
         <AdSlot size="banner" adKey={process.env.adstera468 || process.env.key_2 || process.env.key} />
         <section className="mx-auto my-8 max-w-5xl px-4 sm:px-6 lg:px-8">

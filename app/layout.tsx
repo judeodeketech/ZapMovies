@@ -19,12 +19,15 @@ export const metadata: Metadata = {
     shortcut: ["/favicon.png"],
     apple: [{ url: "/favicon.png", type: "image/png" }],
   },
-  title: { default: "ZapMovies | Movies & TV Series", template: "%s | ZapMovies" },
-  description: "Discover movies and TV series by genre, release date, cast, ratings, and popularity on ZapMovies.",
-  keywords: ["movies", "TV series", "movie genres", "new releases", "movie trailers"],
-  alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: "ZapMovies", title: "ZapMovies | Movies & TV Series", description: "Discover movies and TV series by genre, release date, cast, ratings, and popularity on ZapMovies", url: "/", images: [{ url: "/opengraph-image" }] },
-  twitter: { card: "summary_large_image", title: "ZapMovies | Movies & TV Series", description: "Discover movies and TV series on ZapMovies.", images: ["/opengraph-image"] },
+  title: { default: "ZapMovies | Movies & TV Series", template: "%s" },
+  description: "Discover movies and TV series by genre, release date, cast, ratings, trailers, and viewing availability on ZapMovies.",
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
+  openGraph: {
+    type: "website",
+    siteName: "ZapMovies",
+    images: [{ url: "/opengraph-image" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/opengraph-image"] },
   verification: {
     google: "9mkbAnQhpWOzrxd3-iE-BbSzceBxiDk-hFtYaverzM4",
     other: {

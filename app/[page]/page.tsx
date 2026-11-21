@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
+import { socialMetadata } from "@/lib/seo"
 import Link from "next/link"
 
 const PAGES = {
@@ -85,12 +86,21 @@ type PageKey = keyof typeof PAGES
 export async function generateMetadata({ params }: { params: Promise<{ page: string }> }): Promise<Metadata> {
   const { page } = await params
   const content = PAGES[page as PageKey]
-  if (!content) return { title: "Page not found — ZapMovies" }
-  return { title: `${content.title} — ZapMovies`, description: content.description }
+  if (!content) return { title: "Page not found — ZapMovies", robots: { index: false, follow: true } }
+  const pageTitle = content.title.replace(/^ZapMovies\s+/i, "").replace(/\s+ZapMovies$/i, "")
+  const noindexPages = new Set(["careers", "press", "blog", "help", "devices", "account", "contact"])
+  return {
+    title: `${pageTitle} | ZapMovies`,
+    description: content.description,
+    alternates: { canonical: page === "cookie" ? "/cookies" : `/${page}` },
+    ...socialMetadata(`${pageTitle} | ZapMovies`, content.description, page === "cookie" ? "/cookies" : `/${page}`),
+    ...(noindexPages.has(page) ? { robots: { index: false, follow: true } } : {}),
+  }
 }
 
 export default async function InfoPage({ params }: { params: Promise<{ page: string }> }) {
   const { page } = await params
+  if (page === "cookie") redirect("/cookies")
   const content = PAGES[page as PageKey]
   if (!content) notFound()
 

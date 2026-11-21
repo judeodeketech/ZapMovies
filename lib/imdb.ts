@@ -83,6 +83,9 @@ const tmdbGenres: Record<number, string> = {
   28: "Action", 12: "Adventure", 16: "Animation", 35: "Comedy", 80: "Crime",
   18: "Drama", 14: "Fantasy", 27: "Horror", 9648: "Mystery", 878: "Sci-Fi",
   53: "Thriller", 10749: "Romance", 36: "History", 10752: "War", 37: "Western",
+  10751: "Family", 10759: "Action & Adventure", 10762: "Kids", 10763: "News",
+  10764: "Reality", 10765: "Sci-Fi & Fantasy", 10766: "Soap", 10767: "Talk",
+  10768: "War & Politics", 10770: "TV Movie",
 }
 
 async function tmdbFetch<T = TmdbResponse>(path: string): Promise<T | null> {
@@ -144,12 +147,13 @@ async function getTmdbPool(): Promise<Movie[]> {
     const mediaType = item.media_type === "tv" ? "tv" : "movie"
     const title = item.title || item.name || item.original_title || item.original_name
     const movie = title ? toTmdbMedia(item, index, mediaType) : null
-    if (movie) map.set(movie.slug, { ...movie, isTrending: true, trendRank: index })
+    if (movie) map.set(`${mediaType}:${movie.slug}`, { ...movie, isTrending: true, trendRank: index })
   }
   for (const [data, trending] of [[popularData, false], [topData, false]] as const) {
     for (const [index, item] of (data?.results ?? []).entries()) {
       const movie = toTmdbMovie(item, index, trending)
-      if (movie && !map.has(movie.slug)) map.set(movie.slug, movie)
+      const key = movie ? `${movie.mediaType ?? "movie"}:${movie.slug}` : ""
+      if (movie && !map.has(key)) map.set(key, movie)
     }
   }
   return Array.from(map.values())
@@ -484,19 +488,19 @@ export async function searchTmdb(query: string): Promise<Movie[]> {
     .filter(Boolean) as Movie[]
 }
 
-export async function getMovieBySlug(slug: string): Promise<Movie | null> {
+export async function getMovieBySlug(slug: string, mediaType: "movie" | "tv" = "movie"): Promise<Movie | null> {
   const results = await searchTmdb(slug.replace(/-/g, " "))
-  const match = results.find((movie) => movie.slug === slug) ?? results[0]
+  const match = results.find((movie) => movie.mediaType === mediaType && movie.slug === slug)
   if (!match) return null
   const detail = await getMovieDetail(match.imdbId)
-  return detail ? { ...match, ...detail, slug: match.slug } : match
+  return detail ? { ...match, ...detail, slug: match.slug, mediaType } : match
 }
 
 export type SeriesEpisode = { id: string; seasonNumber: number; episodeNumber: number; title: string; overview: string; airDate?: string; still?: string }
 export type SeriesSeason = { number: number; title: string; episodeCount: number; episodes: SeriesEpisode[] }
 
 export async function getSeriesBySlug(slug: string): Promise<{ series: Movie; seasons: SeriesSeason[] } | null> {
-  const series = await getMovieBySlug(slug)
+  const series = await getMovieBySlug(slug, "tv")
   if (!series || series.mediaType !== "tv" || !series.tmdb_id) return null
   const detail = await tmdbFetch<{
     id: number; name?: string; overview?: string; poster_path?: string | null; backdrop_path?: string | null;
