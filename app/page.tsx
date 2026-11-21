@@ -45,7 +45,7 @@ export default async function HomePage() {
   return (
     <>
       <AppDownloadPopup />
-      <Hero movie={featured} trending={pool.filter((item) => item.isTrending && item.backdrop).slice(0, 10)} />
+      <Hero movie={featured} trending={[...pool.filter((item) => item.isTrending && item.trailerId && item.backdrop), ...pool.filter((item) => !item.isTrending && item.trailerId && item.backdrop)].slice(0, 10)} />
       <div className="relative z-10 -mt-8 pb-10">
         <section className="mx-auto max-w-5xl px-4 pb-4 pt-8 text-center sm:px-6 lg:px-8">
           <h1 className="text-3xl font-bold text-foreground sm:text-4xl">Watch Movies Online &amp; Discover TV Series</h1>
