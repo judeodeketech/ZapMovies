@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", images: ["/opengraph-image"] },
   verification: {
-    google: "9mkbAnQhpWOzrxd3-iE-BbSzceBxiDk-hFtYaverzM4",
+    google: "wmE082w6RIHptm_7y7HnkDMaAzScSFs00qQ7lXZBCk0",
     other: {
       "msvalidate.01": "E59C8875950650D005EAB93BFBFE61B5",
     },
