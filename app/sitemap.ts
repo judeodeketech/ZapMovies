@@ -11,7 +11,7 @@ function genreSlug(value: string) {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [pool, catalog, seriesCatalog] = await Promise.all([
     getMoviePool(),
-    getSitemapCatalog(5),
+    getSitemapCatalog(255),
     getCatalogPage("tv", 1),
   ])
   const allTitles = [...pool, ...catalog]
