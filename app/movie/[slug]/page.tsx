@@ -62,7 +62,7 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
   const related = movie.tmdb_id ? await getSimilarTitles(movie.tmdb_id, "movie") : getRelated(pool, movie)
   const people: { id?: number; name: string; image: string }[] = movie.castImages?.length ? movie.castImages : movie.cast.map((name) => ({ name, image: "" }))
 
-  const siteUrl = "https://zapmovie.vercel.app"
+  const siteUrl = "https://zapmovies.online"
   return (
     <main className="relative min-h-screen overflow-hidden bg-transparent pt-24">
       <BreadcrumbJsonLd items={[{ name: "Home", url: siteUrl }, { name: "Movies", url: `${siteUrl}/movies` }, { name: movie.title, url: `${siteUrl}/movie/${movie.slug}` }]} />

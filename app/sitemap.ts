@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next"
 import { getCatalogPage, getMoviePool, getSitemapCatalog } from "@/lib/imdb"
 import { getAllGenres } from "@/lib/movies"
 
-const baseUrl = "https://zapmovie.vercel.app"
+const baseUrl = "https://zapmovies.online"
 
 function genreSlug(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
@@ -11,7 +11,7 @@ function genreSlug(value: string) {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [pool, catalog, seriesCatalog] = await Promise.all([
     getMoviePool(),
-    getSitemapCatalog(5),
+    getSitemapCatalog(255),
     getCatalogPage("tv", 1),
   ])
   const allTitles = [...pool, ...catalog]
