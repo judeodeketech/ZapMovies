@@ -28,7 +28,7 @@ export default async function GenrePage({ params }: { params: Promise<{ genre: s
   const label = labelForGenre(genre)
   const actualGenre = genres.find((item) => item.toLowerCase() === label.toLowerCase()) ?? genres.find((item) => item.toLowerCase().replace(/\s+/g, "-") === genre.toLowerCase())
   if (!actualGenre) notFound()
-  const siteUrl = "https://zapmovie.vercel.app"
+  const siteUrl = "https://zapmovies.online"
   return <main className="mx-auto w-full max-w-[1600px] px-3 pb-12 pt-24 sm:px-6 sm:pb-16 lg:px-10">
     <BreadcrumbJsonLd items={[{ name: "Home", url: siteUrl }, { name: "Movies", url: `${siteUrl}/movies` }, { name: `${actualGenre} Movies`, url: `${siteUrl}/movies/genre/${genre}` }]} />
     <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Movies", href: "/movies" }, { label: `${actualGenre} Movies` }]} />

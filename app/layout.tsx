@@ -13,7 +13,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", weight: ["500", "600", "700", "800", "900"], display: "swap" })
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://zapmovie.vercel.app"),
+  metadataBase: new URL("https://zapmovies.online"),
   icons: {
     icon: [{ url: "/favicon.png", type: "image/png" }],
     shortcut: ["/favicon.png"],
@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AdSlot size="sticky" adKey={process.env.adsterra320 || process.env.key} />
           <InstallPrompt />
   </TrailerProvider>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "ZapMovies", url: "https://zapmovie.vercel.app", description: "Watch movies online and discover TV series on ZapMovies." }) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "ZapMovies", url: "https://zapmovies.online", description: "Watch movies online and discover TV series on ZapMovies." }) }} />
         <Analytics />
         <Script
           src="https://analytics.ahrefs.com/analytics.js"

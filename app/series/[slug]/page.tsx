@@ -35,7 +35,7 @@ export default async function SeriesDetailPage({ params }: { params: Promise<{ s
   if (!data) notFound()
   const { series, seasons } = data
   const related = series.tmdb_id ? await getSimilarTitles(series.tmdb_id, "tv") : []
-  const siteUrl = "https://zapmovie.vercel.app"
+  const siteUrl = "https://zapmovies.online"
   return <main className="mx-auto w-full max-w-6xl px-3 pb-12 pt-24 sm:px-5 sm:pb-16 lg:px-8">
     <BreadcrumbJsonLd items={[{ name: "Home", url: siteUrl }, { name: "TV Series", url: `${siteUrl}/series` }, { name: series.title, url: `${siteUrl}/series/${series.slug}` }]} />
     <SeriesJsonLd series={series} url={`${siteUrl}/series/${series.slug}`} />

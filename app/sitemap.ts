@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next"
 import { getCatalogPage, getMoviePool, getSitemapCatalog } from "@/lib/imdb"
 import { getAllGenres } from "@/lib/movies"
 
-const baseUrl = "https://zapmovie.vercel.app"
+const baseUrl = "https://zapmovies.online"
 
 function genreSlug(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
